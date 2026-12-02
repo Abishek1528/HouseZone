@@ -7,4 +7,5 @@ export const initialFormData = {
   
   // Step 2: Machinery Details (specific to machinery)
   machinery: [{ id: 1, type: "", name: "", model: "" }],
+  images: [],
 };

@@ -4,20 +4,12 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { dirname } from 'path';
+import { collectNormalizedImages } from '../utils/imageHelpers.js';
 
 const router = Router();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 const machineryUploadsDir = path.join(__dirname, '../uploads', 'machinery');
-
-// Helper to normalize image URLs
-const normalizeImageUrl = (url, req) => {
-  if (!url) return null;
-  if (url.startsWith('http')) return url;
-  const host = req.get('host');
-  const protocol = req.protocol;
-  return `${protocol}://${host}/uploads/machinery/${path.basename(url)}`;
-};
 
 // GET all machinery owners with their machinery details for admin view
 router.get('/machinery/owners', async (req, res) => {
@@ -92,6 +84,7 @@ router.get('/machinery/owners', async (req, res) => {
         md.${waitHrCol} as waitingChargePerHour,
         md.${waitNightCol} as waitingChargePerNight,
         md.${fixedCol} as isFixed,
+        md.machinery_images,
         md.image1, md.image2, md.image3, md.image4, md.image5, md.image6, md.image7
       FROM machinarydet md
       INNER JOIN machinaryowndet mo ON md.${machFk} = mo.${ownerPk}
@@ -101,14 +94,13 @@ router.get('/machinery/owners', async (req, res) => {
     const [rows] = await pool.execute(query);
     
     const results = rows.map(row => {
-      const images = [];
+      const rawSources = [row.machinery_images];
+      delete row.machinery_images;
       for (let i = 1; i <= 7; i++) {
-        const img = row[`image${i}`];
-        if (img) {
-          images.push(normalizeImageUrl(img, req));
-        }
+        rawSources.push(row[`image${i}`]);
         delete row[`image${i}`];
       }
+      const images = collectNormalizedImages(rawSources, req, 'machinery');
       
       // Fallback for filesystem images
       if (images.length === 0 && fs.existsSync(machineryUploadsDir)) {

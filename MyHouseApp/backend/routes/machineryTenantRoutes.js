@@ -4,20 +4,12 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { dirname } from 'path';
+import { collectNormalizedImages } from '../utils/imageHelpers.js';
 
 const router = Router();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 const machineryUploadsDir = path.join(__dirname, '../uploads', 'machinery');
-
-// Helper to normalize image URLs
-const normalizeImageUrl = (url, req) => {
-  if (!url) return null;
-  if (url.startsWith('http')) return url;
-  const host = req.get('host');
-  const protocol = req.protocol;
-  return `${protocol}://${host}/uploads/machinery/${path.basename(url)}`;
-};
 
 // GET all machinery for tenant view
 router.get('/machinery/properties', async (req, res) => {
@@ -38,8 +30,10 @@ router.get('/machinery/properties', async (req, res) => {
         md.waiting_charge_per_hour,
         md.waiting_charge_per_night,
         md.is_fixed,
+        md.machinery_images,
         md.image1, md.image2, md.image3, md.image4, md.image5, md.image6, md.image7,
-        mo.id as moNo
+        mo.id as moNo,
+        md.created_at as createdAt
       FROM machinarydet md
       JOIN machinaryowndet mo ON md.machinaryowndet_id = mo.id
     `;
@@ -78,16 +72,13 @@ router.get('/machinery/properties', async (req, res) => {
 
     // Process rows to group images
     const machineryList = rows.map(row => {
-      const images = [];
-      
-      // Add explicit columns images
+      const rawSources = [row.machinery_images];
+      delete row.machinery_images;
       for (let i = 1; i <= 7; i++) {
-        const img = row[`image${i}`];
-        if (img) {
-          images.push(normalizeImageUrl(img, req));
-        }
+        rawSources.push(row[`image${i}`]);
         delete row[`image${i}`];
       }
+      const images = collectNormalizedImages(rawSources, req, 'machinery');
       
       // Also look for files matching machinery-<moNo>- prefix if no images found in columns
       if (images.length === 0 && fs.existsSync(machineryUploadsDir)) {
@@ -131,6 +122,7 @@ router.get('/machinery/properties/:id', async (req, res) => {
         md.waiting_charge_per_hour,
         md.waiting_charge_per_night,
         md.is_fixed,
+        md.machinery_images,
         md.image1, md.image2, md.image3, md.image4, md.image5, md.image6, md.image7,
         mo.id as moNo
       FROM machinarydet md
@@ -145,14 +137,13 @@ router.get('/machinery/properties/:id', async (req, res) => {
     }
 
     const detail = rows[0];
-    const images = [];
+    const rawSources = [detail.machinery_images];
+    delete detail.machinery_images;
     for (let i = 1; i <= 7; i++) {
-      const img = detail[`image${i}`];
-      if (img) {
-        images.push(normalizeImageUrl(img, req));
-      }
+      rawSources.push(detail[`image${i}`]);
       delete detail[`image${i}`];
     }
+    const images = collectNormalizedImages(rawSources, req, 'machinery');
     
     // Fallback for filesystem images
     if (images.length === 0 && fs.existsSync(machineryUploadsDir)) {

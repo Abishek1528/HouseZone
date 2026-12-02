@@ -88,7 +88,7 @@ const BEDROOM_FILTER_OPTIONS = [
   { label: "Any", value: "" },
   { label: "1 BHK", value: "1" },
   { label: "2 BHK", value: "2" },
-  { label: "2+ BHK", value: "3" },
+  { label: "3+ BHK", value: "4" },
 ];
 
 // Get label for bedroom filter value
@@ -96,7 +96,8 @@ const getBedroomLabel = (value) => {
   switch(value) {
     case '1': return '1 BHK';
     case '2': return '2 BHK';
-    case '3': return '2+ BHK';
+    case '3': return '3 BHK';
+    case '4': return '3+ BHK';
     default: return '';
   }
 };

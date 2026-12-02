@@ -1,3 +1,5 @@
+import { appendImageToFormData, sendMultipartRequest } from '../../../shared/utils/imageUpload';
+
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000/api';
 
 const handleFetchRequest = async (url, options) => {
@@ -7,32 +9,18 @@ const handleFetchRequest = async (url, options) => {
     if (contentType && contentType.indexOf('application/json') !== -1) {
       const result = await response.json();
       if (!response.ok) {
-        // Log but don't hard-fail on expected list endpoints — return empty fallback
-        // so the UI still renders a "nothing found" state instead of crashing.
-        console.warn(`HTTP ${response.status} for ${url}:`, result?.message);
-        if (url.includes('/jobseeker/jobs') && !url.match(/\/jobs\/\d+/)) {
-          return [];
-        }
         throw new Error(result.message || `HTTP ${response.status}`);
       }
       return result;
     } else {
       const text = await response.text();
       if (!response.ok) {
-        if (url.includes('/jobseeker/jobs') && !url.match(/\/jobs\/\d+/)) {
-          return [];
-        }
         throw new Error(text || `HTTP ${response.status}`);
       }
       return { message: 'Success', data: text };
     }
   } catch (error) {
     console.error('Fetch error:', error);
-    // Graceful fallback for list endpoints: return empty array instead of re-throwing,
-    // so the UI can show a "no data / retry" hint rather than a blank error.
-    if (url.includes('/jobseeker/jobs') && !url.match(/\/jobs\/\d+/)) {
-      return [];
-    }
     throw error;
   }
 };
@@ -61,19 +49,49 @@ export const getJobSeekerApplications = async (mobileNumber) => {
 };
 
 export const saveJobSeeker = async (data) => {
-  return handleFetchRequest(`${API_BASE_URL}/jobseeker`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data)
+  const pic = data?.profilePicture;
+  const hasPhotoFile = typeof pic === 'string' && pic.trim() && !/^https?:\/\//i.test(pic.trim());
+
+  if (!hasPhotoFile) {
+    return handleFetchRequest(`${API_BASE_URL}/jobseeker`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+  }
+
+  const form = new FormData();
+  Object.entries(data).forEach(([key, value]) => {
+    if (key === 'profilePicture') return;
+    if (value !== undefined && value !== null) {
+      form.append(key, String(value));
+    }
   });
+  await appendImageToFormData(form, 'profilePicture', pic.trim(), 'profile_picture.jpg');
+  return sendMultipartRequest(`${API_BASE_URL}/jobseeker`, form);
 };
 
 export const saveJobSeekerProfile = async (data) => {
-  return handleFetchRequest(`${API_BASE_URL}/jobseeker/profile`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data)
+  const pic = data?.profilePicture;
+  const hasPhotoFile = typeof pic === 'string' && pic.trim() && !/^https?:\/\//i.test(pic.trim());
+
+  if (!hasPhotoFile) {
+    return handleFetchRequest(`${API_BASE_URL}/jobseeker/profile`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+  }
+
+  const form = new FormData();
+  Object.entries(data).forEach(([key, value]) => {
+    if (key === 'profilePicture') return;
+    if (value !== undefined && value !== null) {
+      form.append(key, String(value));
+    }
   });
+  await appendImageToFormData(form, 'profilePicture', pic.trim(), 'profile_picture.jpg');
+  return sendMultipartRequest(`${API_BASE_URL}/jobseeker/profile`, form);
 };
 
 export const getJobSeekerProfile = async (query = {}) => {

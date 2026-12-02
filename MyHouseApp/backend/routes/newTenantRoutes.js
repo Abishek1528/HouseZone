@@ -29,7 +29,21 @@ router.post('/residential/new-tenant-details', async (req, res) => {
       vehicles: { table: 'vehtenant', idCol: 'vehicleId' }
     };
 
-    const config = categoryConfig[category] || categoryConfig.residential;
+    const config = categoryConfig[category];
+    if (!config) {
+      await connection.rollback();
+      return res.status(400).json({ message: 'A valid tenant category is required' });
+    }
+    if (!roNo) {
+      await connection.rollback();
+      return res.status(400).json({ message: 'A listing ID is required' });
+    }
+    const salaryAmount = Number(salary);
+    if (!tenant_name?.trim() || !job?.trim() || !native_place?.trim() ||
+        !mobile_number?.trim() || !Number.isFinite(salaryAmount) || salaryAmount <= 0) {
+      await connection.rollback();
+      return res.status(400).json({ message: 'Required tenant details are missing or invalid' });
+    }
 
     // Insert tenant details into the appropriate table
     const sql = `INSERT INTO ${config.table} (
@@ -37,10 +51,10 @@ router.post('/residential/new-tenant-details', async (req, res) => {
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`;
 
     const [result] = await connection.execute(sql, [
-        roNo || null,
+        roNo,
         tenant_name,
         job,
-        parseFloat(salary) || 0,
+        salaryAmount,
         native_place,
         current_address,
         mobile_number,

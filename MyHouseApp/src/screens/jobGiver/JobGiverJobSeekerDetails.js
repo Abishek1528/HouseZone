@@ -101,6 +101,16 @@ export default function JobGiverJobSeekerDetails({ route }) {
           contentContainerStyle={[propertyDetailsStyles.scrollContentContainer, { paddingTop: 12 }]}
           nestedScrollEnabled
         >
+          {jobSeeker.profilePicture ? (
+            <View style={{ alignItems: 'center', marginBottom: 14 }}>
+              <Image
+                source={{ uri: jobSeeker.profilePicture }}
+                style={{ width: 110, height: 110, borderRadius: 55, backgroundColor: dark ? '#333' : '#e5e7eb' }}
+                resizeMode="cover"
+              />
+            </View>
+          ) : null}
+
           {/* Personal Info Section */}
           <View style={tps.section}>
             <Text style={tps.sectionTitle}>Personal Information</Text>

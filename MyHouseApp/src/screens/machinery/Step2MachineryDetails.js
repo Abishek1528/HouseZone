@@ -1,16 +1,14 @@
-import React, { useState } from "react";
+import React from "react";
 import { 
   View, 
   Text, 
   TextInput, 
-  TouchableOpacity,
-  Image,
-  Alert
+  TouchableOpacity
 } from "react-native";
-import * as ImagePicker from "expo-image-picker";
 import { getOwnerFormStyles } from '../../styles/ownerFormStyles';
 import OwnerFormCard from '../../shared/components/OwnerFormCard';
 import OptionSelectField from '../../shared/components/OptionSelectField';
+import MultiImagePickerSection from '../../shared/components/MultiImagePickerSection';
 
 
 
@@ -77,9 +75,17 @@ const Step2MachineryDetails = ({ formData, handleInputChange, colors, dark }) =>
   const ofs = getOwnerFormStyles(colors, dark);
   // Initialize machinery array if not present
   const machinery = formData.machinery || [{ id: 1, type: "", name: "", model: "" }];
-  
-  // Get images from formData
-  const images = formData.images || [];
+  const images = Array.isArray(formData.images) ? formData.images : [];
+
+  const handleAddImages = (pickedUris) => {
+    const updatedImages = [...images, ...pickedUris].slice(0, 7);
+    handleInputChange("images", updatedImages);
+  };
+
+  const handleRemoveImage = (index) => {
+    const updatedImages = images.filter((_, i) => i !== index);
+    handleInputChange("images", updatedImages);
+  };
   
   // Function to add a new machinery
   const addMachinery = () => {
@@ -112,63 +118,6 @@ const Step2MachineryDetails = ({ formData, handleInputChange, colors, dark }) =>
     }
   };
   
-  // Ask permission for image picker
-  const requestPermission = async (type) => {
-    let result =
-      type === "camera"
-        ? await ImagePicker.requestCameraPermissionsAsync()
-        : await ImagePicker.requestMediaLibraryPermissionsAsync();
-
-    if (!result.granted) {
-      Alert.alert(
-        "Permission Denied",
-        `Please enable ${type} access in settings.`
-      );
-      return false;
-    }
-    return true;
-  };
-
-  // Open camera or gallery
-  const pickImage = async (source) => {
-    const allowed = await requestPermission(source);
-    if (!allowed) return;
-
-    let result;
-
-    try {
-      if (source === "camera") {
-        result = await ImagePicker.launchCameraAsync({
-          mediaTypes: ['images'],
-          quality: 0.8,
-        });
-      } else {
-        result = await ImagePicker.launchImageLibraryAsync({
-          mediaTypes: ['images'],
-          quality: 0.8,
-          allowsMultipleSelection: true,
-        });
-      }
-
-      const isCanceled = result?.canceled ?? result?.cancelled ?? true;
-      if (!isCanceled) {
-        const assets = Array.isArray(result.assets) ? result.assets : (result.uri ? [{ uri: result.uri }] : []);
-        const newImages = assets.map(asset => asset?.uri ?? asset).filter(Boolean);
-        const updatedImages = [...images, ...newImages].slice(0, 7); // Limit to 7 images
-        handleInputChange('images', updatedImages);
-      }
-    } catch (err) {
-      console.error('Image picker error:', err);
-      Alert.alert('Error', 'Failed to pick image: ' + (err.message || 'Unknown'));
-    }
-  };
-  
-  // Remove image at specific index
-  const removeImage = (index) => {
-    const updatedImages = images.filter((_, i) => i !== index);
-    handleInputChange('images', updatedImages);
-  };
-
   // Define options
   const machineryTypeOptions = [
     { label: "Excavator", value: "excavator" },
@@ -238,39 +187,18 @@ const Step2MachineryDetails = ({ formData, handleInputChange, colors, dark }) =>
           </View>
         ))}
         
-        <Text style={ofs.sectionBlockTitle}>Machinery Images</Text>
-        <Text style={[ofs.subtitle, { textAlign: "left", marginBottom: 12 }]}>
-          Upload minimum 4 and maximum 7 images of your machinery.
-        </Text>
+        <View style={ofs.divider} />
 
-        <View style={ofs.imageActionsRow}>
-          <TouchableOpacity style={ofs.buttonPrimary} onPress={() => pickImage("camera")} disabled={images.length >= 7}>
-            <Text style={ofs.buttonText}>Take Photo</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={ofs.buttonPrimary} onPress={() => pickImage("gallery")} disabled={images.length >= 7}>
-            <Text style={ofs.buttonText}>Choose Images</Text>
-          </TouchableOpacity>
-        </View>
-
-        <View style={ofs.imageGrid}>
-          {images.map((uri, index) => (
-            <View key={index} style={ofs.imageThumbWrap}>
-              <Image source={{ uri }} style={ofs.imageThumb} />
-              <TouchableOpacity style={ofs.imageRemoveBtn} onPress={() => removeImage(index)}>
-                <Text style={ofs.imageRemoveText}>Remove</Text>
-              </TouchableOpacity>
-            </View>
-          ))}
-          {images.length < 7 && (
-            <View style={ofs.imageThumbWrap}>
-              <TouchableOpacity style={ofs.imageAddBox} onPress={() => pickImage("gallery")}>
-                <Text style={ofs.imageAddPlus}>+</Text>
-                <Text style={ofs.imageAddLabel}>Add Image</Text>
-              </TouchableOpacity>
-            </View>
-          )}
-        </View>
-        <Text style={ofs.imageCount}>{images.length} / 7 images uploaded</Text>
+        <MultiImagePickerSection
+          title="Machinery Images *"
+          subtitle="Upload minimum 4 and maximum 7 images of your machinery."
+          images={images}
+          maxImages={7}
+          onAddImages={handleAddImages}
+          onRemoveImage={handleRemoveImage}
+          colors={colors}
+          dark={dark}
+        />
 
         <TouchableOpacity style={ofs.addItemButton} onPress={addMachinery}>
           <Text style={ofs.addItemButtonText}>Add Another Machinery</Text>

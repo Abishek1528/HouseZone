@@ -63,7 +63,8 @@ router.get('/business/properties', async (req, res) => {
       br.monthly_rent as monthlyRent,
       br.monthly_rent,
       br.lease_amount as leaseAmount,
-      br.lease_amount
+      br.lease_amount,
+      bd.created_at as createdAt
       ${imageSelectSql}
     FROM businessownerdet bd
     LEFT JOIN businessownerpro bp ON bd.id = bp.businessownerdet_id

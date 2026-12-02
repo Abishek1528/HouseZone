@@ -1,3 +1,5 @@
+import { appendImageToFormData, sendMultipartRequest } from '../../../shared/utils/imageUpload';
+
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000/api';
 
 const handleFetchRequest = async (url, options) => {
@@ -36,21 +38,40 @@ export const saveJobGiverStep2 = async (data) => {
 };
 
 export const saveJobGiverStep3 = async (data) => {
-  // IMAGE UPLOAD DISABLED: Now sending JSON instead of multipart form data
-  // Photos (shopPhoto1, shopPhoto2, shopPhoto3) are not sent to avoid errors.
-  // To re-enable, restore FormData + XHR approach and uncomment upload.fields() in backend.
-  return handleFetchRequest(`${API_BASE_URL}/jobgiver/step3`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      jobGiverId: data.jobGiverId,
-      salaryOffering: data.salaryOffering || '',
-      otherSkills: data.otherSkills || '',
-      // shopPhoto1: data.shopPhoto1,  // DISABLED
-      // shopPhoto2: data.shopPhoto2,  // DISABLED
-      // shopPhoto3: data.shopPhoto3,  // DISABLED
-    }),
-  });
+  const hasPhotoFile = [data.shopPhoto1, data.shopPhoto2, data.shopPhoto3]
+    .some((uri) => typeof uri === 'string' && uri.trim() && !/^https?:\/\//i.test(uri.trim()));
+
+  if (!hasPhotoFile) {
+    return handleFetchRequest(`${API_BASE_URL}/jobgiver/step3`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+  }
+
+  const form = new FormData();
+  form.append('jobGiverId', String(data.jobGiverId));
+  form.append('salaryOffering', String(data.salaryOffering || ''));
+  if (data.otherSkills) {
+    form.append('otherSkills', String(data.otherSkills));
+  }
+
+  for (const [slot, fallback] of [
+    ['shopPhoto1', 'shop_photo_1.jpg'],
+    ['shopPhoto2', 'shop_photo_2.jpg'],
+    ['shopPhoto3', 'shop_photo_3.jpg'],
+  ]) {
+    const val = data[slot];
+    if (typeof val === 'string' && val.trim()) {
+      if (/^https?:\/\//i.test(val.trim())) {
+        form.append(slot, val.trim());
+      } else {
+        await appendImageToFormData(form, slot, val.trim(), fallback);
+      }
+    }
+  }
+
+  return sendMultipartRequest(`${API_BASE_URL}/jobgiver/step3`, form);
 };
 
 export const getJobSeekers = async (jobGiverId = null) => {

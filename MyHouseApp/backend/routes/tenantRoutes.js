@@ -64,7 +64,8 @@ router.get('/residential/properties', async (req, res) => {
         rd.roArea as area,
         rh.number_of_bedrooms as bedrooms,
         rp.monthly_rent as rent,
-        rp.lease_amount as leaseAmount
+        rp.lease_amount as leaseAmount,
+        rd.created_at as createdAt
         ${imageSelectSql}
       FROM resowndet rd
       INNER JOIN resownho rh ON rd.roNo = rh.roNo
@@ -294,8 +295,8 @@ router.get('/residential/properties/:id', async (req, res) => {
           parking_2wheeler as parking2Wheeler,
           parking_4wheeler as parking4Wheeler
           ${hoImgSelectSql}
-        FROM resownho 
-        WHERE roNo = ?`,
+        FROM resownho rh
+        WHERE rh.roNo = ?`,
         [id]
       );
     } catch (queryError) {
@@ -365,8 +366,8 @@ router.get('/residential/properties/:id', async (req, res) => {
         monthly_rent as monthlyRent,
         lease_amount as leaseAmount
         ${payImgSelectSql}
-      FROM resownpay 
-      WHERE roNo = ?`,
+      FROM resownpay rp
+      WHERE rp.roNo = ?`,
 
       [id]
     );

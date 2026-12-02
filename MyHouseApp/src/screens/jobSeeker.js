@@ -138,7 +138,7 @@ const formatSalaryForDisplay = (raw) => {
   // Handle known categorical salary keys stored in DB
   const categoryMap = {
     'upto_10k': '≤10K / month',
-    '10k_to_20k': '10K–20K / month',
+    '10k_to_20k': '10K-20K / month',
     'above_20k': '>20K / month',
     'work_based': 'Work Based',
   };

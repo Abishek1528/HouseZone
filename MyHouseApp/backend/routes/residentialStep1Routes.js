@@ -22,13 +22,13 @@ router.post('/residential/step1', async (req, res) => {
         roName, roDoor, roStreet, roArea, roPin, roCity, roPhNo
       ) VALUES (?, ?, ?, ?, ?, ?, ?)`,
       [
-        name, 
-        parseInt(doorNo), 
-        street, 
-        area, 
-        parseInt(pincode), 
-        city, 
-        parseInt(contactNo)
+        name,
+        doorNo,
+        street,
+        area,
+        pincode,
+        city,
+        contactNo
       ]
     );
 

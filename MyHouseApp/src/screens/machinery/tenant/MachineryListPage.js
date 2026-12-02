@@ -41,10 +41,10 @@ const RENT_FILTER_OPTIONS = [
 
 const TYPE_FILTER_OPTIONS = [
   { label: "Any", value: "" },
-  { label: "Excavator", value: "Excavator" },
-  { label: "Crane", value: "Crane" },
-  { label: "Bulldozer", value: "Bulldozer" },
-  { label: "Loader", value: "Loader" },
+  { label: "Excavator", value: "excavator" },
+  { label: "Crane", value: "crane" },
+  { label: "Bulldozer", value: "bulldozer" },
+  { label: "Loader", value: "loader" },
 ];
 
 export default function MachineryListPage() {

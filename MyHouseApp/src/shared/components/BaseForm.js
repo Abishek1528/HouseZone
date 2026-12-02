@@ -70,14 +70,11 @@ const BaseForm = ({
   const getSafeImagesArray = (value) => {
     if (Array.isArray(value)) return value;
     if (value == null) return [];
-    console.error(`[${title}] Invalid images payload in formData`, {
-      category,
-      step,
-      receivedType: typeof value,
-      value,
-    });
     return [];
   };
+
+  const handleImageSelection = handleImageSelect(formData, setFormData);
+  const handleImageRemoval = handleRemoveImage(formData, setFormData);
 
   const handleStep1Change = handleStep1InputChange(formData, setFormData, setErrors);
 
@@ -113,9 +110,6 @@ const BaseForm = ({
       Alert.alert("Error", `Unable to update field "${field}". Please try again.`);
     }
   };
-
-  const handleImageSelection = handleImageSelect(formData, setFormData);
-  const handleImageRemoval = handleRemoveImage(formData, setFormData);
 
   // VALIDATIONS
   const validateStep1 = () => {
@@ -235,37 +229,8 @@ const BaseForm = ({
       Alert.alert("Validation Error", "Please add at least 4 images of your property");
       return false;
     }
+
     return true;
-  };
-
-  // SAVE STEP 1 TO DB
-  const handleSaveStep1 = async () => {
-    if (!validateStep1()) return;
-
-    if (category === "residential") {
-      try {
-        const step1Data = {
-          name: formData.name,
-          doorNo: formData.doorNo,
-          street: formData.street,
-          pincode: formData.pincode,
-          area: formData.area,
-          city: formData.city,
-          contactNo: formData.contactNo
-        };
-
-        const { saveResidentialStep1 } = await import("../../screens/residential/logic/api");
-        const response = await saveResidentialStep1(step1Data);
-
-        setFormData({
-          ...formData,
-          residentialId: response.roNo
-        });
-      } catch (error) {
-        console.error("Error saving step 1:", error);
-        Alert.alert("Error", "Failed to save step 1 data: " + (error.message || "Unknown error"));
-      }
-    }
   };
 
   // Handle next step WITHOUT saving data
@@ -351,7 +316,7 @@ const BaseForm = ({
               contactNo: formData.contactNo
             };
 
-            const { saveVehiclesStep1, saveVehiclesStep2 } = await import("../../screens/vehicles/logic/api");
+            const { saveVehiclesStep1, saveVehiclesStep2, uploadVehiclesImages } = await import("../../screens/vehicles/logic/api");
             const step1Response = await saveVehiclesStep1(step1Data);
             
             if (!step1Response) {
@@ -364,25 +329,21 @@ const BaseForm = ({
               throw new Error("Failed to obtain vehicle owner id from step1 response: " + JSON.stringify(step1Response));
             }
 
-            // Upload images, then prepare and save step2 data (vehicles array and images)
+            // Upload images to Cloudinary first and pass returned URLs to step2
+            const imagesToUpload = getSafeImagesArray(formData.images).slice(0, 12);
+            let uploadedImageUrls = [];
+            if (imagesToUpload.length > 0) {
+              const uploadResult = await uploadVehiclesImages(voNo, imagesToUpload);
+              uploadedImageUrls = uploadResult?.images || [];
+            }
+
             const step2Data = {
               voNo: voNo,
               vehicles: formData.vehicles,
-              images: formData.images
+              images: uploadedImageUrls
             };
 
             console.log('Prepared step2 data:', step2Data);
-
-            const imagesToUpload = getSafeImagesArray(formData.images).slice(0, 12);
-            if (imagesToUpload.length > 0) {
-              try {
-                const { uploadVehiclesImages } = await import("../../screens/vehicles/logic/api");
-                const uploadResult = await uploadVehiclesImages(voNo, imagesToUpload);
-                step2Data.images = uploadResult.images || imagesToUpload;
-              } catch (imgErr) {
-                console.error("Vehicle image upload error:", imgErr);
-              }
-            }
 
             await saveVehiclesStep2(step2Data);
 
@@ -432,25 +393,18 @@ const BaseForm = ({
               throw new Error("Failed to obtain machinery owner id from step1 response: " + JSON.stringify(step1Response));
             }
 
-            // Upload images first if present
+            // Upload images to Cloudinary first and attach returned URLs to step2Data
+            const safeMachineryImages = getSafeImagesArray(formData.images).slice(0, 7);
             let uploadedImageUrls = [];
-            const safeMachineryImages = getSafeImagesArray(formData.images);
             if (safeMachineryImages.length > 0) {
-              try {
-                const uploadResult = await uploadMachineryImages(moNo, safeMachineryImages);
-                uploadedImageUrls = uploadResult.images || [];
-                console.log('Machinery images uploaded:', uploadedImageUrls);
-              } catch (uploadError) {
-                console.error('Error uploading machinery images:', uploadError);
-                // Continue anyway, but use local URIs as fallback (backend might not like it though)
-              }
+              const uploadResult = await uploadMachineryImages(moNo, safeMachineryImages);
+              uploadedImageUrls = uploadResult?.images || [];
             }
 
-            // attach owner id and send entire formData for step2 (route will pick matching columns)
             const step2Data = { 
               ...formData, 
               moNo,
-              images: uploadedImageUrls.length > 0 ? uploadedImageUrls : safeMachineryImages 
+              images: uploadedImageUrls
             };
             console.log('Prepared machinery step2 data:', step2Data);
             await saveMachineryStep2(step2Data);
@@ -608,17 +562,14 @@ const BaseForm = ({
                 await saveResidentialStep2(step2Data);
                 console.log("Step 2 saved successfully");
 
-                // Upload images to backend and then save step 3 data
                 try {
+                  // Upload images to Cloudinary and save URLs in Aiven
                   const imagesToUpload = getSafeImagesArray(formData.images).slice(0, 7);
+                  let uploadedImageUrls = [];
                   if (imagesToUpload.length > 0) {
-                    try {
-                      const { uploadResidentialImages } = await import("../../screens/residential/logic/api");
-                      await uploadResidentialImages(roNo, imagesToUpload);
-                    } catch (imgErr) {
-                      console.error("Image upload error:", imgErr);
-                      // Continue even if image upload fails to avoid blocking payment details saving
-                    }
+                    const { uploadResidentialImages } = await import("../../screens/residential/logic/api");
+                    const uploadResult = await uploadResidentialImages(roNo, imagesToUpload);
+                    uploadedImageUrls = uploadResult?.images || [];
                   }
 
                   // Save step 3 data to the database
@@ -626,7 +577,8 @@ const BaseForm = ({
                     roNo: roNo,
                     advanceAmount: formData.advanceAmount,
                     monthlyRent: formData.rentAmount,
-                    leaseAmount: formData.leaseAmount
+                    leaseAmount: formData.leaseAmount,
+                    images: uploadedImageUrls
                   };
 
                   console.log("Saving step 3 data:", step3Data);
@@ -696,7 +648,7 @@ const BaseForm = ({
                 contactNo: formData.contactNo
               };
 
-              const { saveBusinessStep1, saveBusinessStep2, saveBusinessStep3 } = await import('../../screens/business/logic/api');
+              const { saveBusinessStep1, saveBusinessStep2, saveBusinessStep3, uploadBusinessImages } = await import('../../screens/business/logic/api');
               const step1Response = await saveBusinessStep1(step1Data);
               
               if (!step1Response) {
@@ -722,21 +674,21 @@ const BaseForm = ({
 
               await saveBusinessStep2(step2Data);
 
-              // Prepare and save step3
+              // Upload images to Cloudinary and save URLs in Aiven
               const imagesToUpload = getSafeImagesArray(formData.images).slice(0, 7);
+              let uploadedImageUrls = [];
               if (imagesToUpload.length > 0) {
-                try {
-                  const { uploadBusinessImages } = await import('../../screens/business/logic/api');
-                  await uploadBusinessImages(boNo, imagesToUpload);
-                } catch (imgErr) {
-                  console.error('Business image upload error:', imgErr);
-                }
+                const uploadResult = await uploadBusinessImages(boNo, imagesToUpload);
+                uploadedImageUrls = uploadResult?.images || [];
               }
+
+              // Save step3 details with Cloudinary image links
               const step3Data = {
                 boNo,
                 advanceAmount: formData.advanceAmount,
                 monthlyRent: formData.rentAmount,
-                leaseAmount: formData.leaseAmount
+                leaseAmount: formData.leaseAmount,
+                images: uploadedImageUrls
               };
 
               await saveBusinessStep3(step3Data);

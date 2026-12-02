@@ -5,42 +5,28 @@ export const step3InitialData = {
   advanceAmount: "",
   rentAmount: "",
   leaseAmount: "",
-  images: [], // Array to store image URIs (max 7)
+  images: [],
 };
 
 // ======================================================
-// ✅ Add Image Function
+// ✅ Add Image Function (supports single URI or array of URIs)
 // ======================================================
-export const handleImageSelect = (formData, setFormData) => (imageUri) => {
-  console.log("Adding image URI:", imageUri);
+export const handleImageSelect = (formData, setFormData) => (imageUris) => {
+  const incoming = Array.isArray(imageUris) ? imageUris : [imageUris];
+  const validIncoming = incoming.filter((u) => typeof u === "string" && u);
+  if (validIncoming.length === 0) return;
 
-  const currentImages = Array.isArray(formData.images) ? formData.images : [];
-  if (!Array.isArray(formData.images) && formData.images !== undefined) {
-    console.error("Invalid images state while adding image", {
-      images: formData.images,
-      receivedType: typeof formData.images,
-      imageUri
-    });
-  }
-
-  // Check limit
-  if (currentImages.length >= 7) {
-    Alert.alert("Error", "You can only add up to 7 images.");
-    return;
-  }
-
-  // Add new image
-  if (!imageUri || typeof imageUri !== "string") {
-    console.error("Skipped invalid image URI", { imageUri });
-    return;
-  }
-
-  const updatedImages = [...currentImages, imageUri];
-  console.log("Updated images:", updatedImages);
-
-  setFormData({
-    ...formData,
-    images: updatedImages,
+  setFormData((prev) => {
+    const currentImages = Array.isArray(prev.images) ? prev.images : [];
+    if (currentImages.length >= 7) {
+      Alert.alert("Error", "You can only add up to 7 images.");
+      return prev;
+    }
+    const updatedImages = [...currentImages, ...validIncoming].slice(0, 7);
+    return {
+      ...prev,
+      images: updatedImages,
+    };
   });
 };
 
@@ -48,23 +34,11 @@ export const handleImageSelect = (formData, setFormData) => (imageUri) => {
 // ✅ Remove Image Function
 // ======================================================
 export const handleRemoveImage = (formData, setFormData) => (index) => {
-  console.log("Removing image index:", index);
-
-  const currentImages = Array.isArray(formData.images) ? formData.images : [];
-  if (!Array.isArray(formData.images) && formData.images !== undefined) {
-    console.error("Invalid images state while removing image", {
-      images: formData.images,
-      receivedType: typeof formData.images,
-      index
-    });
-  }
-
-  const updatedImages = currentImages.filter((_, i) => i !== index);
-
-  console.log("Updated images after remove:", updatedImages);
-
-  setFormData({
-    ...formData,
-    images: updatedImages,
+  setFormData((prev) => {
+    const currentImages = Array.isArray(prev.images) ? prev.images : [];
+    return {
+      ...prev,
+      images: currentImages.filter((_, i) => i !== index),
+    };
   });
 };

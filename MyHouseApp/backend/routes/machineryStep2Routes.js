@@ -1,26 +1,39 @@
 import { Router } from 'express';
 import { pool } from '../config/database.js';
 import upload from '../middleware/upload.js';
+import { uploadFilesToCloudinary } from '../config/cloudinary.js';
 
 const router = Router();
 
-// API endpoint for uploading machinery images
-// NOTE: Image saving is temporarily disabled to prevent errors.
-// router.post('/machinery/images', upload.array('images', 7), async (req, res) => {
-router.post('/machinery/images', async (req, res) => {
-  // IMAGE SAVING DISABLED
-  // try {
-  //   const { moNo } = req.body;
-  //   if (!moNo) return res.status(400).json({ message: 'moNo (machinery owner id) is required' });
-  //   const host = req.get('host');
-  //   const protocol = req.protocol;
-  //   const imageUrls = req.files.map(file => `${protocol}://${host}/uploads/machinery/${file.filename}`);
-  //   res.status(200).json({ message: 'Images uploaded successfully', images: imageUrls });
-  // } catch (error) {
-  //   console.error('Error uploading machinery images:', error);
-  //   res.status(500).json({ message: 'Error uploading images', error: error.message });
-  // }
-  res.status(200).json({ message: 'Image upload disabled', images: [] });
+// Upload machinery images to Cloudinary
+router.post('/machinery/images', upload.array('images', 7), async (req, res) => {
+  try {
+    const moNo = req.body?.moNo;
+    if (!moNo) {
+      return res.status(400).json({ message: 'moNo (machinery owner id) is required' });
+    }
+    const files = req.files || [];
+    if (files.length === 0) {
+      return res.status(400).json({ message: 'No images uploaded' });
+    }
+    const uploaded = await uploadFilesToCloudinary(files, {
+      category: 'machinery',
+      entityId: moNo,
+    });
+    const imageUrls = uploaded.map((item) => item.url);
+
+    res.status(201).json({
+      message: 'Images uploaded successfully',
+      moNo,
+      images: imageUrls
+    });
+  } catch (error) {
+    console.error('Error uploading machinery images:', error);
+    res.status(error?.statusCode || 500).json({
+      message: error?.message || 'Error uploading images',
+      error: error.message
+    });
+  }
 });
 
 // Save machinery step 2 details into machinarydet table (robust column mapping)
@@ -29,7 +42,11 @@ router.post('/machinery/step2', async (req, res) => {
     const dbName = process.env.DB_NAME || 'cdmrental';
     let tableName = 'machinarydet';
 
-    const payload = req.body || {};
+    const payload = { ...(req.body || {}) };
+    const validImages = Array.isArray(payload.images)
+      ? payload.images.filter((u) => typeof u === 'string' && /^https?:\/\//i.test(u.trim()))
+      : [];
+    payload.images = validImages;
     console.log('Machinery step2 payload:', JSON.stringify(payload, null, 2));
 
     // helper to load columns for a given table
@@ -136,7 +153,7 @@ router.post('/machinery/step2', async (req, res) => {
           if (explicitImageCols.length > 0) {
             explicitImageCols.forEach(({ col, idx }) => {
               cols.push(col);
-              vals.push(imgs[idx] ?? '');
+              vals.push(imgs[idx] ?? null);
             });
           }
           if (cols.length === 0) {
@@ -170,7 +187,7 @@ router.post('/machinery/step2', async (req, res) => {
           if (explicitImageCols.length > 0) {
             explicitImageCols.forEach(({ col, idx }) => {
               cols.push(col);
-              vals.push(imgs[idx] ?? '');
+              vals.push(imgs[idx] ?? null);
             });
           }
           if (cols.length > 0) {
