@@ -1,10 +1,12 @@
 import { Router } from 'express';
 import { pool } from '../config/database.js';
-import upload from '../middleware/upload.js';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname } from 'path';
+import upload from '../middleware/upload.js';
+import { uploadBufferToCloudinary } from '../config/cloudinary.js';
+import { normalizeImageUrl } from '../utils/imageHelpers.js';
 
 const router = Router();
 const __filename = fileURLToPath(import.meta.url);
@@ -69,50 +71,76 @@ router.post('/jobgiver/step2', async (req, res) => {
   }
 });
 
-// Save job giver step 3 (salary, skills, photos)
-// NOTE: Image saving is temporarily disabled. Uncomment image blocks to re-enable.
-router.post('/jobgiver/step3', async (req, res) => {
-  try {
-    console.log('Step 3 req.body:', req.body);
-    const { jobGiverId, salaryOffering, otherSkills } = req.body;
+// Save job giver step 3 (salary, skills, and upload shop photos to Cloudinary)
+router.post(
+  '/jobgiver/step3',
+  upload.fields([
+    { name: 'shopPhoto1', maxCount: 1 },
+    { name: 'shopPhoto2', maxCount: 1 },
+    { name: 'shopPhoto3', maxCount: 1 }
+  ]),
+  async (req, res) => {
+    try {
+      console.log('Step 3 req.body:', req.body);
+      const { jobGiverId, salaryOffering, otherSkills } = req.body || {};
+      if (!jobGiverId || !salaryOffering) {
+        return res.status(400).json({ message: 'Job giver ID and salary offering are required' });
+      }
 
-    // IMAGE SAVING DISABLED - comment START
-    // const files = req.files || {};
-    // let shopPhoto1Path = null;
-    // let shopPhoto2Path = null;
-    // let shopPhoto3Path = null;
-    // if (files.shopPhoto1 && files.shopPhoto1[0]) {
-    //   shopPhoto1Path = files.shopPhoto1[0].filename;
-    // }
-    // if (files.shopPhoto2 && files.shopPhoto2[0]) {
-    //   shopPhoto2Path = files.shopPhoto2[0].filename;
-    // }
-    // if (files.shopPhoto3 && files.shopPhoto3[0]) {
-    //   shopPhoto3Path = files.shopPhoto3[0].filename;
-    // }
-    // IMAGE SAVING DISABLED - comment END
+      const files = req.files || {};
+      const resolvePhotoUrl = async (slot) => {
+        const file = files?.[slot]?.[0];
+        if (file) {
+          const uploaded = await uploadBufferToCloudinary({
+            buffer: file.buffer,
+            category: 'jobgiver',
+            entityId: jobGiverId,
+            fieldName: slot,
+          });
+          return uploaded.url;
+        }
+        const raw = req.body?.[slot];
+        if (typeof raw === 'string' && /^https?:\/\//i.test(raw.trim())) {
+          return raw.trim();
+        }
+        return null;
+      };
 
-    // Save only salary and skills (no photo paths)
-    const values = [
-      jobGiverId,
-      salaryOffering,
-      otherSkills !== undefined ? otherSkills : null,
-      null, // shopPhoto1Path disabled
-      null, // shopPhoto2Path disabled
-      null, // shopPhoto3Path disabled
-    ];
+      const [shopPhoto1Url, shopPhoto2Url, shopPhoto3Url] = await Promise.all([
+        resolvePhotoUrl('shopPhoto1'),
+        resolvePhotoUrl('shopPhoto2'),
+        resolvePhotoUrl('shopPhoto3'),
+      ]);
 
-    console.log('Inserting into jobgiversalary with values:', values);
-    const sql = `INSERT INTO jobgiversalary (jobgiverdet_id, salary_offering, other_skills, shop_photo1, shop_photo2, shop_photo3) VALUES (?, ?, ?, ?, ?, ?)`;
-    await pool.execute(sql, values);
+      const values = [
+        jobGiverId,
+        salaryOffering,
+        otherSkills !== undefined && otherSkills !== '' ? otherSkills : null,
+        shopPhoto1Url,
+        shopPhoto2Url,
+        shopPhoto3Url,
+      ];
 
-    res.status(201).json({ message: 'Job giver step 3 saved successfully' });
-  } catch (error) {
-    console.error('Error saving job giver step 3:', error);
-    console.error('Error stack:', error.stack);
-    res.status(500).json({ message: 'Error saving job giver step 3', error: error.message });
+      console.log('Inserting into jobgiversalary with values:', values);
+      const sql = `INSERT INTO jobgiversalary (jobgiverdet_id, salary_offering, other_skills, shop_photo1, shop_photo2, shop_photo3) VALUES (?, ?, ?, ?, ?, ?)`;
+      await pool.execute(sql, values);
+
+      res.status(201).json({
+        message: 'Job giver step 3 saved successfully',
+        images: [shopPhoto1Url, shopPhoto2Url, shopPhoto3Url].filter(Boolean),
+        shopPhoto1: shopPhoto1Url,
+        shopPhoto2: shopPhoto2Url,
+        shopPhoto3: shopPhoto3Url,
+      });
+    } catch (error) {
+      console.error('Error saving job giver step 3:', error);
+      res.status(error?.statusCode || 500).json({
+        message: error?.message || 'Error saving job giver step 3',
+        error: error.message
+      });
+    }
   }
-});
+);
 
 // Debug route: check jobgiver tables
 router.get('/jobgiver/debug/columns', async (req, res) => {
@@ -167,7 +195,13 @@ router.get('/jobgiver/jobseekers', async (req, res) => {
       }, {});
     };
     
-    const camelCaseRows = rows.map(convertKeysToCamelCase);
+    const camelCaseRows = rows.map((row) => {
+      const camel = convertKeysToCamelCase(row);
+      return {
+        ...camel,
+        profilePicture: normalizeImageUrl(camel.profilePicture, req, 'jobseeker'),
+      };
+    });
     res.status(200).json(camelCaseRows);
   } catch (error) {
     console.error('Error fetching job seekers:', error);
@@ -196,6 +230,7 @@ router.get('/jobgiver/jobseekers/:id', async (req, res) => {
     };
     
     const camelCaseRow = convertKeysToCamelCase(rows[0]);
+    camelCaseRow.profilePicture = normalizeImageUrl(camelCaseRow.profilePicture, req, 'jobseeker');
     res.status(200).json(camelCaseRow);
   } catch (error) {
     console.error('Error fetching job seeker details:', error);

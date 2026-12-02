@@ -4,6 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { dirname } from 'path';
+import { collectNormalizedImages } from '../utils/imageHelpers.js';
 
 const router = Router();
 const __filename = fileURLToPath(import.meta.url);
@@ -13,6 +14,14 @@ const residentialUploadsDir = path.join(__dirname, '../uploads', 'residential');
 // API endpoint for getting all residential owners for admin view
 router.get('/residential/owners', async (req, res) => {
   try {
+    const dbName = process.env.DB_NAME || 'cdmrental';
+    const [payCols] = await pool.execute(
+      `SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'resownpay'`,
+      [dbName]
+    );
+    const hasPayImagesCol = payCols.some((c) => c.COLUMN_NAME.toLowerCase() === 'images');
+    const payImagesSelect = hasPayImagesCol ? ', rp.images as rp_images' : '';
+
     // Join all relevant tables to get owner details
     const query = `
       SELECT 
@@ -53,6 +62,7 @@ router.get('/residential/owners', async (req, res) => {
         l.bank as nearbyBank,
         l.bank_distance as nearbyBankDistance,
         c.condition_numbers as conditionNumbers
+        ${payImagesSelect}
       FROM resowndet rd
       LEFT JOIN resownho rh ON rd.roNo = rh.roNo
       LEFT JOIN resownpay rp ON rd.roNo = rp.roNo
@@ -64,8 +74,10 @@ router.get('/residential/owners', async (req, res) => {
     const [rows] = await pool.execute(query);
 
     const results = rows.map(row => {
-      const images = [];
-      if (fs.existsSync(residentialUploadsDir)) {
+      const images = collectNormalizedImages([row.rp_images], req, 'residential');
+      delete row.rp_images;
+
+      if (images.length === 0 && fs.existsSync(residentialUploadsDir)) {
         try {
           const files = fs.readdirSync(residentialUploadsDir);
           const prefix = `residential-${row.id}-`;

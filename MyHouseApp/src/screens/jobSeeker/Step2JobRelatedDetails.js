@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import OwnerFormField from "../../shared/components/OwnerFormField";
 import OwnerFormCard from "../../shared/components/OwnerFormCard";
 import OptionSelectField from "../../shared/components/OptionSelectField";
+import { SingleImagePickerSlot } from "../../shared/components/MultiImagePickerSection";
 
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000/api';
 
@@ -141,6 +142,14 @@ const Step2JobRelatedDetails = ({ formData, handleInputChange, colors, dark }) =
         colors={colors}
         dark={dark}
         collapsible
+      />
+      <SingleImagePickerSlot
+        label="Profile Picture"
+        helperText="Optional: upload a clear photo for your job application."
+        uri={formData.profilePicture}
+        onChangeUri={(uri) => handleInputChange("profilePicture", uri)}
+        colors={colors}
+        dark={dark}
       />
     </OwnerFormCard>
   );

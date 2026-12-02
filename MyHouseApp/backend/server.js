@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import { pool, checkConnection } from './config/database.js';
+import { isCloudinaryConfigured, getMissingCloudinaryVars } from './config/cloudinary.js';
 import routes from './routes/index.js';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -31,11 +32,41 @@ app.use('/api', routes);
 // Global Error Handler
 app.use((err, req, res, next) => {
   console.error('Unhandled Server Error:', err);
-  res.status(500).json({
-    message: 'An internal server error occurred',
+  if (err?.name === 'MulterError' || err?.message === 'Only image files are allowed') {
+    return res.status(400).json({
+      message: err.message || 'Invalid file upload',
+      code: err.code,
+    });
+  }
+  res.status(err?.statusCode || 500).json({
+    message: err?.message || 'An internal server error occurred',
     error: process.env.NODE_ENV === 'development' ? err.message : undefined
   });
 });
+
+// Auto-migrate: ensure image link columns exist in Aiven MySQL tables (idempotent)
+const runImageColumnAutoMigrations = async () => {
+  try {
+    const alters = [
+      `ALTER TABLE resownpay ADD COLUMN images JSON NULL`,
+      `ALTER TABLE businessownerrent ADD COLUMN images JSON NULL`,
+      `ALTER TABLE vehiclesdet ADD COLUMN vehicle_images JSON NULL`,
+      `ALTER TABLE machinarydet ADD COLUMN machinery_images JSON NULL`,
+    ];
+    for (const sql of alters) {
+      try {
+        await pool.execute(sql);
+      } catch (err) {
+        if (err?.code !== 'ER_DUP_FIELDNAME') {
+          console.warn('[auto-migrate] Warning for:', sql, err?.message || err?.code);
+        }
+      }
+    }
+    console.log('[auto-migrate] Image URL columns verified.');
+  } catch (topErr) {
+    console.warn('[auto-migrate] Could not verify image columns:', topErr?.message);
+  }
+};
 
 // Auto-migrate: ensure job_seeker_profiles has all latest columns (idempotent, safe on every boot)
 const runJobSeekerProfileAutoMigrations = async () => {
@@ -46,6 +77,7 @@ const runJobSeekerProfileAutoMigrations = async () => {
       `ALTER TABLE job_seeker_profiles ADD COLUMN aadhar VARCHAR(12) NULL AFTER city`,
       `ALTER TABLE job_seeker_profiles ADD COLUMN phone_number VARCHAR(15) NULL AFTER aadhar`,
       `ALTER TABLE job_seeker_profiles ADD COLUMN can_join_immediately VARCHAR(5) NULL AFTER phone_number`,
+      `ALTER TABLE job_seeker_profiles ADD COLUMN profile_picture VARCHAR(500) NULL AFTER can_join_immediately`,
     ];
     for (const sql of alters) {
       try {
@@ -70,6 +102,12 @@ app.listen(PORT, '0.0.0.0', async() => {
   try {
     await checkConnection();
     await runJobSeekerProfileAutoMigrations();
+    await runImageColumnAutoMigrations();
+    if (isCloudinaryConfigured()) {
+      console.log('[Cloudinary] Cloudinary image storage configured.');
+    } else {
+      console.warn('[Cloudinary] Cloudinary is missing env vars:', getMissingCloudinaryVars().join(', '));
+    }
   } catch (error) {
     console.error('Database initialization failed:', error);
   }

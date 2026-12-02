@@ -42,7 +42,8 @@ router.get('/available', async (req, res) => {
         vd.vehicle_images as images,
         vd.vehiclesowndet_id as voId,
         vo.area,
-        vo.city
+        vo.city,
+        vd.created_at as createdAt
       FROM vehiclesdet vd
       INNER JOIN vehiclesowndet vo ON vd.vehiclesowndet_id = vo.id
     `;

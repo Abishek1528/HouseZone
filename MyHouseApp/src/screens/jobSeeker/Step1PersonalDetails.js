@@ -1,6 +1,4 @@
 import React from "react";
-import { View, Text, TouchableOpacity, Image, Alert } from "react-native";
-import * as ImagePicker from "expo-image-picker";
 import OwnerFormField from "../../shared/components/OwnerFormField";
 import OwnerFormCard from "../../shared/components/OwnerFormCard";
 import OptionSelectField from "../../shared/components/OptionSelectField";
@@ -15,45 +13,6 @@ const genderOptions = [
 
 const Step1PersonalDetails = ({ formData, handleInputChange, errors, onBlur, colors, dark }) => {
   const ofs = getOwnerFormStyles(colors, dark);
-
-  const requestPermission = async (type) => {
-    const result =
-      type === "camera"
-        ? await ImagePicker.requestCameraPermissionsAsync()
-        : await ImagePicker.requestMediaLibraryPermissionsAsync();
-
-    if (!result.granted) {
-      Alert.alert("Permission Denied", `Please enable ${type} access in settings.`);
-      return false;
-    }
-    return true;
-  };
-
-  const pickImage = async (fieldKey, source) => {
-    const allowed = await requestPermission(source);
-    if (!allowed) return;
-
-    try {
-      const result =
-        source === "camera"
-          ? await ImagePicker.launchCameraAsync({
-              mediaTypes: ['images'],
-              quality: 0.8,
-            })
-          : await ImagePicker.launchImageLibraryAsync({
-              mediaTypes: ['images'],
-              quality: 0.8,
-            });
-
-      const isCanceled = result?.canceled ?? result?.cancelled ?? true;
-      if (!isCanceled) {
-        const uri = result.assets?.[0]?.uri ?? result.uri;
-        if (uri) handleInputChange(fieldKey, uri);
-      }
-    } catch (err) {
-      Alert.alert("Error", "Failed to pick image. Please try again.");
-    }
-  };
 
   return (
     <OwnerFormCard
@@ -136,35 +95,6 @@ const Step1PersonalDetails = ({ formData, handleInputChange, errors, onBlur, col
         colors={colors}
         dark={dark}
       />
-      <View style={{ marginBottom: 20, marginTop: 10 }}>
-        <Text style={ofs.sectionBlockTitle}>Profile Picture</Text>
-        {formData.profilePicture ? (
-          <View style={ofs.imageThumbWrap}>
-            <Image source={{ uri: formData.profilePicture }} style={[ofs.imageThumb, { width: "100%", height: 180 }]} />
-            <TouchableOpacity
-              style={ofs.imageRemoveBtn}
-              onPress={() => handleInputChange("profilePicture", "")}
-            >
-              <Text style={ofs.imageRemoveText}>Remove</Text>
-            </TouchableOpacity>
-          </View>
-        ) : (
-          <View style={ofs.imageActionsRow}>
-            <TouchableOpacity
-              style={ofs.buttonPrimary}
-              onPress={() => pickImage("profilePicture", "camera")}
-            >
-              <Text style={ofs.buttonText}>Take Photo</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={ofs.buttonPrimary}
-              onPress={() => pickImage("profilePicture", "gallery")}
-            >
-              <Text style={ofs.buttonText}>Choose Photo</Text>
-            </TouchableOpacity>
-          </View>
-        )}
-      </View>
     </OwnerFormCard>
   );
 };

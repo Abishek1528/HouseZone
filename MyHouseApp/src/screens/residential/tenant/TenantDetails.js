@@ -1,9 +1,9 @@
 import React, { useState } from "react";
 import { View, Text, TextInput, ScrollView, TouchableOpacity, Alert, KeyboardAvoidingView, Platform } from "react-native";
-import { useNavigation } from "@react-navigation/native";
+import { useNavigation, useRoute } from "@react-navigation/native";
 import Header from '../../../components/Header';
 import Footer from '../../../components/Footer';
-import { saveTenantDetails } from './api';
+import { saveNewTenantDetails } from './api';
 import { useTheme } from '../../../context/ThemeContext';
 import { getTenantPageStyles } from '../../../styles/tenantPageStyles';
 import { getOwnerFormThemeColors } from '../../../styles/ownerFormStyles';
@@ -13,6 +13,7 @@ import { sanitizePhoneInput } from '../../../shared/utils/phoneInput';
 
 const TenantDetails = () => {
   const navigation = useNavigation();
+  const route = useRoute();
   const { dark } = useTheme();
   const themeColors = getOwnerFormThemeColors(dark);
   const tps = getTenantPageStyles(dark);
@@ -26,6 +27,7 @@ const TenantDetails = () => {
     alternateNumber: ''
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const { propertyId, category = 'residential' } = route.params || {};
 
   const handleInputChange = (field, value) => {
     setTenantData({ ...tenantData, [field]: value });
@@ -54,10 +56,16 @@ const TenantDetails = () => {
       Alert.alert('Validation Error', 'Please enter a valid 10-digit alternate number');
       return;
     }
+    if (!propertyId) {
+      Alert.alert('Error', 'Property ID is missing. Please reopen this form from a listing.');
+      return;
+    }
 
     setIsSubmitting(true);
     try {
-      await saveTenantDetails({
+      await saveNewTenantDetails({
+        roNo: propertyId,
+        category,
         tenant_name: tenantData.name.trim(),
         job: tenantData.job.trim(),
         salary: salaryNum,

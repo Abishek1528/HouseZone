@@ -1,14 +1,9 @@
 import { Router } from 'express';
 import { pool } from '../config/database.js';
 import upload from '../middleware/upload.js';
-import path from 'path';
-import { fileURLToPath } from 'url';
-import { dirname } from 'path';
-import fs from 'fs';
+import { uploadFilesToCloudinary } from '../config/cloudinary.js';
 
 const router = Router();
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
 
 // API endpoint for saving residential step 3 details to existing resownpay table
 router.post('/residential/step3', async (req, res) => {
@@ -17,23 +12,31 @@ router.post('/residential/step3', async (req, res) => {
       roNo,
       advanceAmount,
       monthlyRent,
-      leaseAmount
+      leaseAmount,
+      images
     } = req.body;
 
-    // Use INSERT ... ON DUPLICATE KEY UPDATE for resownpay
+    const validImages = Array.isArray(images)
+      ? images.filter((u) => typeof u === 'string' && /^https?:\/\//i.test(u.trim()))
+      : null;
+    const imagesJson = validImages && validImages.length > 0 ? JSON.stringify(validImages) : null;
+
+    // Use INSERT ... ON DUPLICATE KEY UPDATE for resownpay and preserve existing images if not supplied
     await pool.execute(
       `INSERT INTO resownpay (
-        roNo, advance_amount, monthly_rent, lease_amount
-      ) VALUES (?, ?, ?, ?)
+        roNo, advance_amount, monthly_rent, lease_amount, images
+      ) VALUES (?, ?, ?, ?, ?)
       ON DUPLICATE KEY UPDATE
         advance_amount = VALUES(advance_amount),
         monthly_rent = VALUES(monthly_rent),
-        lease_amount = VALUES(lease_amount)`,
+        lease_amount = VALUES(lease_amount),
+        images = COALESCE(VALUES(images), images)`,
       [
         roNo,
         advanceAmount ? parseFloat(advanceAmount) || 0 : null,
         monthlyRent ? parseFloat(monthlyRent) || 0 : null,
-        leaseAmount ? parseFloat(leaseAmount) || null : null
+        leaseAmount ? parseFloat(leaseAmount) || null : null,
+        imagesJson
       ]
     );
 
@@ -46,33 +49,43 @@ router.post('/residential/step3', async (req, res) => {
   }
 });
 
-// Upload residential images (expects multipart/form-data with field 'images')
-// NOTE: Image saving is temporarily disabled to prevent errors.
-// router.post('/residential/images', upload.array('images', 7), async (req, res) => {
-router.post('/residential/images', async (req, res) => {
-  // IMAGE SAVING DISABLED
-  // try {
-  //   const roNo = req.body?.roNo;
-  //   if (!roNo) {
-  //     return res.status(400).json({ message: 'roNo is required to associate images' });
-  //   }
-  //   const files = req.files || [];
-  //   if (files.length === 0) {
-  //     return res.status(400).json({ message: 'No images uploaded' });
-  //   }
-  //   const baseUploads = path.join(__dirname, '../uploads', 'residential');
-  //   try { fs.mkdirSync(baseUploads, { recursive: true }); } catch (_) {}
-  //   const origin = `${req.protocol}://${req.get('host')}`;
-  //   const urls = files.map(f => {
-  //     const filename = path.basename(f.filename || f.originalname);
-  //     return `${origin}/uploads/residential/${filename}`;
-  //   });
-  //   res.status(201).json({ message: 'Images uploaded successfully', roNo, images: urls });
-  // } catch (error) {
-  //   console.error('Error uploading residential images:', error);
-  //   res.status(500).json({ message: 'Failed to upload images', error: error.message });
-  // }
-  res.status(200).json({ message: 'Image upload disabled', images: [] });
+// Upload residential images to Cloudinary and persist Cloudinary URLs in Aiven (resownpay.images)
+router.post('/residential/images', upload.array('images', 7), async (req, res) => {
+  try {
+    const roNo = req.body?.roNo;
+    if (!roNo) {
+      return res.status(400).json({ message: 'roNo is required to associate images' });
+    }
+
+    const files = req.files || [];
+    if (files.length === 0) {
+      return res.status(400).json({ message: 'No images uploaded' });
+    }
+
+    const uploaded = await uploadFilesToCloudinary(files, {
+      category: 'residential',
+      entityId: roNo,
+    });
+    const urls = uploaded.map((item) => item.url);
+
+    await pool.execute(
+      `INSERT INTO resownpay (roNo, images) VALUES (?, ?)
+       ON DUPLICATE KEY UPDATE images = VALUES(images)`,
+      [roNo, JSON.stringify(urls)]
+    );
+
+    res.status(201).json({
+      message: 'Images uploaded successfully',
+      roNo,
+      images: urls
+    });
+  } catch (error) {
+    console.error('Error uploading residential images:', error);
+    res.status(error?.statusCode || 500).json({
+      message: error?.message || 'Failed to upload images',
+      error: error.message
+    });
+  }
 });
 
 export default router;

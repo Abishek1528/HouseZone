@@ -225,7 +225,7 @@ router.get('/my-history', async (req, res) => {
         mt.current_address AS currentAddress,
         mt.mobile_number AS mobileNumber,
         mt.alternate_number AS alternateNumber,
-        md.machinaryowndet_id AS propertyId,
+        md.id AS propertyId,
         md.machinery_name AS itemName,
         md.machinery_type AS itemType,
         md.machinery_model AS model,

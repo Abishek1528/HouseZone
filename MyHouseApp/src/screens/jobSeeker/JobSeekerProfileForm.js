@@ -19,6 +19,7 @@ import { useTheme } from "../../context/ThemeContext";
 import OwnerFormField from "../../shared/components/OwnerFormField";
 import OwnerFormCard from "../../shared/components/OwnerFormCard";
 import OptionSelectField from "../../shared/components/OptionSelectField";
+import { SingleImagePickerSlot } from "../../shared/components/MultiImagePickerSection";
 import { sanitizePhoneInput } from "../../shared/utils/phoneInput";
 import { saveJobSeekerProfile, getJobSeekerProfile } from "./logic/api";
 
@@ -87,6 +88,7 @@ const initialProfileData = {
   experienceYears: "",
   experienceField: "",
   canJoinImmediately: "",
+  profilePicture: "",
 };
 
 const validateStep1 = (data, errors, setErrors) => {
@@ -329,6 +331,9 @@ export default function JobSeekerProfileForm() {
       let saved = false;
       try {
         const response = await saveJobSeekerProfile(submitData);
+        if (response?.profilePicture) {
+          submitData.profilePicture = response.profilePicture;
+        }
         if (response?.profileId) {
           await AsyncStorage.setItem("jobSeekerProfileId", String(response.profileId));
           saved = true;
@@ -409,7 +414,6 @@ export default function JobSeekerProfileForm() {
         label="Street *"
         value={formData.street}
         onChangeText={(value) => handleInputChange("street", value)}
-        placeholder="e.g., Main Road, 2nd Lane, Gandhi Street"
         colors={ofs.themeColors}
         dark={dark}
       />
@@ -417,7 +421,6 @@ export default function JobSeekerProfileForm() {
         label="Area/Village *"
         value={formData.area}
         onChangeText={(value) => handleInputChange("area", value)}
-        placeholder="e.g., Local Area / Village / Colony"
         colors={ofs.themeColors}
         dark={dark}
       />
@@ -425,7 +428,6 @@ export default function JobSeekerProfileForm() {
         label="Town/City *"
         value={formData.city}
         onChangeText={(value) => handleInputChange("city", value)}
-        placeholder="e.g., Chennai / Coimbatore"
         colors={ofs.themeColors}
         dark={dark}
         error={errors.city}
@@ -514,6 +516,14 @@ export default function JobSeekerProfileForm() {
         colors={ofs.themeColors}
         dark={dark}
         collapsible
+      />
+      <SingleImagePickerSlot
+        label="Profile Picture"
+        helperText="Optional: upload a clear photo for your profile."
+        uri={formData.profilePicture}
+        onChangeUri={(uri) => handleInputChange("profilePicture", uri)}
+        colors={ofs.themeColors}
+        dark={dark}
       />
     </OwnerFormCard>
   );

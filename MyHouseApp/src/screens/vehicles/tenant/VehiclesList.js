@@ -52,10 +52,9 @@ const RENT_FILTER_OPTIONS = [
 
 const TYPE_FILTER_OPTIONS = [
     { label: "Any", value: "" },
-    { label: "Car", value: "Car" },
-    { label: "Bus", value: "Bus" },
-    { label: "Van", value: "Van" },
-    { label: "Auto", value: "Auto" },
+    { label: "Car", value: "car" },
+    { label: "Bus", value: "bus" },
+    { label: "Van", value: "van" },
 ];
 
 const VehiclesList = () => {

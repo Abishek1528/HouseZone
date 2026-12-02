@@ -63,8 +63,8 @@ router.post('/residential/step2', async (req, res) => {
       [roNo]
     );
 
-    const parking2WheelerStr = parking2Wheeler === 'Yes' ? 'Yes' : 'No';
-    const parking4WheelerStr = parking4Wheeler === 'Yes' ? 'Yes' : 'No';
+    const parking2WheelerValue = parking2Wheeler === 'Yes' ? 1 : 0;
+    const parking4WheelerValue = parking4Wheeler === 'Yes' ? 1 : 0;
 
     if (existing.length > 0) {
       await connection.execute(
@@ -101,8 +101,8 @@ router.post('/residential/step2', async (req, res) => {
           bathroom2Access || null,
           bathroom3Access || null,
           floorNumber,
-          parking2WheelerStr,
-          parking4WheelerStr,
+          parking2WheelerValue,
+          parking4WheelerValue,
           roNo
         ]
       );
@@ -130,8 +130,8 @@ router.post('/residential/step2', async (req, res) => {
           bathroom2Access || null,
           bathroom3Access || null,
           floorNumber,
-          parking2WheelerStr,
-          parking4WheelerStr
+          parking2WheelerValue,
+          parking4WheelerValue
         ]
       );
     }

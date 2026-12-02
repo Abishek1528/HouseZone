@@ -4,6 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { dirname } from 'path';
+import { collectNormalizedImages } from '../utils/imageHelpers.js';
 
 const router = Router();
 const __filename = fileURLToPath(import.meta.url);
@@ -61,6 +62,7 @@ router.get('/business/owners', async (req, res) => {
     const advanceCol = findCol(rentCols, ['advance', 'advance_amount']);
     const monthlyRentCol = findCol(rentCols, ['rent', 'monthly_rent']);
     const leaseAmountCol = findCol(rentCols, ['lease', 'lease_amount']);
+    const rentImagesCol = findCol(rentCols, ['images', 'property_images', 'photos']);
 
     const query = `
       SELECT 
@@ -81,6 +83,7 @@ router.get('/business/owners', async (req, res) => {
         rent.${advanceCol} as advanceAmount,
         rent.${monthlyRentCol} as monthlyRent,
         rent.${leaseAmountCol} as leaseAmount
+        ${rentImagesCol ? `, rent.\`${rentImagesCol}\` as rent_images` : ''}
       FROM businessownerdet det
       LEFT JOIN businessownerpro pro ON det.${detPk} = pro.${proFk}
       LEFT JOIN businessownerrent rent ON det.${detPk} = rent.${rentFk}
@@ -90,8 +93,10 @@ router.get('/business/owners', async (req, res) => {
     const [rows] = await pool.execute(query);
 
     const results = rows.map(row => {
-      const images = [];
-      if (fs.existsSync(businessUploadsDir)) {
+      const images = collectNormalizedImages([row.rent_images], req, 'business');
+      delete row.rent_images;
+
+      if (images.length === 0 && fs.existsSync(businessUploadsDir)) {
         try {
           const files = fs.readdirSync(businessUploadsDir);
           const prefix = `business-${row.id}-`;

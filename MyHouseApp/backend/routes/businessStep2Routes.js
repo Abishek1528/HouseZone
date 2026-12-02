@@ -46,11 +46,28 @@ router.post('/business/step2', async (req, res) => {
     for (const [key, col] of Object.entries(mappings)) {
       if (col && payload[key] !== undefined && payload[key] !== null && payload[key] !== '') {
         insertCols.push(col);
-        insertVals.push(payload[key]);
+        if (key === 'floorNumber') {
+          const floorValue = String(payload[key]).trim().toLowerCase();
+          const floorNumber = floorValue === 'ground' || floorValue === 'ground floor'
+            ? 0
+            : /^\d+$/.test(floorValue)
+              ? Number(floorValue)
+              : NaN;
+
+          if (!Number.isInteger(floorNumber) || floorNumber < 0) {
+            await connection.rollback();
+            return res.status(400).json({ message: 'A valid floor number is required' });
+          }
+
+          insertVals.push(floorNumber);
+        } else {
+          insertVals.push(payload[key]);
+        }
       }
     }
 
     if (insertCols.length === 0) {
+      await connection.rollback();
       return res.status(400).json({ message: 'No valid fields found for insertion into businessownerpro' });
     }
 

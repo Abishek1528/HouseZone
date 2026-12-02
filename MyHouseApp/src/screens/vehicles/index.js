@@ -12,13 +12,13 @@ const validateVehiclesForm = (formData) => {
     Alert.alert("Validation Error", "Please fill in all required address fields");
     return false;
   }
-  
+
   // Validate image requirements
   if (!formData.images || formData.images.length < 4 || formData.images.length > 7) {
     Alert.alert("Validation Error", "Please upload between 4 and 7 images");
     return false;
   }
-
+  
   // Validate vehicles data
   if (!formData.vehicles || formData.vehicles.length === 0) {
     Alert.alert("Validation Error", "Please add at least one vehicle");

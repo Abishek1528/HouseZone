@@ -1,5 +1,5 @@
--- Use the defaultdb database
-USE defaultdb;
+-- Use the configured database
+USE cdmrental;
 
 -- 1. signup table (for user authentication)
 CREATE TABLE IF NOT EXISTS signup (
@@ -24,12 +24,12 @@ CREATE TABLE IF NOT EXISTS signup_log (
 CREATE TABLE IF NOT EXISTS resowndet (
     roNo INT AUTO_INCREMENT PRIMARY KEY,
     roName VARCHAR(255) NOT NULL,
-    roDoor INT NOT NULL,
+    roDoor VARCHAR(50) NOT NULL,
     roStreet VARCHAR(255) NOT NULL,
     roArea VARCHAR(255) NOT NULL,
-    roPin INT NOT NULL,
+    roPin VARCHAR(10) NOT NULL,
     roCity VARCHAR(100) NOT NULL,
-    roPhNo BIGINT NOT NULL,
+    roPhNo VARCHAR(20) NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -71,6 +71,7 @@ CREATE TABLE IF NOT EXISTS resownpay (
     advance_amount DECIMAL(10,2),
     monthly_rent DECIMAL(10,2),
     lease_amount DECIMAL(10,2),
+    images JSON,
     FOREIGN KEY (roNo) REFERENCES resowndet(roNo) ON DELETE CASCADE
 );
 
@@ -151,6 +152,7 @@ CREATE TABLE IF NOT EXISTS businessownerrent (
     monthly_rent DECIMAL(10,2),
     advance_amount DECIMAL(10,2),
     lease_amount DECIMAL(10,2),
+    images JSON,
     FOREIGN KEY (businessownerdet_id) REFERENCES businessownerdet(id) ON DELETE CASCADE
 );
 
@@ -363,6 +365,7 @@ CREATE TABLE IF NOT EXISTS job_seeker_profiles (
     aadhar VARCHAR(12),
     phone_number VARCHAR(15),
     can_join_immediately VARCHAR(5), -- values: 'yes', 'no'
+    profile_picture VARCHAR(500),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (signup_id) REFERENCES signup(id) ON DELETE SET NULL

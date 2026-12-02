@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { View, Text, ScrollView, ActivityIndicator, Alert, TouchableOpacity } from "react-native";
+import { View, Text, ScrollView, ActivityIndicator, Alert, TouchableOpacity, Image } from "react-native";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import Header from '../../components/Header';
 import Footer from '../../components/Footer';
@@ -119,9 +119,17 @@ export default function JobSeekerProfileDetails() {
           nestedScrollEnabled
         >
           <View style={{ alignItems: 'center', marginBottom: 14 }}>
-            <View style={{ backgroundColor: dark ? '#374151' : '#eff6ff', width: 64, height: 64, borderRadius: 32, justifyContent: 'center', alignItems: 'center', marginBottom: 8 }}>
-              <Text style={{ fontSize: 30 }}>👤</Text>
-            </View>
+            {profile.profilePicture ? (
+              <Image
+                source={{ uri: profile.profilePicture }}
+                style={{ width: 100, height: 100, borderRadius: 50, marginBottom: 8, backgroundColor: dark ? '#374151' : '#eff6ff' }}
+                resizeMode="cover"
+              />
+            ) : (
+              <View style={{ backgroundColor: dark ? '#374151' : '#eff6ff', width: 64, height: 64, borderRadius: 32, justifyContent: 'center', alignItems: 'center', marginBottom: 8 }}>
+                <Text style={{ fontSize: 30 }}>👤</Text>
+              </View>
+            )}
             <Text style={{ fontSize: 14, color: '#2563eb', fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.5 }}>
               {profile.experienceStatus === 'experienced' ? 'Experienced' : 'Fresher'}
             </Text>

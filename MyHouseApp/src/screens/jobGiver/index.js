@@ -73,7 +73,7 @@ const validateStep3 = (formData) => {
     return false;
   }
   if (!formData.shopPhoto1) {
-    Alert.alert("Validation Error", "Please upload at least one shop photo.");
+    Alert.alert("Validation Error", "Please upload a shop photo.");
     return false;
   }
   return true;
@@ -175,10 +175,11 @@ export default function AddJobGiver() {
         experienceField: formData.experienceField || effectiveJobTitle || 'N/A',
         workingTimeStart: formData.workStartTime,
         workingTimeEnd: formData.workEndTime,
+        workingTimings: formData.workTimings,
       };
       await saveJobGiverStep2(step2Data);
 
-      // Step 3: Save salary, skills, and photos
+      // Step 3: Save salary, skills, and photos (uploads to Cloudinary & saves URLs in Aiven)
       const step3Data = {
         jobGiverId: jobGiverId,
         salaryOffering: formData.salaryOffering,

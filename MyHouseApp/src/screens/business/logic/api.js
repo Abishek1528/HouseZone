@@ -1,3 +1,5 @@
+import { appendImageToFormData, sendMultipartRequest } from '../../../shared/utils/imageUpload';
+
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000/api';
 
 const handleFetchRequest = async (url, options) => {
@@ -47,30 +49,10 @@ export const uploadBusinessImages = async (boNo, imageUris = []) => {
   try {
     const form = new FormData();
     form.append('boNo', String(boNo));
-    imageUris.forEach((uri, idx) => {
-      const name = `business_${idx + 1}.jpg`;
-      const type = 'image/jpeg';
-      form.append('images', { uri, name, type });
-    });
-    const response = await fetch(`${API_BASE_URL}/business/images`, {
-      method: 'POST',
-      headers: {
-        'Accept': 'application/json'
-      },
-      body: form
-    });
-    const contentType = response.headers.get('content-type') || '';
-    let result;
-    if (contentType.includes('application/json')) {
-      result = await response.json();
-    } else {
-      const text = await response.text();
-      result = { message: 'Success', data: text };
+    for (let idx = 0; idx < imageUris.length; idx++) {
+      await appendImageToFormData(form, 'images', imageUris[idx], `business_${idx + 1}.jpg`);
     }
-    if (!response.ok) {
-      throw new Error(result?.message || `HTTP ${response.status}: ${response.statusText}`);
-    }
-    return result;
+    return await sendMultipartRequest(`${API_BASE_URL}/business/images`, form);
   } catch (error) {
     console.error('Error uploading business images:', error);
     throw new Error(`Failed to upload images: ${error.message || 'Network error'}`);

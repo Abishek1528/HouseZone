@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { View, Text, TouchableOpacity, FlatList, Alert, ActivityIndicator } from "react-native";
+import { View, Text, TouchableOpacity, FlatList, Alert, ActivityIndicator, Image } from "react-native";
 import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import categoryContentStyles from '../styles/categoryContentStyles';
 import { getTenantPageStyles } from '../styles/tenantPageStyles';
@@ -120,11 +120,19 @@ const ProfileCard = ({ profile, onViewDetails, tps, dark }) => {
   return (
     <View style={tps.card}>
       <View style={{ flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between', width: 120, minWidth: 120 }}>
-        <View
-          style={[propertyListStyles.imagePlaceholder, { justifyContent: 'center', alignItems: 'center', backgroundColor: dark ? '#374151' : '#eff6ff', marginRight: 0 }]}
-        >
-          <Text style={{ fontSize: 40 }}>👤</Text>
-        </View>
+        {profile.profilePicture ? (
+          <Image
+            source={{ uri: profile.profilePicture }}
+            style={[propertyListStyles.imagePlaceholder, { backgroundColor: dark ? '#374151' : '#eff6ff', marginRight: 0 }]}
+            resizeMode="cover"
+          />
+        ) : (
+          <View
+            style={[propertyListStyles.imagePlaceholder, { justifyContent: 'center', alignItems: 'center', backgroundColor: dark ? '#374151' : '#eff6ff', marginRight: 0 }]}
+          >
+            <Text style={{ fontSize: 40 }}>👤</Text>
+          </View>
+        )}
         <Text style={{ marginTop: 8, fontSize: 10, fontWeight: '500', color: colors.subText, textAlign: 'center' }}>
           Posted {postedAgoText}
         </Text>

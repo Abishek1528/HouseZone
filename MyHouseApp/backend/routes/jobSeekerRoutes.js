@@ -4,6 +4,9 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { dirname } from 'path';
+import upload from '../middleware/upload.js';
+import { uploadBufferToCloudinary } from '../config/cloudinary.js';
+import { normalizeImageUrl as normalizeHelperImageUrl } from '../utils/imageHelpers.js';
 
 const router = Router();
 const __filename = fileURLToPath(import.meta.url);
@@ -53,6 +56,10 @@ const JOB_SEEKER_PROFILE_EXPECTED_COLUMNS = [
   {
     name: 'can_join_immediately',
     alter: 'ALTER TABLE job_seeker_profiles ADD COLUMN can_join_immediately VARCHAR(5) NULL AFTER phone_number'
+  },
+  {
+    name: 'profile_picture',
+    alter: 'ALTER TABLE job_seeker_profiles ADD COLUMN profile_picture VARCHAR(500) NULL AFTER can_join_immediately'
   },
 ];
 
@@ -199,8 +206,8 @@ const parseSalaryToNumber = (raw) => {
   return null;
 };
 
-// POST save job seeker form data
-router.post('/jobseeker', async (req, res) => {
+// POST save job seeker form data (with optional profilePicture upload to Cloudinary)
+router.post('/jobseeker', upload.single('profilePicture'), async (req, res) => {
   try {
     console.log('Job seeker req.body:', req.body);
     const {
@@ -222,7 +229,20 @@ router.post('/jobseeker', async (req, res) => {
       canJoinImmediately,
       preferredEmploymentType,
       jobGiverJobId
-    } = req.body;
+    } = req.body || {};
+
+    let profilePictureUrl = null;
+    if (req.file) {
+      const uploaded = await uploadBufferToCloudinary({
+        buffer: req.file.buffer,
+        category: 'jobseeker',
+        entityId: mobileNumber || 'applicant',
+        fieldName: 'profilePicture',
+      });
+      profilePictureUrl = uploaded.url;
+    } else if (typeof profilePicture === 'string' && /^https?:\/\//i.test(profilePicture.trim())) {
+      profilePictureUrl = profilePicture.trim();
+    }
 
     // Convert undefined to null
     const values = [
@@ -235,7 +255,7 @@ router.post('/jobseeker', async (req, res) => {
       city !== undefined ? city : null,
       contactNo !== undefined ? contactNo : null,
       aadharNumber !== undefined ? aadharNumber : null,
-      profilePicture !== undefined ? profilePicture : null,
+      profilePictureUrl,
       experience,
       education,
       experienceYears !== undefined ? experienceYears : null,
@@ -264,11 +284,18 @@ router.post('/jobseeker', async (req, res) => {
     }
     console.log('Insert result:', insertResult);
 
-    res.status(201).json({ jobSeekerId: insertResult.insertId, message: 'Job seeker data saved successfully' });
+    res.status(201).json({
+      jobSeekerId: insertResult.insertId,
+      profilePicture: profilePictureUrl,
+      message: 'Job seeker data saved successfully'
+    });
   } catch (error) {
     console.error('Error saving job seeker data:', error);
     console.error('Error stack:', error.stack);
-    res.status(500).json({ message: 'Error saving job seeker data', error: error.message });
+    res.status(error?.statusCode || 500).json({
+      message: error?.message || 'Error saving job seeker data',
+      error: error.message
+    });
   }
 });
 
@@ -325,15 +352,7 @@ router.get('/jobseeker/jobs', async (req, res) => {
 
     query += ` ORDER BY jd.id DESC`;
 
-    let rows = [];
-    try {
-      const [dbRows] = await pool.execute(query, params);
-      if (Array.isArray(dbRows)) rows = dbRows;
-    } catch (dbErr) {
-      console.error('[jobseeker/jobs] Database query failed:', dbErr.message);
-      console.error('[jobseeker/jobs] Query executed:', query);
-      console.error('[jobseeker/jobs] Params:', params);
-    }
+    const [rows] = await pool.execute(query, params);
 
     // Apply salary filter in JavaScript to handle non-numeric salary strings
     // (e.g. "10k to 20k/month", "15,000 Rs", etc.)
@@ -400,9 +419,7 @@ router.get('/jobseeker/jobs', async (req, res) => {
   } catch (error) {
     console.error('Error fetching job listings:', error);
     console.error('Error stack:', error.stack);
-    // Always return a valid empty array + 200 on catastrophic failure so the UI
-    // does not break. The UI can display a "no companies" message + retry hint.
-    res.status(200).json([]);
+    res.status(500).json({ message: 'Error fetching job listings', error: error.message });
   }
 });
 
@@ -528,7 +545,7 @@ router.get('/jobseeker/applications/:mobileNumber', async (req, res) => {
 // and retry the INSERT ONCE. This means a backend restart is NOT required to fix
 // the "Unknown column 'area' in 'field list'" error — saving a profile repairs
 // the database on demand.
-router.post('/jobseeker/profile', async (req, res) => {
+router.post('/jobseeker/profile', upload.single('profilePicture'), async (req, res) => {
   try {
     console.log('[jobSeekerProfile] req.body:', req.body);
     const {
@@ -545,8 +562,9 @@ router.post('/jobseeker/profile', async (req, res) => {
       city,
       aadhar,
       phoneNumber,
-      canJoinImmediately
-    } = req.body;
+      canJoinImmediately,
+      profilePicture
+    } = req.body || {};
 
     // Basic validation
     if (!name || !age || !gender || !education || !experienceStatus) {
@@ -558,14 +576,27 @@ router.post('/jobseeker/profile', async (req, res) => {
       }
     }
 
+    let profilePictureUrl = null;
+    if (req.file) {
+      const uploaded = await uploadBufferToCloudinary({
+        buffer: req.file.buffer,
+        category: 'jobseeker-profile',
+        entityId: signupId || phoneNumber || 'profile',
+        fieldName: 'profilePicture',
+      });
+      profilePictureUrl = uploaded.url;
+    } else if (typeof profilePicture === 'string' && /^https?:\/\//i.test(profilePicture.trim())) {
+      profilePictureUrl = profilePicture.trim();
+    }
+
     const insertSql = `
       INSERT INTO job_seeker_profiles (
         signup_id, name, age, gender, education, experience_status, experience_years, experience_field,
-        street, area, city, aadhar, phone_number, can_join_immediately
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        street, area, city, aadhar, phone_number, can_join_immediately, profile_picture
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `;
     const insertValues = [
-      signupId !== undefined ? signupId : null,
+      signupId !== undefined && signupId !== '' && signupId !== 'null' ? signupId : null,
       name,
       age,
       gender,
@@ -573,12 +604,13 @@ router.post('/jobseeker/profile', async (req, res) => {
       experienceStatus,
       experienceStatus === 'experienced' ? (experienceYears || null) : null,
       experienceStatus === 'experienced' ? (experienceField || null) : null,
-      street !== undefined ? street : null,
-      area !== undefined ? area : null,
-      city !== undefined ? city : null,
-      aadhar !== undefined ? aadhar : null,
-      phoneNumber !== undefined ? phoneNumber : null,
-      canJoinImmediately !== undefined ? canJoinImmediately : null
+      street !== undefined && street !== '' ? street : null,
+      area !== undefined && area !== '' ? area : null,
+      city !== undefined && city !== '' ? city : null,
+      aadhar !== undefined && aadhar !== '' ? aadhar : null,
+      phoneNumber !== undefined && phoneNumber !== '' ? phoneNumber : null,
+      canJoinImmediately !== undefined && canJoinImmediately !== '' ? canJoinImmediately : null,
+      profilePictureUrl
     ];
 
     let insertResult;
@@ -601,11 +633,18 @@ router.post('/jobseeker/profile', async (req, res) => {
     }
 
     const profileId = insertResult.insertId;
-    res.status(201).json({ profileId, message: 'Profile saved successfully' });
+    res.status(201).json({
+      profileId,
+      profilePicture: profilePictureUrl,
+      message: 'Profile saved successfully'
+    });
   } catch (error) {
     console.error('[jobSeekerProfile] Error saving profile:', error);
     console.error('[jobSeekerProfile] Error stack:', error.stack);
-    res.status(500).json({ message: 'Error saving profile', error: error.message });
+    res.status(error?.statusCode || 500).json({
+      message: error?.message || 'Error saving profile',
+      error: error.message
+    });
   }
 });
 
@@ -628,6 +667,7 @@ router.get('/jobseeker/profile', async (req, res) => {
     }
 
     const profile = convertKeysToCamelCase(row);
+    profile.profilePicture = normalizeHelperImageUrl(profile.profilePicture, req, 'jobseeker');
     res.status(200).json(profile);
   } catch (error) {
     console.error('[jobSeekerProfile] Error fetching profile:', error);
@@ -641,7 +681,10 @@ router.get('/jobseeker/profiles/all', async (req, res) => {
     const [rows] = await pool.execute(
       'SELECT * FROM job_seeker_profiles ORDER BY created_at DESC'
     );
-    const profiles = convertKeysToCamelCase(rows);
+    const profiles = convertKeysToCamelCase(rows).map((p) => ({
+      ...p,
+      profilePicture: normalizeHelperImageUrl(p.profilePicture, req, 'jobseeker'),
+    }));
     res.status(200).json(profiles);
   } catch (error) {
     console.error('[jobSeekerProfile] Error fetching all profiles:', error);
@@ -661,6 +704,7 @@ router.get('/jobseeker/profiles/:id', async (req, res) => {
       return res.status(404).json({ message: 'Profile not found' });
     }
     const profile = convertKeysToCamelCase(rows[0]);
+    profile.profilePicture = normalizeHelperImageUrl(profile.profilePicture, req, 'jobseeker');
     res.status(200).json(profile);
   } catch (error) {
     console.error('[jobSeekerProfile] Error fetching profile by id:', error);
@@ -691,6 +735,17 @@ router.delete('/jobseeker/applications/:id', async (req, res) => {
 });
 
 // GET all job seekers (applications) for admin view with linked company/job details
+const toPublicProfilePicture = (profilePicture, origin) => {
+  if (!profilePicture) return null;
+  if (/^https?:\/\//i.test(profilePicture)) return profilePicture;
+  if (/^file:/i.test(profilePicture)) return null;
+
+  const imagePath = profilePicture.startsWith('/')
+    ? profilePicture
+    : `/uploads/jobseeker/${profilePicture}`;
+  return `${origin}${imagePath}`;
+};
+
 const handleGetAllJobSeekersAdmin = async (req, res) => {
   try {
     const sql = `
@@ -739,7 +794,11 @@ const handleGetAllJobSeekersAdmin = async (req, res) => {
     `;
 
     const [rows] = await pool.execute(sql);
-    res.status(200).json(rows);
+    const origin = `${req.protocol}://${req.get('host')}`;
+    res.status(200).json(rows.map(row => ({
+      ...row,
+      profilePicture: toPublicProfilePicture(row.profilePicture, origin),
+    })));
   } catch (error) {
     console.error('[jobSeekerAdmin] Error fetching all job seekers:', error);
     res.status(500).json({ message: 'Error fetching job seekers', error: error.message });

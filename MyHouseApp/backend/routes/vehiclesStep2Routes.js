@@ -1,14 +1,9 @@
 import { Router } from 'express';
 import { pool } from '../config/database.js';
 import upload from '../middleware/upload.js';
-import path from 'path';
-import { fileURLToPath } from 'url';
-import { dirname } from 'path';
-import fs from 'fs';
+import { uploadFilesToCloudinary } from '../config/cloudinary.js';
 
 const router = Router();
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
 
 // Save vehicles step 2 details into vehiclesdet table
 router.post('/vehicles/step2', async (req, res) => {
@@ -28,7 +23,10 @@ router.post('/vehicles/step2', async (req, res) => {
 
     // Process vehicles (should be an array)
     const vehicleArray = Array.isArray(vehicles) ? vehicles : [vehicles];
-    const imagesJson = JSON.stringify(images || []);
+    const validImages = Array.isArray(images)
+      ? images.filter((u) => typeof u === 'string' && /^https?:\/\//i.test(u.trim()))
+      : [];
+    const imagesJson = validImages.length > 0 ? JSON.stringify(validImages) : null;
 
     for (const vehicle of vehicleArray) {
       const sql = `
@@ -93,30 +91,43 @@ router.post('/vehicles/step2', async (req, res) => {
   }
 });
 
-// Upload vehicle images
-// NOTE: Image saving is temporarily disabled to prevent errors.
-// router.post('/vehicles/images', upload.array('images', 12), async (req, res) => {
-router.post('/vehicles/images', async (req, res) => {
-  // IMAGE SAVING DISABLED
-  // try {
-  //   const voNo = req.body?.voNo;
-  //   if (!voNo) {
-  //     return res.status(400).json({ message: 'voNo is required to associate images' });
-  //   }
-  //   const files = req.files || [];
-  //   if (files.length === 0) {
-  //     return res.status(400).json({ message: 'No images uploaded' });
-  //   }
-  //   const baseDir = path.join(__dirname, '../uploads', 'vehicles');
-  //   try { fs.mkdirSync(baseDir, { recursive: true }); } catch (_) {}
-  //   const origin = `${req.protocol}://${req.get('host')}`;
-  //   const urls = files.map(f => `${origin}/uploads/vehicles/${path.basename(f.filename || f.originalname)}`);
-  //   res.status(201).json({ message: 'Images uploaded successfully', voNo, images: urls });
-  // } catch (error) {
-  //   console.error('Error uploading vehicle images:', error);
-  //   res.status(500).json({ message: 'Failed to upload images', error: error.message });
-  // }
-  res.status(200).json({ message: 'Image upload disabled', images: [] });
+// Upload vehicle images to Cloudinary and update existing rows if present
+router.post('/vehicles/images', upload.array('images', 12), async (req, res) => {
+  try {
+    const voNo = req.body?.voNo;
+    if (!voNo) {
+      return res.status(400).json({ message: 'voNo is required to associate images' });
+    }
+
+    const files = req.files || [];
+    if (files.length === 0) {
+      return res.status(400).json({ message: 'No images uploaded' });
+    }
+
+    const uploaded = await uploadFilesToCloudinary(files, {
+      category: 'vehicles',
+      entityId: voNo,
+    });
+    const urls = uploaded.map((item) => item.url);
+
+    // If vehiclesdet rows already exist for this owner, persist the Cloudinary links immediately too
+    await pool.execute(
+      `UPDATE vehiclesdet SET vehicle_images = ? WHERE vehiclesowndet_id = ?`,
+      [JSON.stringify(urls), voNo]
+    );
+
+    res.status(201).json({
+      message: 'Images uploaded successfully',
+      voNo,
+      images: urls
+    });
+  } catch (error) {
+    console.error('Error uploading vehicle images:', error);
+    res.status(error?.statusCode || 500).json({
+      message: error?.message || 'Failed to upload images',
+      error: error.message
+    });
+  }
 });
 
 export default router;
