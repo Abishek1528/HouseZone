@@ -6,13 +6,13 @@ import {
   Alert,
   ActivityIndicator,
   StyleSheet,
-  Image,
   TouchableOpacity
 } from "react-native";
 import adminStyles, { ADMIN_COLORS } from "../../styles/admin/adminStyles";
 import AdminPageHeader from "../../shared/components/AdminPageHeader";
 import { getAllJobSeekersAdmin } from "./api";
 import { getTimeAgo } from "../../shared/utils/timeUtils.js";
+import ZoomableImage from "../../shared/components/ZoomableImage";
 
 export default function JobSeekerAdminPage() {
   const [data, setData] = useState([]);
@@ -113,7 +113,7 @@ export default function JobSeekerAdminPage() {
                   </View>
 
                   {item.profilePicture ? (
-                    <Image
+                    <ZoomableImage
                       source={{ uri: item.profilePicture }}
                       style={localStyles.profileThumb}
                     />

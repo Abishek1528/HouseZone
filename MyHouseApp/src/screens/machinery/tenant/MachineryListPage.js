@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { View, Text, FlatList, Alert, TouchableOpacity, Image, ScrollView, KeyboardAvoidingView, Platform } from "react-native";
+import { View, Text, FlatList, Alert, TouchableOpacity, ScrollView, KeyboardAvoidingView, Platform } from "react-native";
 import TenantFilterPanel from "../../../shared/components/TenantFilterPanel";
 import { useNavigation } from '@react-navigation/native';
 import propertyListStyles from "../../residential/tenant/propertyListStyles";
@@ -12,6 +12,7 @@ import Footer from "../../../components/Footer";
 import { getMachineryProperties } from "./api";
 import { useTheme } from "../../../context/ThemeContext";
 import { getTimeAgo } from "../../../shared/utils/timeUtils.js";
+import ZoomableImage from "../../../shared/components/ZoomableImage";
 
 // Component to display selected filters as horizontal boxes with remove option
 const SelectedFilterBox = ({ label, value, onRemove }) => {
@@ -152,7 +153,7 @@ export default function MachineryListPage() {
     return (
       <View style={tps.card}>
         <View style={{ flexDirection: 'column', alignItems: 'center', width: 120, minWidth: 120 }}>
-          <Image
+          <ZoomableImage
             source={{ uri: firstImage }}
             style={[propertyListStyles.imagePlaceholder, { marginRight: 0 }]}
             resizeMode="cover"

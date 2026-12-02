@@ -1,8 +1,9 @@
 import React from "react";
-import { View, Text, TouchableOpacity, Image } from "react-native";
+import { View, Text, TouchableOpacity } from "react-native";
 import { Ionicons } from '@expo/vector-icons';
 import headerStyles from './styles/headerStyles';
 import { useTheme } from '../context/ThemeContext';
+import ZoomableImage from '../shared/components/ZoomableImage';
 
 export default function Header() {
   const { dark, colors } = useTheme();
@@ -14,7 +15,7 @@ export default function Header() {
       </TouchableOpacity>
 
       <View style={headerStyles.headerCenter}>
-        <Image
+        <ZoomableImage
           source={{ uri: "https://cdn-icons-png.flaticon.com/512/25/25694.png" }}
           style={[headerStyles.logo, { tintColor: colors.primary }]}
         />

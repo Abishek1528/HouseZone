@@ -1,7 +1,8 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, Image, Alert } from 'react-native';
+import { View, Text, TouchableOpacity, Alert } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { getOwnerFormStyles } from '../../styles/ownerFormStyles';
+import ZoomableImage from './ZoomableImage';
 
 const requestPickerPermission = async (source) => {
   const result =
@@ -102,7 +103,7 @@ export const MultiImagePickerSection = ({
       <View style={ofs.imageGrid}>
         {safeImages.map((uri, index) => (
           <View key={`${uri}-${index}`} style={ofs.imageThumbWrap}>
-            <Image source={{ uri }} style={ofs.imageThumb} />
+            <ZoomableImage source={{ uri }} style={ofs.imageThumb} />
             <TouchableOpacity
               style={ofs.imageRemoveBtn}
               onPress={() => onRemoveImage(index)}
@@ -154,7 +155,7 @@ export const SingleImagePickerSlot = ({
       <Text style={ofs.sectionBlockTitle}>{label}</Text>
       {uri ? (
         <View style={ofs.imageThumbWrap}>
-          <Image source={{ uri }} style={[ofs.imageThumb, { width: '100%', height: 180 }]} />
+          <ZoomableImage source={{ uri }} style={[ofs.imageThumb, { width: '100%', height: 180 }]} />
           <TouchableOpacity
             style={ofs.imageRemoveBtn}
             onPress={() => onChangeUri('')}

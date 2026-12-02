@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, TouchableOpacity, Image, Alert, KeyboardAvoidingView, Platform, FlatList, ActivityIndicator } from 'react-native';
+import { View, Text, TouchableOpacity, Alert, KeyboardAvoidingView, Platform, FlatList, ActivityIndicator } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import Header from '../components/Header';
@@ -12,6 +12,7 @@ import { useTheme } from '../context/ThemeContext';
 import { getOwnerFormThemeColors } from '../styles/ownerFormStyles';
 import { getJobListings } from './jobSeeker/logic/api';
 import { getTimeAgo } from '../shared/utils/timeUtils.js';
+import ZoomableImage from '../shared/components/ZoomableImage';
 
 const JobCard = ({ job, onViewDetails, tps, dark }) => {
   const { colors } = tps;
@@ -24,7 +25,7 @@ const JobCard = ({ job, onViewDetails, tps, dark }) => {
       {/* Left side: Image + employment type */}
       <View style={{ flexDirection: 'column', alignItems: 'center', width: 120, minWidth: 120 }}>
         {job.shopPhoto1 ? (
-          <Image
+          <ZoomableImage
             source={{ uri: job.shopPhoto1 }}
             style={[propertyListStyles.imagePlaceholder, { backgroundColor: dark ? '#333' : '#f0f0f0', marginRight: 0 }]}
             resizeMode="cover"

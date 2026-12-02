@@ -7,7 +7,6 @@ import {
     ActivityIndicator,
     StyleSheet,
     Alert,
-    Image,
     KeyboardAvoidingView,
     Platform,
     ScrollView
@@ -23,6 +22,7 @@ import { getOwnerFormThemeColors } from '../../../styles/ownerFormStyles';
 import TenantPageHeader from '../../../shared/components/TenantPageHeader';
 import { useTheme } from '../../../context/ThemeContext';
 import { getTimeAgo } from '../../../shared/utils/timeUtils.js';
+import ZoomableImage from '../../../shared/components/ZoomableImage';
 
 // Component to display selected filters as horizontal boxes with remove option
 const SelectedFilterBox = ({ label, value, onRemove }) => {
@@ -160,7 +160,7 @@ const VehiclesList = () => {
         return (
             <View style={tps.card}>
                 <View style={{ flexDirection: 'column', alignItems: 'center', width: 120, minWidth: 120 }}>
-                    <Image 
+                    <ZoomableImage
                         source={{ uri: firstImage }} 
                         style={[propertyListStyles.imagePlaceholder, { marginRight: 0 }]} 
                         resizeMode="cover"
