@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { View, Text, TouchableOpacity, FlatList, Alert, ActivityIndicator, Image } from "react-native";
+import { View, Text, TouchableOpacity, FlatList, Alert, ActivityIndicator } from "react-native";
 import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import categoryContentStyles from '../styles/categoryContentStyles';
 import { getTenantPageStyles } from '../styles/tenantPageStyles';
@@ -12,6 +12,7 @@ import { getOwnerFormThemeColors } from '../styles/ownerFormStyles';
 import TenantFilterPanel from '../shared/components/TenantFilterPanel';
 import { getAllJobSeekerProfiles } from './jobSeeker/logic/api';
 import { getTimeAgo } from '../shared/utils/timeUtils.js';
+import ZoomableImage from '../shared/components/ZoomableImage';
 
 const capitalize = (str) => {
   if (!str) return "";
@@ -121,7 +122,7 @@ const ProfileCard = ({ profile, onViewDetails, tps, dark }) => {
     <View style={tps.card}>
       <View style={{ flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between', width: 120, minWidth: 120 }}>
         {profile.profilePicture ? (
-          <Image
+          <ZoomableImage
             source={{ uri: profile.profilePicture }}
             style={[propertyListStyles.imagePlaceholder, { backgroundColor: dark ? '#374151' : '#eff6ff', marginRight: 0 }]}
             resizeMode="cover"

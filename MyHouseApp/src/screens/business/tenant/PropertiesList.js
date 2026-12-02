@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { View, Text, TouchableOpacity, FlatList, Alert, Image, KeyboardAvoidingView, Platform, ScrollView } from "react-native";
+import { View, Text, TouchableOpacity, FlatList, Alert, KeyboardAvoidingView, Platform, ScrollView } from "react-native";
 import TenantFilterPanel from '../../../shared/components/TenantFilterPanel';
 import { useNavigation } from "@react-navigation/native";
 import Header from '../../../components/Header';
@@ -12,6 +12,7 @@ import { getOwnerFormThemeColors } from '../../../styles/ownerFormStyles';
 import TenantPageHeader from '../../../shared/components/TenantPageHeader';
 import { useTheme } from '../../../context/ThemeContext';
 import { getTimeAgo } from '../../../shared/utils/timeUtils.js';
+import ZoomableImage from '../../../shared/components/ZoomableImage';
 
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000/api';
 const API_HOST = API_BASE_URL.replace(/\/api$/, '');
@@ -32,7 +33,7 @@ const PropertyCard = ({ property, onViewDetails, tps, dark }) => {
   return (
     <View style={tps.card}>
       <View style={{ flexDirection: 'column', alignItems: 'center', width: 120, minWidth: 120 }}>
-        <Image 
+        <ZoomableImage
           source={{ uri: firstImage }} 
           style={[propertyListStyles.imagePlaceholder, { backgroundColor: dark ? '#333' : '#f0f0f0', marginRight: 0 }]} 
           resizeMode="cover"

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Image, Alert } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, Alert } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import Header from '../../components/Header';
 import Footer from '../../components/Footer';
@@ -7,6 +7,7 @@ import propertyDetailsStyles from '../residential/tenant/propertyDetailsStyles';
 import { getTenantPageStyles } from '../../styles/tenantPageStyles';
 import TenantPageHeader from '../../shared/components/TenantPageHeader';
 import { useTheme } from '../../context/ThemeContext';
+import ZoomableImage from '../../shared/components/ZoomableImage';
 import { getJobDetails } from './logic/api';
 
 export default function JobDetails({ route }) {
@@ -86,7 +87,7 @@ export default function JobDetails({ route }) {
         {/* Shop Images */}
         {job?.shopPhoto1 && (
           <View style={{ marginVertical: 10 }}>
-            <Image
+            <ZoomableImage
               source={{ uri: job.shopPhoto1 }}
               style={{ width: '100%', height: 200, borderRadius: 8 }}
               resizeMode="cover"
@@ -96,14 +97,14 @@ export default function JobDetails({ route }) {
         {(job?.shopPhoto2 || job?.shopPhoto3) && (
           <View style={{ flexDirection: 'row', gap: 10, marginVertical: 8 }}>
             {job?.shopPhoto2 && (
-              <Image
+              <ZoomableImage
                 source={{ uri: job.shopPhoto2 }}
                 style={{ flex: 1, height: 140, borderRadius: 8 }}
                 resizeMode="cover"
               />
             )}
             {job?.shopPhoto3 && (
-              <Image
+              <ZoomableImage
                 source={{ uri: job.shopPhoto3 }}
                 style={{ flex: 1, height: 140, borderRadius: 8 }}
                 resizeMode="cover"

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { View, Text, ScrollView, TouchableOpacity, Image, Alert } from "react-native";
+import { View, Text, ScrollView, TouchableOpacity, Alert } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import Header from '../../components/Header';
 import Footer from '../../components/Footer';
@@ -7,6 +7,7 @@ import propertyDetailsStyles from '../residential/tenant/propertyDetailsStyles';
 import { getTenantPageStyles } from '../../styles/tenantPageStyles';
 import TenantPageHeader from '../../shared/components/TenantPageHeader';
 import { useTheme } from '../../context/ThemeContext';
+import ZoomableImage from '../../shared/components/ZoomableImage';
 import { getJobSeekerDetails, acceptJobSeeker, declineJobSeeker } from './logic/api';
 
 export default function JobGiverJobSeekerDetails({ route }) {
@@ -103,7 +104,7 @@ export default function JobGiverJobSeekerDetails({ route }) {
         >
           {jobSeeker.profilePicture ? (
             <View style={{ alignItems: 'center', marginBottom: 14 }}>
-              <Image
+              <ZoomableImage
                 source={{ uri: jobSeeker.profilePicture }}
                 style={{ width: 110, height: 110, borderRadius: 55, backgroundColor: dark ? '#333' : '#e5e7eb' }}
                 resizeMode="cover"

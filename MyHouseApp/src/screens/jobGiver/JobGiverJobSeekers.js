@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { View, Text, TouchableOpacity, FlatList, Alert, ActivityIndicator, StyleSheet, Image } from "react-native";
+import { View, Text, TouchableOpacity, FlatList, Alert, ActivityIndicator, StyleSheet } from "react-native";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import Header from '../../components/Header';
@@ -8,6 +8,7 @@ import { getTenantPageStyles } from '../../styles/tenantPageStyles';
 import propertyListStyles from '../residential/tenant/propertyListStyles';
 import TenantPageHeader from '../../shared/components/TenantPageHeader';
 import { useTheme } from '../../context/ThemeContext';
+import ZoomableImage from '../../shared/components/ZoomableImage';
 import { getJobSeekers } from './logic/api';
 import { getTimeAgo } from '../../shared/utils/timeUtils.js';
 
@@ -28,7 +29,7 @@ const ProfileCard = ({ profile, onViewDetails, tps, dark }) => {
     <View style={tps.card}>
       <View style={{ flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between', width: 120, minWidth: 120 }}>
         {profile.profilePicture ? (
-          <Image
+          <ZoomableImage
             source={{ uri: profile.profilePicture }}
             style={[propertyListStyles.imagePlaceholder, { backgroundColor: dark ? '#374151' : '#eff6ff', marginRight: 0 }]}
             resizeMode="cover"

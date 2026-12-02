@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from "react";
-import { View, Text, ScrollView, ActivityIndicator, Alert, TouchableOpacity, Image } from "react-native";
+import { View, Text, ScrollView, ActivityIndicator, Alert, TouchableOpacity } from "react-native";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import Header from '../../components/Header';
 import Footer from '../../components/Footer';
 import { getTenantPageStyles } from '../../styles/tenantPageStyles';
 import TenantPageHeader from '../../shared/components/TenantPageHeader';
 import { useTheme } from '../../context/ThemeContext';
+import ZoomableImage from '../../shared/components/ZoomableImage';
 import { getJobSeekerProfileById } from '../jobSeeker/logic/api';
 
 const capitalize = (str) => {
@@ -120,7 +121,7 @@ export default function JobSeekerProfileDetails() {
         >
           <View style={{ alignItems: 'center', marginBottom: 14 }}>
             {profile.profilePicture ? (
-              <Image
+              <ZoomableImage
                 source={{ uri: profile.profilePicture }}
                 style={{ width: 100, height: 100, borderRadius: 50, marginBottom: 8, backgroundColor: dark ? '#374151' : '#eff6ff' }}
                 resizeMode="cover"
