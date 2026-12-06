@@ -1,16 +1,31 @@
 import React, { useEffect } from "react";
 import { View, Text, StyleSheet, StatusBar } from "react-native";
 import { useNavigation } from "@react-navigation/native";
+import { getValidUserSession } from "../shared/utils/session";
 
 export default function Dummy() {
   const navigation = useNavigation();
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      navigation.replace("Login");
+    let isActive = true;
+    const timer = setTimeout(async () => {
+      try {
+        const userDetails = await getValidUserSession();
+        if (isActive) {
+          navigation.replace(userDetails ? "Home" : "Login");
+        }
+      } catch (error) {
+        console.error("Error restoring user session:", error);
+        if (isActive) {
+          navigation.replace("Login");
+        }
+      }
     }, 3000);
 
-    return () => clearTimeout(timer);
+    return () => {
+      isActive = false;
+      clearTimeout(timer);
+    };
   }, [navigation]);
 
   return (

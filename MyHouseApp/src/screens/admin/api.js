@@ -30,6 +30,16 @@ const handleFetchRequest = async (url, options) => {
   }
 };
 
+export const getPendingListingCounts = async () => handleFetchRequest(
+  `${API_BASE_URL}/admin/listings/pending-counts`,
+  { method: 'GET', headers: { 'Content-Type': 'application/json' } }
+);
+
+export const approveListing = async (category, id) => handleFetchRequest(
+  `${API_BASE_URL}/admin/listings/${category}/${id}/approve`,
+  { method: 'PATCH', headers: { 'Content-Type': 'application/json' } }
+);
+
 // Get all residential owners for admin view
 export const getAllResidentialOwners = async () => {
   try {

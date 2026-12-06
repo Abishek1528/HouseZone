@@ -26,6 +26,7 @@ import vehiclesOwnerAdminRoutes from './vehiclesOwnerAdminRoutes.js';
 import jobGiverRoutes from './jobGiverRoutes.js';
 import jobSeekerRoutes from './jobSeekerRoutes.js';
 import jobOptionsRoutes from './jobOptionsRoutes.js';
+import adminListingRoutes from './adminListingRoutes.js';
 
 const router = Router();
 
@@ -58,6 +59,7 @@ router.use('/', myHistoryRoutes);
 router.use('/', jobGiverRoutes);
 router.use('/', jobSeekerRoutes);
 router.use('/', jobOptionsRoutes);
+router.use('/', adminListingRoutes);
 
 export default router;
 

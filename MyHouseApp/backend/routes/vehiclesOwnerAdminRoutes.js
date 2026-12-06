@@ -74,6 +74,9 @@ router.get('/vehicles/owners', async (req, res) => {
         vo.${streetCol} as street,
         vo.${doorNoCol} as doorNo,
         vo.${pinCol} as pincode,
+        vo.approval_status as approvalStatus,
+        vo.payment_method as paymentMethod,
+        vo.payment_status as paymentStatus,
         vd.id as vehicleId,
         vd.${typeCol} as type,
         vd.${vNameCol} as name,
@@ -93,6 +96,7 @@ router.get('/vehicles/owners', async (req, res) => {
         vd.${imgCol} as images
       FROM vehiclesdet vd
       INNER JOIN vehiclesowndet vo ON vd.${vehFk} = vo.${detPk}
+      WHERE vo.approval_status != 'draft'
       ORDER BY vd.${createdCol} DESC
     `;
 

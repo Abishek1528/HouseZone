@@ -40,6 +40,11 @@ router.post('/residential/step3', async (req, res) => {
       ]
     );
 
+    await pool.execute(
+      `UPDATE resowndet SET approval_status = 'pending' WHERE roNo = ?`,
+      [roNo]
+    );
+
     res.status(201).json({
       message: 'Step 3 saved successfully'
     });

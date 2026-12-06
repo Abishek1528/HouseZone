@@ -82,6 +82,11 @@ router.post('/business/step3', async (req, res) => {
       await pool.execute(`INSERT INTO ${tableName} (${insertCols.join(', ')}) VALUES (${placeholders})`, insertVals);
     }
 
+    await pool.execute(
+      `UPDATE businessownerdet SET approval_status = 'pending' WHERE id = ?`,
+      [payload.boNo]
+    );
+
     res.status(201).json({ message: 'Business step3 saved successfully' });
   } catch (error) {
     console.error('Error saving business step3 details:', error);

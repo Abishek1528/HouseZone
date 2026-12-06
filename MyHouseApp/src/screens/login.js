@@ -2,9 +2,9 @@ import React, { useState, useEffect, useRef } from "react";
 import { View, Text, TextInput, TouchableOpacity, Alert, StatusBar, Animated, Easing, ScrollView, KeyboardAvoidingView, Platform, ActivityIndicator } from "react-native";
 import { useNavigation } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import loginStyles from '../styles/loginStyles';
 import { sanitizePhoneInput } from '../shared/utils/phoneInput';
+import { saveUserSession } from '../shared/utils/session';
 
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL;
 
@@ -98,10 +98,13 @@ export default function Login() {
           contact: apiUser.contact_number || phone,
           contact_number: apiUser.contact_number || phone,
         };
-        await AsyncStorage.setItem('userDetails', JSON.stringify(userDetails));
+        await saveUserSession(userDetails);
 
         Alert.alert("Success", "Login successful!", [
-          { text: "OK", onPress: () => navigation.navigate("Home") }
+          {
+            text: "OK",
+            onPress: () => navigation.reset({ index: 0, routes: [{ name: "Home" }] })
+          }
         ]);
       } else {
         Alert.alert("Login Error", result.message || `Login failed with status ${response.status}`);

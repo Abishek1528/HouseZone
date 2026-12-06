@@ -2,9 +2,9 @@ import React, { useState } from "react";
 import { View, Text, TextInput, TouchableOpacity, Alert, StatusBar, ScrollView, KeyboardAvoidingView, Platform, ActivityIndicator } from "react-native";
 import { useNavigation } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import signupStyles from '../styles/signupStyles';
 import { sanitizePhoneInput } from '../shared/utils/phoneInput';
+import { saveUserSession } from '../shared/utils/session';
 
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL;
 
@@ -62,11 +62,8 @@ export default function Signup() {
           contact,
           email
         };
-        await AsyncStorage.setItem('userDetails', JSON.stringify(userDetails));
-
-        Alert.alert("Success", "User registered successfully!", [
-          { text: "OK", onPress: () => navigation.navigate("Home") }
-        ]);
+        await saveUserSession(userDetails);
+        navigation.reset({ index: 0, routes: [{ name: "Home" }] });
       } else {
         Alert.alert("Error", result.message || `Signup failed with status ${response.status}`);
       }

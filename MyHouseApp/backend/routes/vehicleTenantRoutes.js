@@ -48,7 +48,7 @@ router.get('/available', async (req, res) => {
       INNER JOIN vehiclesowndet vo ON vd.vehiclesowndet_id = vo.id
     `;
 
-        const conditions = [];
+        const conditions = ["vo.approval_status = 'approved'"];
         const params = [];
 
         if (type && type !== '') {
@@ -72,9 +72,7 @@ router.get('/available', async (req, res) => {
             params.push(`%${area}%`);
         }
 
-        if (conditions.length > 0) {
-            query += ' WHERE ' + conditions.join(' AND ');
-        }
+        query += ' WHERE ' + conditions.join(' AND ');
 
         query += ' ORDER BY vd.created_at DESC';
 
@@ -134,7 +132,7 @@ router.get('/:id', async (req, res) => {
         vo.pincode
       FROM vehiclesdet vd
       INNER JOIN vehiclesowndet vo ON vd.vehiclesowndet_id = vo.id
-      WHERE vd.id = ?
+      WHERE vd.id = ? AND vo.approval_status = 'approved'
     `;
 
         const [rows] = await pool.execute(query, [id]);

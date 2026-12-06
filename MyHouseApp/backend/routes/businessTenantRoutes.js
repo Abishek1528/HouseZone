@@ -70,7 +70,7 @@ router.get('/business/properties', async (req, res) => {
     LEFT JOIN businessownerpro bp ON bd.id = bp.businessownerdet_id
     LEFT JOIN businessownerrent br ON bd.id = br.businessownerdet_id`;
 
-    const conditions = [];
+    const conditions = ["bd.approval_status = 'approved'"];
     const params = [];
 
     if (rent) {
@@ -94,9 +94,7 @@ router.get('/business/properties', async (req, res) => {
       params.push(propertyType);
     }
 
-    if (conditions.length > 0) {
-      query += ' WHERE ' + conditions.join(' AND ');
-    }
+    query += ' WHERE ' + conditions.join(' AND ');
 
     query += ` ORDER BY bd.id DESC`;
 
@@ -153,7 +151,8 @@ router.get('/business/properties/areas', async (req, res) => {
     const [rows] = await pool.execute(
       `SELECT DISTINCT bd.area
        FROM businessownerdet bd
-       WHERE bd.area IS NOT NULL AND TRIM(bd.area) != ''
+       WHERE bd.approval_status = 'approved'
+         AND bd.area IS NOT NULL AND TRIM(bd.area) != ''
        ORDER BY bd.area ASC`
     );
     const areas = rows
@@ -199,7 +198,7 @@ router.get('/business/properties/:id', async (req, res) => {
       FROM businessownerdet bd
       LEFT JOIN businessownerpro bp ON bd.id = bp.businessownerdet_id
       LEFT JOIN businessownerrent br ON bd.id = br.businessownerdet_id
-      WHERE bd.id = ?`,
+      WHERE bd.id = ? AND bd.approval_status = 'approved'`,
       [id]
     );
 

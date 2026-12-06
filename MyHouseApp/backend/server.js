@@ -68,6 +68,25 @@ const runImageColumnAutoMigrations = async () => {
   }
 };
 
+const runListingApprovalAutoMigrations = async () => {
+  const alters = [
+    `ALTER TABLE resowndet ADD COLUMN approval_status VARCHAR(20) NOT NULL DEFAULT 'approved'`,
+    `ALTER TABLE businessownerdet ADD COLUMN approval_status VARCHAR(20) NOT NULL DEFAULT 'approved'`,
+    `ALTER TABLE vehiclesowndet ADD COLUMN approval_status VARCHAR(20) NOT NULL DEFAULT 'approved'`,
+    `ALTER TABLE machinaryowndet ADD COLUMN approval_status VARCHAR(20) NOT NULL DEFAULT 'approved'`,
+  ];
+  for (const sql of alters) {
+    try {
+      await pool.execute(sql);
+    } catch (error) {
+      if (error?.code !== 'ER_DUP_FIELDNAME') {
+        console.error('[auto-migrate] Could not add listing approval column:', error?.message || error?.code);
+      }
+    }
+  }
+  console.log('[auto-migrate] Listing approval columns verified.');
+};
+
 // Auto-migrate: ensure job_seeker_profiles has all latest columns (idempotent, safe on every boot)
 const runJobSeekerProfileAutoMigrations = async () => {
   try {
@@ -95,12 +114,10 @@ const runJobSeekerProfileAutoMigrations = async () => {
   }
 };
 
-// Start server
-// Bind to all interfaces to allow external connections
-app.listen(PORT, '0.0.0.0', async() => {
-  console.log(`Server running at http://localhost:${PORT}`);
+const startServer = async () => {
   try {
     await checkConnection();
+    await runListingApprovalAutoMigrations();
     await runJobSeekerProfileAutoMigrations();
     await runImageColumnAutoMigrations();
     if (isCloudinaryConfigured()) {
@@ -111,4 +128,11 @@ app.listen(PORT, '0.0.0.0', async() => {
   } catch (error) {
     console.error('Database initialization failed:', error);
   }
-});
+
+  // Bind to all interfaces to allow external connections after schema migrations.
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Server running at http://localhost:${PORT}`);
+  });
+};
+
+startServer();

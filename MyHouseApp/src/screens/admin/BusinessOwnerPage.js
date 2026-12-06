@@ -3,6 +3,7 @@ import { View, Text, FlatList, Alert, TouchableOpacity } from "react-native";
 import AdminImageGallery from "../../shared/components/AdminImageGallery";
 import { useNavigation, useRoute } from '@react-navigation/native';
 import AdminPageHeader from "../../shared/components/AdminPageHeader";
+import AdminApprovalControl from "../../shared/components/AdminApprovalControl";
 import adminStyles from "../../styles/admin/adminStyles";
 import residentialOwnerStyles from "../../styles/admin/residentialOwnerStyles";
 import {
@@ -82,6 +83,12 @@ export default function BusinessOwnerPage() {
             </TouchableOpacity>
           ) : null}
         </View>
+        <AdminApprovalControl
+          category="business"
+          id={item.id}
+          status={item.approvalStatus}
+          onApproved={loadOwners}
+        />
         
         {/* Detailed view (shown when expanded) */}
         {isExpanded && (

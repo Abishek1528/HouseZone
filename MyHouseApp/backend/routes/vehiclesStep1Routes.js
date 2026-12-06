@@ -39,6 +39,10 @@ router.post('/vehicles/step1', async (req, res) => {
       city: findCol(['city']),
       contactNo: findCol(['phone', 'phno', 'contact', 'ph'])
     };
+    const approvalStatusCol = findCol(['approval_status']);
+    if (!approvalStatusCol) {
+      throw new Error('Listing approval status column is not available');
+    }
 
     console.log('Column mappings:', mappings);
 
@@ -53,6 +57,8 @@ router.post('/vehicles/step1', async (req, res) => {
         console.log(`Adding field: ${key} -> ${col} = ${payload[key]}`);
       }
     }
+    insertCols.push(approvalStatusCol);
+    insertVals.push('draft');
 
     if (insertCols.length === 0) {
       return res.status(400).json({ message: 'No valid fields found for insertion into vehiclesowndet' });

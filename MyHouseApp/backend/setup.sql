@@ -30,6 +30,7 @@ CREATE TABLE IF NOT EXISTS resowndet (
     roPin VARCHAR(10) NOT NULL,
     roCity VARCHAR(100) NOT NULL,
     roPhNo VARCHAR(20) NOT NULL,
+    approval_status VARCHAR(20) NOT NULL DEFAULT 'approved',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -126,6 +127,7 @@ CREATE TABLE IF NOT EXISTS businessownerdet (
     area VARCHAR(255) NOT NULL,
     city VARCHAR(100) NOT NULL,
     contact_no VARCHAR(20) NOT NULL,
+    approval_status VARCHAR(20) NOT NULL DEFAULT 'approved',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -181,6 +183,7 @@ CREATE TABLE IF NOT EXISTS vehiclesowndet (
     area VARCHAR(255) NOT NULL,
     city VARCHAR(100) NOT NULL,
     contact_no VARCHAR(20) NOT NULL,
+    approval_status VARCHAR(20) NOT NULL DEFAULT 'approved',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -240,6 +243,7 @@ CREATE TABLE IF NOT EXISTS machinaryowndet (
     area VARCHAR(255) NOT NULL,
     city VARCHAR(100) NOT NULL,
     contact_no VARCHAR(20) NOT NULL,
+    approval_status VARCHAR(20) NOT NULL DEFAULT 'approved',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 

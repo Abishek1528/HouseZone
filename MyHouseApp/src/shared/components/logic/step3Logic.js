@@ -2,6 +2,7 @@ import { Alert } from "react-native";
 
 // Step 3 Initial Data
 export const step3InitialData = {
+  rentalType: "",
   advanceAmount: "",
   rentAmount: "",
   leaseAmount: "",

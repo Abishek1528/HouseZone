@@ -77,6 +77,10 @@ router.post('/vehicles/step2', async (req, res) => {
       await connection.execute(sql, values);
     }
 
+    await connection.execute(
+      `UPDATE vehiclesowndet SET approval_status = 'pending' WHERE id = ?`,
+      [voNo]
+    );
     await connection.commit();
     res.status(201).json({ message: 'Vehicles step2 saved successfully' });
   } catch (error) {

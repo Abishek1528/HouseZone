@@ -8,6 +8,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import Footer from '../components/Footer';
 import profileStyles from '../styles/profileStyles';
 import { sanitizePhoneInput } from '../shared/utils/phoneInput';
+import { clearUserSession } from '../shared/utils/session';
 
 export default function Profile() {
   const navigation = useNavigation();
@@ -54,7 +55,7 @@ export default function Profile() {
           });
         } catch (parseError) {
           console.error('Error parsing user details:', parseError);
-          await AsyncStorage.removeItem('userDetails');
+          await clearUserSession();
           Alert.alert("Error", "Session data corrupted. Please log in again.", [
             { text: "OK", onPress: () => navigation.navigate("Login") }
           ]);
@@ -116,9 +117,12 @@ export default function Profile() {
 
   const handleLogout = async () => {
     try {
-      await AsyncStorage.removeItem('userDetails');
+      await clearUserSession();
       Alert.alert("Success", "Logged out successfully!", [
-        { text: "OK", onPress: () => navigation.navigate("Login") }
+        {
+          text: "OK",
+          onPress: () => navigation.reset({ index: 0, routes: [{ name: "Login" }] })
+        }
       ]);
     } catch (error) {
       console.error('Logout error:', error);
