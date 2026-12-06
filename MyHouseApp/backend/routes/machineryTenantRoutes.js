@@ -38,7 +38,7 @@ router.get('/machinery/properties', async (req, res) => {
       JOIN machinaryowndet mo ON md.machinaryowndet_id = mo.id
     `;
 
-    const conditions = [];
+    const conditions = ["mo.approval_status = 'approved'"];
     const params = [];
 
     if (type && type !== '') {
@@ -62,9 +62,7 @@ router.get('/machinery/properties', async (req, res) => {
       params.push(`%${area}%`);
     }
 
-    if (conditions.length > 0) {
-      query += ' WHERE ' + conditions.join(' AND ');
-    }
+    query += ' WHERE ' + conditions.join(' AND ');
 
     query += ' ORDER BY md.id DESC';
 
@@ -127,7 +125,7 @@ router.get('/machinery/properties/:id', async (req, res) => {
         mo.id as moNo
       FROM machinarydet md
       JOIN machinaryowndet mo ON md.machinaryowndet_id = mo.id
-      WHERE md.id = ?
+      WHERE md.id = ? AND mo.approval_status = 'approved'
     `;
 
     const [rows] = await pool.execute(query, [id]);

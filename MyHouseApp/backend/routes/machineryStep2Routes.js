@@ -118,6 +118,14 @@ router.post('/machinery/step2', async (req, res) => {
 
     // Ensure we capture owner id from payload
     const moNo = payload.moNo ?? payload.mo_no ?? payload.machinaryowndet_id ?? payload.ownerId ?? null;
+    const markSubmissionPending = async () => {
+      if (moNo !== null && moNo !== undefined) {
+        await pool.execute(
+          `UPDATE machinaryowndet SET approval_status = 'pending' WHERE id = ?`,
+          [moNo]
+        );
+      }
+    };
 
           // Strategy 1: If table has granular columns (type/name/model), insert one row per machinery item
     if (typeCol || nameCol || modelCol) {
@@ -163,6 +171,7 @@ router.post('/machinery/step2', async (req, res) => {
             const sql = `INSERT INTO ${tableName} (${cols.join(', ')}) VALUES (${placeholders})`;
             console.log('Executing SQL (single machinery row):', sql, vals);
             await pool.execute(sql, vals);
+            await markSubmissionPending();
             return res.status(201).json({ message: 'Machinery step2 saved successfully' });
           }
         }
@@ -197,6 +206,7 @@ router.post('/machinery/step2', async (req, res) => {
             await pool.execute(sql, vals);
           }
         }
+        await markSubmissionPending();
         return res.status(201).json({ message: 'Machinery step2 saved successfully' });
       }
     }
@@ -216,6 +226,7 @@ router.post('/machinery/step2', async (req, res) => {
         const sql = `INSERT INTO ${tableName} (${cols.join(', ')}) VALUES (${placeholders})`;
         console.log('Executing SQL (json payload):', sql, vals);
         await pool.execute(sql, vals);
+        await markSubmissionPending();
         return res.status(201).json({ message: 'Machinery step2 saved successfully' });
       }
     }
@@ -248,6 +259,7 @@ router.post('/machinery/step2', async (req, res) => {
 
     if (insertCols.length > 0) {
       await pool.execute(sql, insertVals);
+      await markSubmissionPending();
       return res.status(201).json({ message: 'Machinery step2 saved successfully' });
     }
 
@@ -256,6 +268,7 @@ router.post('/machinery/step2', async (req, res) => {
     if (fallbackCol) {
       console.log('No direct matches; inserting entire payload into', fallbackCol);
       await pool.execute(`INSERT INTO ${tableName} (${fallbackCol}) VALUES (?)`, [JSON.stringify(payload)]);
+      await markSubmissionPending();
       return res.status(201).json({ message: 'Machinery step2 saved successfully (fallback)' });
     }
 

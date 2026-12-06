@@ -73,7 +73,7 @@ router.get('/residential/properties', async (req, res) => {
     `;
 
     // Build WHERE conditions
-    const conditions = [];
+    const conditions = ["rd.approval_status = 'approved'"];
     const params = [];
 
     if (rent) {
@@ -105,9 +105,7 @@ router.get('/residential/properties', async (req, res) => {
     }
 
     // Add WHERE clause if there are conditions
-    if (conditions.length > 0) {
-      query += ' WHERE ' + conditions.join(' AND ');
-    }
+    query += ' WHERE ' + conditions.join(' AND ');
 
     query += ' ORDER BY rd.roNo DESC';
 
@@ -205,7 +203,8 @@ router.get('/residential/properties/areas', async (req, res) => {
     const [rows] = await pool.execute(
       `SELECT DISTINCT rd.roArea as area
        FROM resowndet rd
-       WHERE rd.roArea IS NOT NULL AND TRIM(rd.roArea) != ''
+       WHERE rd.approval_status = 'approved'
+         AND rd.roArea IS NOT NULL AND TRIM(rd.roArea) != ''
        ORDER BY rd.roArea ASC`
     );
     const areas = rows
@@ -258,7 +257,7 @@ router.get('/residential/properties/:id', async (req, res) => {
         FROM resowndet rd
         LEFT JOIN location l ON rd.roNo = l.roNo
         LEFT JOIN conditions c ON rd.roNo = c.roNo
-        WHERE rd.roNo = ?`,
+        WHERE rd.roNo = ? AND rd.approval_status = 'approved'`,
         [id]
       );
     } catch (error) {

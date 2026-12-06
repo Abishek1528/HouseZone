@@ -88,10 +88,18 @@ const BaseForm = ({
 
   const handleInputChange = (field, value) => {
     try {
-      setFormData({
-        ...formData,
-        [field]: value
-      });
+      setFormData((prev) => category === "residential" && field === "rentalType"
+        ? {
+            ...prev,
+            rentalType: value,
+            advanceAmount: "",
+            rentAmount: "",
+            leaseAmount: "",
+          }
+        : {
+            ...prev,
+            [field]: value,
+          });
       // Clear error when user starts typing
       if (errors[field]) {
         setErrors(prev => ({
@@ -200,28 +208,54 @@ const BaseForm = ({
     const hasAdvance = isValidAmount(advanceVal);
     const hasRent = isValidAmount(rentVal);
 
-    // Logic: Either (Lease Amount) OR (Advance Amount AND Monthly Rent) must be provided
-    if (!hasLease && !(hasAdvance && hasRent)) {
-      Alert.alert(
-        "Validation Error", 
-        "Please provide either a valid Lease Amount OR both Advance Amount and Monthly Rent in Step 3."
-      );
-      return false;
-    }
-
-    // Common range validation
     const MAX_AMOUNT = 999999999;
-    if (hasLease && parseFloat(leaseVal) > MAX_AMOUNT) {
-      Alert.alert("Validation Error", "Lease Amount exceeds the maximum allowed limit.");
-      return false;
-    }
-    if (hasAdvance && parseFloat(advanceVal) > MAX_AMOUNT) {
-      Alert.alert("Validation Error", "Advance Amount exceeds the maximum allowed limit.");
-      return false;
-    }
-    if (hasRent && parseFloat(rentVal) > MAX_AMOUNT) {
-      Alert.alert("Validation Error", "Monthly Rent exceeds the maximum allowed limit.");
-      return false;
+    if (category === "residential") {
+      if (!formData.rentalType) {
+        Alert.alert("Validation Error", "Please choose Rental or Lease in Step 3.");
+        return false;
+      }
+
+      const hasValidPayment = formData.rentalType === "rental"
+        ? hasAdvance && hasRent
+        : formData.rentalType === "lease" && hasLease;
+      if (!hasValidPayment) {
+        Alert.alert(
+          "Validation Error",
+          formData.rentalType === "rental"
+            ? "Please enter valid Advance Amount and Monthly Rent in Step 3."
+            : "Please enter a valid Lease Amount in Step 3."
+        );
+        return false;
+      }
+
+      const selectedAmounts = formData.rentalType === "rental"
+        ? [advanceVal, rentVal]
+        : [leaseVal];
+      if (selectedAmounts.some((amount) => parseFloat(amount) > MAX_AMOUNT)) {
+        Alert.alert("Validation Error", "Payment amount exceeds the maximum allowed limit.");
+        return false;
+      }
+    } else {
+      // Other categories support either lease pricing or rental pricing.
+      if (!hasLease && !(hasAdvance && hasRent)) {
+        Alert.alert(
+          "Validation Error",
+          "Please provide either a valid Lease Amount OR both Advance Amount and Monthly Rent in Step 3."
+        );
+        return false;
+      }
+      if (hasLease && parseFloat(leaseVal) > MAX_AMOUNT) {
+        Alert.alert("Validation Error", "Lease Amount exceeds the maximum allowed limit.");
+        return false;
+      }
+      if (hasAdvance && parseFloat(advanceVal) > MAX_AMOUNT) {
+        Alert.alert("Validation Error", "Advance Amount exceeds the maximum allowed limit.");
+        return false;
+      }
+      if (hasRent && parseFloat(rentVal) > MAX_AMOUNT) {
+        Alert.alert("Validation Error", "Monthly Rent exceeds the maximum allowed limit.");
+        return false;
+      }
     }
 
     const images = getSafeImagesArray(formData.images);

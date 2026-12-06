@@ -3,6 +3,7 @@ import { View, Text, FlatList, Alert, TouchableOpacity } from "react-native";
 import AdminImageGallery from "../../shared/components/AdminImageGallery";
 import { useNavigation, useRoute } from '@react-navigation/native';
 import AdminPageHeader from "../../shared/components/AdminPageHeader";
+import AdminApprovalControl from "../../shared/components/AdminApprovalControl";
 import adminStyles from "../../styles/admin/adminStyles";
 import residentialOwnerStyles from "../../styles/admin/residentialOwnerStyles";
 import {
@@ -80,6 +81,12 @@ export default function VehiclesOwnerPage() {
             </TouchableOpacity>
           ) : null}
         </View>
+        <AdminApprovalControl
+          category="vehicles"
+          id={item.ownerId}
+          status={item.approvalStatus}
+          onApproved={loadData}
+        />
         
         {/* Detailed view (shown when expanded) */}
         {isExpanded && (

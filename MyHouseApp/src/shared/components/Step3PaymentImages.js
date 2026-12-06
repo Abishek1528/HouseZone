@@ -3,7 +3,13 @@ import { View, Text } from "react-native";
 import { getOwnerFormStyles } from "../../styles/ownerFormStyles";
 import OwnerFormCard from "./OwnerFormCard";
 import OwnerFormField from "./OwnerFormField";
+import OptionSelectField from "./OptionSelectField";
 import MultiImagePickerSection from "./MultiImagePickerSection";
+
+const RESIDENTIAL_RENTAL_TYPES = [
+  { label: "Rental", value: "rental" },
+  { label: "Lease", value: "lease" },
+];
 
 const getStep3Labels = (category) => {
   if (category === "residential") {
@@ -60,6 +66,7 @@ const Step3PaymentImages = ({
   const bothAdvanceAndRentFilled = hasAdvanceAmount && hasRentAmount;
   const advanceAndRentDisabled = hasLeaseAmount;
   const leaseDisabled = bothAdvanceAndRentFilled;
+  const isResidential = category === "residential";
 
   return (
     <OwnerFormCard
@@ -68,54 +75,106 @@ const Step3PaymentImages = ({
       colors={colors}
       dark={dark}
     >
-      <View style={ofs.infoBox}>
-        <Text style={ofs.infoTitle}>Choose Payment Option</Text>
-        <Text style={ofs.infoText}>
-          <Text style={{ fontWeight: "bold" }}>Option 1:</Text> Fill Advance Amount & Monthly Rent (Lease will be disabled)
-        </Text>
-        <Text style={[ofs.infoText, { marginTop: 6 }]}>
-          <Text style={{ fontWeight: "bold" }}>Option 2:</Text> Fill Lease Amount (Advance & Rent will be disabled)
-        </Text>
-      </View>
+      {isResidential ? (
+        <>
+          <View style={ofs.infoBox}>
+            <Text style={ofs.infoTitle}>Choose your rental type</Text>
+            <OptionSelectField
+              options={RESIDENTIAL_RENTAL_TYPES}
+              selectedValue={formData.rentalType}
+              onSelect={(value) => handleInputChange("rentalType", value)}
+              colors={colors}
+              dark={dark}
+            />
+          </View>
 
-      <OwnerFormField
-        label={`Advance Amount (₹) ${advanceAndRentDisabled ? "(Disabled)" : "*"}`}
-        placeholder="Advance Amount"
-        value={formData.advanceAmount}
-        onChangeText={(value) => {
-          if (!advanceAndRentDisabled) handleInputChange("advanceAmount", value);
-        }}
-        keyboardType="numeric"
-        editable={!advanceAndRentDisabled}
-        colors={colors}
-        dark={dark}
-      />
+          {formData.rentalType === "rental" && (
+            <>
+              <OwnerFormField
+                label="Advance Amount (₹) *"
+                placeholder="Advance Amount"
+                value={formData.advanceAmount}
+                onChangeText={(value) => handleInputChange("advanceAmount", value)}
+                keyboardType="numeric"
+                colors={colors}
+                dark={dark}
+              />
+              <OwnerFormField
+                label="Monthly Rent (₹) *"
+                placeholder="Monthly Rent"
+                value={formData.rentAmount}
+                onChangeText={(value) => handleInputChange("rentAmount", value)}
+                keyboardType="numeric"
+                colors={colors}
+                dark={dark}
+              />
+            </>
+          )}
 
-      <OwnerFormField
-        label={`Monthly Rent (₹) ${advanceAndRentDisabled ? "(Disabled)" : "*"}`}
-        placeholder="Monthly Rent"
-        value={formData.rentAmount}
-        onChangeText={(value) => {
-          if (!advanceAndRentDisabled) handleInputChange("rentAmount", value);
-        }}
-        keyboardType="numeric"
-        editable={!advanceAndRentDisabled}
-        colors={colors}
-        dark={dark}
-      />
+          {formData.rentalType === "lease" && (
+            <OwnerFormField
+              label="Lease Amount (₹) *"
+              placeholder="Lease Amount"
+              value={formData.leaseAmount}
+              onChangeText={(value) => handleInputChange("leaseAmount", value)}
+              keyboardType="numeric"
+              colors={colors}
+              dark={dark}
+            />
+          )}
+        </>
+      ) : (
+        <>
+          <View style={ofs.infoBox}>
+            <Text style={ofs.infoTitle}>Choose Payment Option</Text>
+            <Text style={ofs.infoText}>
+              <Text style={{ fontWeight: "bold" }}>Option 1:</Text> Fill Advance Amount & Monthly Rent (Lease will be disabled)
+            </Text>
+            <Text style={[ofs.infoText, { marginTop: 6 }]}>
+              <Text style={{ fontWeight: "bold" }}>Option 2:</Text> Fill Lease Amount (Advance & Rent will be disabled)
+            </Text>
+          </View>
 
-      <OwnerFormField
-        label={`Lease Amount (₹) ${leaseDisabled ? "(Disabled)" : ""}`}
-        placeholder="Lease Amount"
-        value={formData.leaseAmount}
-        onChangeText={(value) => {
-          if (!leaseDisabled) handleInputChange("leaseAmount", value);
-        }}
-        keyboardType="numeric"
-        editable={!leaseDisabled}
-        colors={colors}
-        dark={dark}
-      />
+          <OwnerFormField
+            label={`Advance Amount (₹) ${advanceAndRentDisabled ? "(Disabled)" : "*"}`}
+            placeholder="Advance Amount"
+            value={formData.advanceAmount}
+            onChangeText={(value) => {
+              if (!advanceAndRentDisabled) handleInputChange("advanceAmount", value);
+            }}
+            keyboardType="numeric"
+            editable={!advanceAndRentDisabled}
+            colors={colors}
+            dark={dark}
+          />
+
+          <OwnerFormField
+            label={`Monthly Rent (₹) ${advanceAndRentDisabled ? "(Disabled)" : "*"}`}
+            placeholder="Monthly Rent"
+            value={formData.rentAmount}
+            onChangeText={(value) => {
+              if (!advanceAndRentDisabled) handleInputChange("rentAmount", value);
+            }}
+            keyboardType="numeric"
+            editable={!advanceAndRentDisabled}
+            colors={colors}
+            dark={dark}
+          />
+
+          <OwnerFormField
+            label={`Lease Amount (₹) ${leaseDisabled ? "(Disabled)" : ""}`}
+            placeholder="Lease Amount"
+            value={formData.leaseAmount}
+            onChangeText={(value) => {
+              if (!leaseDisabled) handleInputChange("leaseAmount", value);
+            }}
+            keyboardType="numeric"
+            editable={!leaseDisabled}
+            colors={colors}
+            dark={dark}
+          />
+        </>
+      )}
 
       <View style={ofs.divider} />
 

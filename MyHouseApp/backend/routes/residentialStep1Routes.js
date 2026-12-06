@@ -19,8 +19,8 @@ router.post('/residential/step1', async (req, res) => {
     // Insert residential step 1 details into existing resowndet table
     const [result] = await pool.execute(
       `INSERT INTO resowndet (
-        roName, roDoor, roStreet, roArea, roPin, roCity, roPhNo
-      ) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        roName, roDoor, roStreet, roArea, roPin, roCity, roPhNo, approval_status
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, 'draft')`,
       [
         name,
         doorNo,

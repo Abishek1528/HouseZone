@@ -3,6 +3,7 @@ import { View, Text, FlatList, Alert, TouchableOpacity, Modal, TextInput, Scroll
 import AdminImageGallery from "../../shared/components/AdminImageGallery";
 import { useNavigation, useRoute } from '@react-navigation/native';
 import AdminPageHeader from "../../shared/components/AdminPageHeader";
+import AdminApprovalControl from "../../shared/components/AdminApprovalControl";
 import adminStyles from "../../styles/admin/adminStyles";
 import {
   useAdminFocusProperty,
@@ -283,6 +284,12 @@ export default function ResidentialOwnerPage() {
             </TouchableOpacity>
           ) : null}
         </View>
+        <AdminApprovalControl
+          category="residential"
+          id={item.id}
+          status={item.approvalStatus}
+          onApproved={loadOwners}
+        />
         
         {/* Detailed view (shown when expanded) */}
         {isExpanded && (

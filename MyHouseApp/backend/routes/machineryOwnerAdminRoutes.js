@@ -75,6 +75,9 @@ router.get('/machinery/owners', async (req, res) => {
         mo.${streetCol} as street,
         mo.${doorNoCol} as doorNo,
         mo.${pinCol} as pincode,
+        mo.approval_status as approvalStatus,
+        mo.payment_method as paymentMethod,
+        mo.payment_status as paymentStatus,
         md.${machIdCol} as machineryId,
         md.${typeCol} as type,
         md.${vNameCol} as name,
@@ -88,6 +91,7 @@ router.get('/machinery/owners', async (req, res) => {
         md.image1, md.image2, md.image3, md.image4, md.image5, md.image6, md.image7
       FROM machinarydet md
       INNER JOIN machinaryowndet mo ON md.${machFk} = mo.${ownerPk}
+      WHERE mo.approval_status != 'draft'
       ORDER BY md.${createdCol} DESC
     `;
 

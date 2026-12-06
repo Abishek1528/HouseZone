@@ -74,6 +74,9 @@ router.get('/business/owners', async (req, res) => {
         det.${pincodeCol} as pincode,
         det.${cityCol} as city,
         det.${contactCol} as contactNo,
+        det.approval_status as approvalStatus,
+        det.payment_method as paymentMethod,
+        det.payment_status as paymentStatus,
         pro.${doorFacingCol} as doorFacing,
         pro.${propertyTypeCol} as propertyType,
         pro.${lengthCol} as areaLength,
@@ -87,6 +90,7 @@ router.get('/business/owners', async (req, res) => {
       FROM businessownerdet det
       LEFT JOIN businessownerpro pro ON det.${detPk} = pro.${proFk}
       LEFT JOIN businessownerrent rent ON det.${detPk} = rent.${rentFk}
+      WHERE det.approval_status != 'draft'
       ORDER BY det.${detPk} DESC
     `;
 

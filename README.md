@@ -128,7 +128,15 @@ cp .env.example .env
 # DB_PASSWORD=your_password
 # DB_NAME=cdmrental
 # PORT=3000
+# CLOUDINARY_CLOUD_NAME=your-cloudinary-cloud-name
+# CLOUDINARY_API_KEY=your-cloudinary-api-key
+# CLOUDINARY_API_SECRET=your-cloudinary-api-secret
 ```
+
+For production, add the three `CLOUDINARY_*` variables to the **backend hosting service's**
+environment settings and restart/redeploy the backend. Do not put Cloudinary credentials in
+the Expo app, EAS build variables, or any `EXPO_PUBLIC_*` variable; image uploads are performed
+by the backend. Changing only these backend credentials does not require rebuilding the APK.
 
 ### 3. Database Setup
 
@@ -140,6 +148,9 @@ CREATE DATABASE cdmrental;
 # Import database schema (optional - tables are created via setup.sql)
 mysql -u root -p cdmrental < setup.sql
 ```
+
+For an existing database, apply `MyHouseApp/backend/migrations/preserve_residential_contact_values.sql`
+to retain leading zeros and alphanumeric door numbers in residential owner details.
 
 ### 4. Frontend Setup
 

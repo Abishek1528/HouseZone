@@ -33,6 +33,9 @@ router.get('/residential/owners', async (req, res) => {
         rd.roPin as pincode,
         rd.roCity as city,
         rd.roPhNo as contactNo,
+        rd.approval_status as approvalStatus,
+        rd.payment_method as paymentMethod,
+        rd.payment_status as paymentStatus,
         rh.facing_direction as facingDirection,
         rh.hall_length as hallLength,
         rh.hall_breadth as hallBreadth,
@@ -68,6 +71,7 @@ router.get('/residential/owners', async (req, res) => {
       LEFT JOIN resownpay rp ON rd.roNo = rp.roNo
       LEFT JOIN location l ON rd.roNo = l.roNo
       LEFT JOIN conditions c ON rd.roNo = c.roNo
+      WHERE rd.approval_status != 'draft'
       ORDER BY rd.roNo DESC
     `;
     
