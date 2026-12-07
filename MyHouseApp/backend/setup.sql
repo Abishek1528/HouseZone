@@ -31,6 +31,9 @@ CREATE TABLE IF NOT EXISTS resowndet (
     roCity VARCHAR(100) NOT NULL,
     roPhNo VARCHAR(20) NOT NULL,
     approval_status VARCHAR(20) NOT NULL DEFAULT 'approved',
+    payment_method VARCHAR(20) NULL,
+    payment_status VARCHAR(20) NULL,
+    rental_type VARCHAR(20) NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -51,8 +54,8 @@ CREATE TABLE IF NOT EXISTS resownho (
     bathroom2_access VARCHAR(50),
     bathroom3_access VARCHAR(50),
     floor_number INT,
-    parking_2wheeler BOOLEAN DEFAULT FALSE,
-    parking_4wheeler BOOLEAN DEFAULT FALSE,
+    parking_2wheeler VARCHAR(10) NOT NULL DEFAULT 'No',
+    parking_4wheeler VARCHAR(10) NOT NULL DEFAULT 'No',
     FOREIGN KEY (roNo) REFERENCES resowndet(roNo) ON DELETE CASCADE
 );
 
@@ -128,6 +131,9 @@ CREATE TABLE IF NOT EXISTS businessownerdet (
     city VARCHAR(100) NOT NULL,
     contact_no VARCHAR(20) NOT NULL,
     approval_status VARCHAR(20) NOT NULL DEFAULT 'approved',
+    payment_method VARCHAR(20) NULL,
+    payment_status VARCHAR(20) NULL,
+    rental_type VARCHAR(20) NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -158,6 +164,19 @@ CREATE TABLE IF NOT EXISTS businessownerrent (
     FOREIGN KEY (businessownerdet_id) REFERENCES businessownerdet(id) ON DELETE CASCADE
 );
 
+-- Business owner location details maintained by admins
+CREATE TABLE IF NOT EXISTS businesslocation (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    businessownerdet_id INT NOT NULL,
+    street_breadth DECIMAL(10,2) NULL,
+    bus_stop VARCHAR(255) NULL,
+    bus_stop_distance DECIMAL(10,2) NULL,
+    bank VARCHAR(255) NULL,
+    bank_distance DECIMAL(10,2) NULL,
+    UNIQUE KEY uq_businesslocation_businessownerdet_id (businessownerdet_id),
+    FOREIGN KEY (businessownerdet_id) REFERENCES businessownerdet(id) ON DELETE CASCADE
+);
+
 -- 13. buitenant table (business tenant)
 CREATE TABLE IF NOT EXISTS buitenant (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -184,6 +203,12 @@ CREATE TABLE IF NOT EXISTS vehiclesowndet (
     city VARCHAR(100) NOT NULL,
     contact_no VARCHAR(20) NOT NULL,
     approval_status VARCHAR(20) NOT NULL DEFAULT 'approved',
+    payment_method VARCHAR(20) NULL,
+    payment_status VARCHAR(20) NULL,
+    rental_type VARCHAR(20) NULL,
+    advance_amount DECIMAL(10,2) NULL,
+    monthly_rent DECIMAL(10,2) NULL,
+    lease_amount DECIMAL(10,2) NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -244,6 +269,12 @@ CREATE TABLE IF NOT EXISTS machinaryowndet (
     city VARCHAR(100) NOT NULL,
     contact_no VARCHAR(20) NOT NULL,
     approval_status VARCHAR(20) NOT NULL DEFAULT 'approved',
+    payment_method VARCHAR(20) NULL,
+    payment_status VARCHAR(20) NULL,
+    rental_type VARCHAR(20) NULL,
+    advance_amount DECIMAL(10,2) NULL,
+    monthly_rent DECIMAL(10,2) NULL,
+    lease_amount DECIMAL(10,2) NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -296,6 +327,9 @@ CREATE TABLE IF NOT EXISTS jobgiverdet (
     city VARCHAR(100) NOT NULL,
     landmark VARCHAR(255),
     contact VARCHAR(20) NOT NULL,
+    approval_status VARCHAR(20) NOT NULL DEFAULT 'approved',
+    payment_method VARCHAR(20) NULL,
+    payment_status VARCHAR(20) NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -370,6 +404,8 @@ CREATE TABLE IF NOT EXISTS job_seeker_profiles (
     phone_number VARCHAR(15),
     can_join_immediately VARCHAR(5), -- values: 'yes', 'no'
     profile_picture VARCHAR(500),
+    payment_method VARCHAR(20),
+    payment_status VARCHAR(20),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (signup_id) REFERENCES signup(id) ON DELETE SET NULL

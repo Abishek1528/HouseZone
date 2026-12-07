@@ -1,14 +1,9 @@
 import React from "react";
-import { View, Text, TouchableOpacity } from "react-native";
-import { getOwnerFormStyles } from "../../styles/ownerFormStyles";
 import OwnerFormCard from "../../shared/components/OwnerFormCard";
 import OptionSelectField from "../../shared/components/OptionSelectField";
 import DimensionOutlinedField from "../../shared/components/DimensionOutlinedField";
-import CollapsibleFieldShell from "../../shared/components/CollapsibleFieldShell";
 
 const Step2BusinessDetails = ({ formData, handleInputChange, colors, dark }) => {
-  const ofs = getOwnerFormStyles(colors, dark);
-
   const doorFacingOptions = [
     { label: "North", value: "north" },
     { label: "South", value: "south" },
@@ -31,28 +26,10 @@ const Step2BusinessDetails = ({ formData, handleInputChange, colors, dark }) => 
     { label: "3", value: "3" },
   ];
 
-  const restroomSelected =
-    formData.restroomAvailable === true || formData.restroomAvailable === false;
-  const restroomSummary = formData.restroomAvailable === true ? "Yes" : formData.restroomAvailable === false ? "No" : null;
-
-  const RestroomOption = ({ label, value, collapse }) => (
-    <View style={ofs.restroomOption}>
-      <TouchableOpacity
-        style={
-          formData.restroomAvailable === value
-            ? ofs.restroomOuterSelected
-            : ofs.restroomOuter
-        }
-        onPress={() => {
-          handleInputChange("restroomAvailable", value);
-          collapse();
-        }}
-      >
-        {formData.restroomAvailable === value ? <View style={ofs.restroomInner} /> : null}
-      </TouchableOpacity>
-      <Text style={ofs.restroomLabel}>{label}</Text>
-    </View>
-  );
+  const yesNoOptions = [
+    { label: "Yes", value: true },
+    { label: "No", value: false },
+  ];
 
   return (
     <OwnerFormCard
@@ -93,21 +70,35 @@ const Step2BusinessDetails = ({ formData, handleInputChange, colors, dark }) => 
           collapsible
         />
 
-        <CollapsibleFieldShell
-          label="Restroom Available? *"
+        <OptionSelectField
+          label="Bathroom Available? *"
+          options={yesNoOptions}
+          selectedValue={formData.restroomAvailable}
+          onSelect={(value) => handleInputChange("restroomAvailable", value)}
+          colors={colors}
           dark={dark}
-          filled={restroomSelected}
-          summary={restroomSummary}
           collapsible
-          fieldType="options"
-        >
-          {({ collapse }) => (
-            <View style={ofs.restroomRow}>
-              <RestroomOption label="Yes" value={true} collapse={collapse} />
-              <RestroomOption label="No" value={false} collapse={collapse} />
-            </View>
-          )}
-        </CollapsibleFieldShell>
+        />
+
+        <OptionSelectField
+          label="2-Wheeler Parking? *"
+          options={yesNoOptions}
+          selectedValue={formData.parking2Wheeler}
+          onSelect={(value) => handleInputChange("parking2Wheeler", value)}
+          colors={colors}
+          dark={dark}
+          collapsible
+        />
+
+        <OptionSelectField
+          label="4-Wheeler Parking? *"
+          options={yesNoOptions}
+          selectedValue={formData.parking4Wheeler}
+          onSelect={(value) => handleInputChange("parking4Wheeler", value)}
+          colors={colors}
+          dark={dark}
+          collapsible
+        />
 
         <OptionSelectField
           label="Floor Number *"

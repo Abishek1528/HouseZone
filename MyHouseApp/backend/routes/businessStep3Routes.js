@@ -32,6 +32,15 @@ router.post('/business/step3', async (req, res) => {
   try {
     const { tableName, findCol } = await getBusinessRentMeta();
     const payload = req.body || {};
+    if (!['rental', 'lease'].includes(payload.rentalType)) {
+      return res.status(400).json({ message: 'A valid rental type (rental or lease) is required' });
+    }
+
+    if (!['cash', 'upi'].includes(payload.paymentMethod)) {
+      return res.status(400).json({ message: 'A valid payment method (cash or upi) is required' });
+    }
+
+    const paymentStatus = payload.paymentMethod === 'upi' ? 'paid' : 'pending';
 
     const mappings = {
       boNo: findCol(['businessownerdet_id', 'businessownerdet', 'ownerdet_id', 'ownerdet', 'bo_no', 'bono', 'owner_id', 'ownerno']),
@@ -83,8 +92,10 @@ router.post('/business/step3', async (req, res) => {
     }
 
     await pool.execute(
-      `UPDATE businessownerdet SET approval_status = 'pending' WHERE id = ?`,
-      [payload.boNo]
+      `UPDATE businessownerdet
+       SET approval_status = 'pending', payment_method = ?, payment_status = ?, rental_type = ?
+       WHERE id = ?`,
+      [payload.paymentMethod, paymentStatus, payload.rentalType, payload.boNo]
     );
 
     res.status(201).json({ message: 'Business step3 saved successfully' });

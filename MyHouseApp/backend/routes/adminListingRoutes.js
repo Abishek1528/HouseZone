@@ -8,6 +8,7 @@ const listingTables = {
   business: { table: 'businessownerdet', idColumn: 'id' },
   vehicles: { table: 'vehiclesowndet', idColumn: 'id' },
   machinery: { table: 'machinaryowndet', idColumn: 'id' },
+  jobgiver: { table: 'jobgiverdet', idColumn: 'id' },
 };
 
 router.get('/admin/listings/pending-counts', async (req, res) => {

@@ -36,6 +36,7 @@ router.get('/residential/owners', async (req, res) => {
         rd.approval_status as approvalStatus,
         rd.payment_method as paymentMethod,
         rd.payment_status as paymentStatus,
+        rd.rental_type as rentalType,
         rh.facing_direction as facingDirection,
         rh.hall_length as hallLength,
         rh.hall_breadth as hallBreadth,

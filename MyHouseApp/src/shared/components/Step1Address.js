@@ -46,6 +46,7 @@ const Step1Address = ({ formData, handleInputChange, errors, onBlur, colors, dar
       label="Door No *"
       value={formData.doorNo}
       onChangeText={(value) => handleInputChange("doorNo", value)}
+      keyboardType="default"
       colors={colors}
       dark={dark}
     />

@@ -10,6 +10,7 @@ import {
   ScrollView,
   StatusBar,
   ActivityIndicator,
+  Keyboard,
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { getOwnerFormStyles } from "../../styles/ownerFormStyles";
@@ -22,6 +23,7 @@ import { saveJobGiverStep1, saveJobGiverStep2, saveJobGiverStep3 } from "./logic
 import Step1ShopDetails from "./Step1ShopDetails";
 import Step2JobDetails from "./Step2JobDetails";
 import Step3ShopPhotos from "./Step3ShopPhotos";
+import PaymentOptionsModal from "../../shared/components/PaymentOptionsModal";
 
 const MAX_STEPS = 3;
 
@@ -87,6 +89,7 @@ export default function AddJobGiver() {
   const [step, setStep] = useState(1);
   const [formData, setFormData] = useState(initialFormData);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [paymentModalVisible, setPaymentModalVisible] = useState(false);
 
   useEffect(() => {
     const prefillFromAccount = async () => {
@@ -140,8 +143,19 @@ export default function AddJobGiver() {
     navigation.goBack();
   };
 
-  const handleSubmit = async () => {
+  const handleSubmit = async (paymentMethod) => {
     if (!validateStep3(formData)) return;
+
+    if (!paymentMethod) {
+      Keyboard.dismiss();
+      setPaymentModalVisible(true);
+      return;
+    }
+
+    if (!["cash", "upi"].includes(paymentMethod)) {
+      Alert.alert("Payment Required", "Please select cash or UPI to continue.");
+      return;
+    }
 
     try {
       setIsSubmitting(true);
@@ -187,6 +201,7 @@ export default function AddJobGiver() {
         shopPhoto1: formData.shopPhoto1,
         shopPhoto2: formData.shopPhoto2,
         shopPhoto3: formData.shopPhoto3,
+        paymentMethod,
       };
       await saveJobGiverStep3(step3Data);
 
@@ -198,11 +213,12 @@ export default function AddJobGiver() {
 
       Alert.alert(
         "Success",
-        "Job posting details saved successfully!",
+        "Job posting submitted. It will appear to job seekers after admin approval.",
         [
           {
             text: "OK",
             onPress: () => {
+              setPaymentModalVisible(false);
               setFormData(initialFormData);
               setStep(1);
               navigation.navigate("JobGiver");
@@ -262,7 +278,7 @@ export default function AddJobGiver() {
 
             <TouchableOpacity
               style={[ofs.formActionBtn, ofs.formActionBtnPrimary]}
-              onPress={step < MAX_STEPS ? handleNext : handleSubmit}
+              onPress={step < MAX_STEPS ? handleNext : () => handleSubmit()}
               disabled={isSubmitting}
             >
               {isSubmitting ? (
@@ -276,6 +292,14 @@ export default function AddJobGiver() {
           </View>
         </View>
       </ScrollView>
+
+      <PaymentOptionsModal
+        visible={paymentModalVisible}
+        onCancel={() => setPaymentModalVisible(false)}
+        onSubmit={handleSubmit}
+        isSubmitting={isSubmitting}
+        colors={ofs.themeColors}
+      />
 
       <Footer />
     </KeyboardAvoidingView>

@@ -17,7 +17,7 @@ const requestPickerPermission = async (source) => {
   return true;
 };
 
-const launchPicker = async (source, { allowsMultiple = false } = {}) => {
+const launchPicker = async (source, { allowsMultiple = false, selectionLimit = 1 } = {}) => {
   const allowed = await requestPickerPermission(source);
   if (!allowed) return [];
 
@@ -32,6 +32,7 @@ const launchPicker = async (source, { allowsMultiple = false } = {}) => {
             mediaTypes: ['images'],
             quality: 0.8,
             allowsMultipleSelection: allowsMultiple,
+            ...(allowsMultiple ? { selectionLimit } : {}),
           });
 
     const isCanceled = result?.canceled ?? result?.cancelled ?? true;
@@ -67,7 +68,12 @@ export const MultiImagePickerSection = ({
   const safeImages = Array.isArray(images) ? images : [];
 
   const handlePick = async (source) => {
-    const picked = await launchPicker(source, { allowsMultiple: source !== 'camera' });
+    const remainingSlots = maxImages - safeImages.length;
+    if (remainingSlots <= 0) return;
+    const picked = await launchPicker(source, {
+      allowsMultiple: source !== 'camera',
+      selectionLimit: remainingSlots,
+    });
     if (picked.length > 0) {
       onAddImages(picked);
     }

@@ -5,6 +5,7 @@ import {
   Text,
   TouchableOpacity,
   Alert,
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -22,6 +23,7 @@ import OptionSelectField from "../../shared/components/OptionSelectField";
 import { SingleImagePickerSlot } from "../../shared/components/MultiImagePickerSection";
 import { sanitizePhoneInput } from "../../shared/utils/phoneInput";
 import { saveJobSeekerProfile, getJobSeekerProfile } from "./logic/api";
+import PaymentOptionsModal from "../../shared/components/PaymentOptionsModal";
 
 const MAX_STEPS = 2;
 
@@ -204,6 +206,7 @@ export default function JobSeekerProfileForm() {
   const [currentStep, setCurrentStep] = useState(1);
   const [formData, setFormData] = useState(initialProfileData);
   const [isSaving, setIsSaving] = useState(false);
+  const [paymentModalVisible, setPaymentModalVisible] = useState(false);
   const [errors, setErrors] = useState({});
   const [experienceFieldOptions, setExperienceFieldOptions] = useState(DEFAULT_EXPERIENCE_FIELD_OPTIONS);
 
@@ -317,12 +320,26 @@ export default function JobSeekerProfileForm() {
     }
   };
 
-  const handleSubmit = async () => {
+  const handleSubmit = async (paymentMethod) => {
     if (!validateStep2(formData, errors, setErrors)) return;
+    if (!paymentMethod) {
+      Keyboard.dismiss();
+      setPaymentModalVisible(true);
+      return;
+    }
+    if (!["cash", "upi"].includes(paymentMethod)) {
+      Alert.alert("Payment Required", "Please select cash or UPI to continue.");
+      return;
+    }
+
     try {
       setIsSaving(true);
 
-      const submitData = { ...formData };
+      const submitData = {
+        ...formData,
+        paymentMethod,
+        paymentStatus: paymentMethod === "upi" ? "paid" : "pending",
+      };
       if (formData.experienceStatus === "fresher") {
         submitData.experienceYears = "";
         submitData.experienceField = "";
@@ -343,6 +360,7 @@ export default function JobSeekerProfileForm() {
       }
 
       await AsyncStorage.setItem("jobSeekerProfile", JSON.stringify(submitData));
+      setPaymentModalVisible(false);
 
       if (saved) {
         Alert.alert(
@@ -559,7 +577,7 @@ export default function JobSeekerProfileForm() {
 
             <TouchableOpacity
               style={[ofs.formActionBtn, ofs.formActionBtnPrimary]}
-              onPress={currentStep === 1 ? handleNext : handleSubmit}
+              onPress={currentStep === 1 ? handleNext : () => handleSubmit()}
               disabled={isSaving}
             >
               {isSaving ? (
@@ -573,6 +591,14 @@ export default function JobSeekerProfileForm() {
           </View>
         </View>
       </ScrollView>
+
+      <PaymentOptionsModal
+        visible={paymentModalVisible}
+        onCancel={() => setPaymentModalVisible(false)}
+        onSubmit={handleSubmit}
+        isSubmitting={isSaving}
+        colors={ofs.themeColors}
+      />
 
       <Footer />
     </KeyboardAvoidingView>

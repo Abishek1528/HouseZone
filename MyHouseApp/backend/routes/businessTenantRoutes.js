@@ -178,7 +178,6 @@ router.get('/business/properties/:id', async (req, res) => {
     const [rows] = await pool.execute(
       `SELECT 
         bd.id,
-        bd.name_of_person,
         bd.door_no,
         bd.street,
         bd.area,
@@ -190,7 +189,14 @@ router.get('/business/properties/:id', async (req, res) => {
         bp.hall_length AS length_feet,
         bp.hall_breadth AS breadth_feet,
         bp.washroom_available AS restroom_available,
+        bp.parking_2wheeler AS parking_2wheeler,
+        bp.parking_4wheeler AS parking_4wheeler,
         bp.floor_number,
+        loc.street_breadth AS street_size,
+        loc.bus_stop AS nearby_bus_stop,
+        loc.bus_stop_distance AS nearby_bus_stop_distance,
+        loc.bank AS nearby_bank,
+        loc.bank_distance AS nearby_bank_distance,
         br.advance_amount,
         br.monthly_rent,
         br.lease_amount
@@ -198,6 +204,7 @@ router.get('/business/properties/:id', async (req, res) => {
       FROM businessownerdet bd
       LEFT JOIN businessownerpro bp ON bd.id = bp.businessownerdet_id
       LEFT JOIN businessownerrent br ON bd.id = br.businessownerdet_id
+      LEFT JOIN businesslocation loc ON bd.id = loc.businessownerdet_id
       WHERE bd.id = ? AND bd.approval_status = 'approved'`,
       [id]
     );
@@ -227,11 +234,17 @@ router.get('/business/properties/:id', async (req, res) => {
     }
 
     // Restructure the data to match the residential format
+    const length = Number(property.length_feet);
+    const breadth = Number(property.breadth_feet);
+    const totalArea = property.length_feet != null && String(property.length_feet).trim() !== '' &&
+      property.breadth_feet != null && String(property.breadth_feet).trim() !== '' &&
+      Number.isFinite(length) && Number.isFinite(breadth)
+      ? (length * breadth).toFixed(0)
+      : null;
     const structuredData = {
       id: property.id,
       images: images,
       addressDetails: {
-        name_of_person: property.name_of_person,
         door_no: property.door_no,
         street: property.street,
         area: property.area,
@@ -242,11 +255,20 @@ router.get('/business/properties/:id', async (req, res) => {
       propertySpecs: {
         door_facing: property.door_facing,
         property_type: property.property_type,
-        totalArea: (parseFloat(property.length_feet) * parseFloat(property.breadth_feet)).toFixed(0),
+        totalArea,
         length_feet: property.length_feet,
         breadth_feet: property.breadth_feet,
         restroom_available: property.restroom_available,
+        parking_2wheeler: property.parking_2wheeler,
+        parking_4wheeler: property.parking_4wheeler,
         floor_number: property.floor_number,
+      },
+      locationDetails: {
+        streetSize: property.street_size,
+        nearbyBusStop: property.nearby_bus_stop,
+        nearbyBusStopDistance: property.nearby_bus_stop_distance,
+        nearbyBank: property.nearby_bank,
+        nearbyBankDistance: property.nearby_bank_distance,
       },
       paymentInfo: {
         advance_amount: property.advance_amount,

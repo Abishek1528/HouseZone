@@ -38,7 +38,7 @@ router.post('/jobgiver/step1', async (req, res) => {
     ];
 
     console.log('Inserting into jobgiverdet with values:', values);
-    const sql = `INSERT INTO jobgiverdet (name, shop_name, shop_type, area, city, landmark, contact) VALUES (?, ?, ?, ?, ?, ?, ?)`;
+    const sql = `INSERT INTO jobgiverdet (name, shop_name, shop_type, area, city, landmark, contact, approval_status) VALUES (?, ?, ?, ?, ?, ?, ?, 'draft')`;
     const [result] = await pool.execute(sql, values);
     console.log('Insert result:', result);
 
@@ -82,9 +82,9 @@ router.post(
   async (req, res) => {
     try {
       console.log('Step 3 req.body:', req.body);
-      const { jobGiverId, salaryOffering, otherSkills } = req.body || {};
-      if (!jobGiverId || !salaryOffering) {
-        return res.status(400).json({ message: 'Job giver ID and salary offering are required' });
+      const { jobGiverId, salaryOffering, otherSkills, paymentMethod } = req.body || {};
+      if (!jobGiverId || !salaryOffering || !['cash', 'upi'].includes(paymentMethod)) {
+        return res.status(400).json({ message: 'Job giver ID, salary offering, and a valid payment method are required' });
       }
 
       const files = req.files || {};
@@ -124,6 +124,12 @@ router.post(
       console.log('Inserting into jobgiversalary with values:', values);
       const sql = `INSERT INTO jobgiversalary (jobgiverdet_id, salary_offering, other_skills, shop_photo1, shop_photo2, shop_photo3) VALUES (?, ?, ?, ?, ?, ?)`;
       await pool.execute(sql, values);
+      await pool.execute(
+        `UPDATE jobgiverdet
+         SET payment_method = ?, payment_status = ?, approval_status = 'pending'
+         WHERE id = ?`,
+        [paymentMethod, paymentMethod === 'upi' ? 'paid' : 'pending', jobGiverId]
+      );
 
       res.status(201).json({
         message: 'Job giver step 3 saved successfully',
@@ -291,6 +297,9 @@ const handleGetAllJobGivers = async (req, res) => {
         jd.landmark,
         jd.contact,
         jd.created_at AS createdAt,
+        jd.approval_status AS approvalStatus,
+        jd.payment_method AS paymentMethod,
+        jd.payment_status AS paymentStatus,
         jj.job_title AS jobTitle,
         jj.employment_type AS employmentType,
         jj.age,
@@ -309,6 +318,7 @@ const handleGetAllJobGivers = async (req, res) => {
       FROM jobgiverdet jd
       LEFT JOIN jobgiverjob jj ON jd.id = jj.jobgiverdet_id
       LEFT JOIN jobgiversalary js ON jd.id = js.jobgiverdet_id
+      WHERE jd.approval_status <> 'draft'
       ORDER BY jd.id DESC
     `;
 

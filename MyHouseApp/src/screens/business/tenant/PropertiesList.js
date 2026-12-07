@@ -84,6 +84,17 @@ const TYPE_FILTER_OPTIONS = [
   { label: "Showroom", value: "showroom" },
 ];
 
+const RENT_FILTER_OPTIONS = [
+  { label: "Any", value: "" },
+  { label: "2k-4k", value: "2000-4000" },
+  { label: "4k-6k", value: "4000-6000" },
+  { label: "6k-8k", value: "6000-8000" },
+  { label: "8k-10k", value: "8000-10000" },
+  { label: "10k-12k", value: "10000-12000" },
+];
+
+const getRentLabel = (value) => RENT_FILTER_OPTIONS.find((option) => option.value === value)?.label || value;
+
 export default function PropertiesList() {
   const navigation = useNavigation();
   const { dark } = useTheme();
@@ -92,6 +103,7 @@ export default function PropertiesList() {
   const [properties, setProperties] = useState([]);
   const [loading, setLoading] = useState(true);
   const [typeFilter, setTypeFilter] = useState('');
+  const [rentFilter, setRentFilter] = useState('');
   const [areaFilter, setAreaFilter] = useState('');
   const [areaFilterOptions, setAreaFilterOptions] = useState([{ label: "Any", value: "" }]);
   const [isFilterVisible, setIsFilterVisible] = useState(false);
@@ -148,10 +160,11 @@ export default function PropertiesList() {
   useEffect(() => {
     const filters = {};
     if (typeFilter) filters.propertyType = typeFilter;
+    if (rentFilter) filters.rent = rentFilter;
     if (areaFilter) filters.area = areaFilter;
     
     loadProperties(filters);
-  }, [typeFilter, areaFilter]);
+  }, [typeFilter, rentFilter, areaFilter]);
 
   const handleViewDetails = (id) => {
     console.log('View Details clicked for property with id:', id);
@@ -174,6 +187,7 @@ export default function PropertiesList() {
           colors={themeColors}
           sections={[
             { key: "type", label: "Type", options: TYPE_FILTER_OPTIONS, value: typeFilter, onSelect: setTypeFilter },
+            { key: "rent", label: "Rent", options: RENT_FILTER_OPTIONS, value: rentFilter, onSelect: setRentFilter },
             { key: "area", type: "searchable", label: "Area", options: areaFilterOptions, value: areaFilter, onSelect: setAreaFilter, placeholder: "Search area..." },
           ]}
         />
@@ -182,6 +196,7 @@ export default function PropertiesList() {
       {/* Selected Filters Display */}
       <View style={propertyListStyles.selectedFiltersContainer}>
         <SelectedFilterBox label="Type" value={typeFilter} onRemove={() => setTypeFilter('')} tps={tps} />
+        <SelectedFilterBox label="Rent" value={rentFilter ? getRentLabel(rentFilter) : ''} onRemove={() => setRentFilter('')} tps={tps} />
         <SelectedFilterBox label="Area" value={areaFilter} onRemove={() => setAreaFilter('')} tps={tps} />
       </View>
       {loading && (

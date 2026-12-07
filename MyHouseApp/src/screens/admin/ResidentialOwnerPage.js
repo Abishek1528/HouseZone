@@ -11,6 +11,7 @@ import {
   adminListScrollToIndexFailed,
 } from "../../shared/admin/useAdminFocusProperty";
 import OptionSelectField from "../../shared/components/OptionSelectField";
+import ListingPaymentStatus from "../../shared/components/ListingPaymentStatus";
 import { useTheme } from "../../context/ThemeContext";
 import residentialOwnerStyles from "../../styles/admin/residentialOwnerStyles";
 import { getAllResidentialOwners } from "./api";
@@ -274,6 +275,7 @@ export default function ResidentialOwnerPage() {
             <Text style={residentialOwnerStyles.ownerName}>{item.ownerName}</Text>
             <Text style={residentialOwnerStyles.summaryText}>{item.numberOfBedrooms ? `${item.numberOfBedrooms} BHK` : 'N/A BHK'}</Text>
             <Text style={residentialOwnerStyles.summaryText}>Rent: ₹{item.monthlyRent || 'N/A'}/month</Text>
+            <ListingPaymentStatus paymentMethod={item.paymentMethod} paymentStatus={item.paymentStatus} />
           </View>
           {!isExpanded ? (
             <TouchableOpacity
@@ -375,16 +377,25 @@ export default function ResidentialOwnerPage() {
               </Text>
               )}
               <Text style={residentialOwnerStyles.detailText}>
-                <Text style={residentialOwnerStyles.detailLabel}>Floor Number:</Text> <Text style={residentialOwnerStyles.detailValue}>{item.floorNumber || 'N/A'}</Text>
+                <Text style={residentialOwnerStyles.detailLabel}>Floor Number:</Text>{" "}
+                <Text style={residentialOwnerStyles.detailValue}>
+                  {item.floorNumber != null && Number(item.floorNumber) === 0 ? 'Ground Floor' : item.floorNumber || 'N/A'}
+                </Text>
               </Text>
               {item.parking2Wheeler !== undefined && (
                 <Text style={residentialOwnerStyles.detailText}>
-                  <Text style={residentialOwnerStyles.detailLabel}>Parking (2-Wheeler):</Text> <Text style={residentialOwnerStyles.detailValue}>{item.parking2Wheeler ? 'Yes' : 'No'}</Text>
+                  <Text style={residentialOwnerStyles.detailLabel}>Parking (2-Wheeler):</Text>{" "}
+                  <Text style={residentialOwnerStyles.detailValue}>
+                    {String(item.parking2Wheeler) === '0' ? 'No' : String(item.parking2Wheeler) === '1' ? '1' : item.parking2Wheeler}
+                  </Text>
                 </Text>
               )}
               {item.parking4Wheeler !== undefined && (
                 <Text style={residentialOwnerStyles.detailText}>
-                  <Text style={residentialOwnerStyles.detailLabel}>Parking (4-Wheeler):</Text> <Text style={residentialOwnerStyles.detailValue}>{item.parking4Wheeler ? 'Yes' : 'No'}</Text>
+                  <Text style={residentialOwnerStyles.detailLabel}>Parking (4-Wheeler):</Text>{" "}
+                  <Text style={residentialOwnerStyles.detailValue}>
+                    {String(item.parking4Wheeler) === '0' ? 'No' : String(item.parking4Wheeler) === '1' ? '1' : item.parking4Wheeler}
+                  </Text>
                 </Text>
               )}
             </View>
@@ -419,6 +430,12 @@ export default function ResidentialOwnerPage() {
               <Text style={residentialOwnerStyles.sectionTitle}>Payment Information</Text>
               
               {/* Display lease amount if available, otherwise show advance and monthly rent */}
+              <Text style={residentialOwnerStyles.detailText}>
+                <Text style={residentialOwnerStyles.detailLabel}>Rental Type:</Text>{" "}
+                <Text style={residentialOwnerStyles.detailValue}>
+                  {item.rentalType === 'rental' ? 'Rental' : item.rentalType === 'lease' ? 'Lease' : 'N/A'}
+                </Text>
+              </Text>
               {item.leaseAmount ? (
                 <Text style={residentialOwnerStyles.detailText}>
                   <Text style={residentialOwnerStyles.detailLabel}>Lease Amount:</Text> <Text style={residentialOwnerStyles.detailValue}>₹{item.leaseAmount}</Text>
@@ -433,6 +450,12 @@ export default function ResidentialOwnerPage() {
                   </Text>
                 </>
               )}
+              <View style={{ marginTop: 6 }}>
+                <Text style={residentialOwnerStyles.detailText}>
+                  <Text style={residentialOwnerStyles.detailLabel}>Listing Fee Payment:</Text>
+                </Text>
+                <ListingPaymentStatus paymentMethod={item.paymentMethod} paymentStatus={item.paymentStatus} />
+              </View>
             </View>
             
             {/* Update Details Button */}

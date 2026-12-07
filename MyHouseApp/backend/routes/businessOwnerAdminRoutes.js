@@ -41,8 +41,8 @@ router.get('/business/owners', async (req, res) => {
     };
 
     const detPk = findCol(detCols, ['id', 'bo_no', 'bono'], 'id');
-    const proFk = findCol(proCols, ['bo', 'bono', 'owner_id', 'ownerno', 'id'], detPk);
-    const rentFk = findCol(rentCols, ['bo', 'bono', 'owner_id', 'ownerno', 'id'], detPk);
+    const proFk = findCol(proCols, ['businessownerdet_id', 'bo_no', 'bono', 'owner_id', 'ownerno'], detPk);
+    const rentFk = findCol(rentCols, ['businessownerdet_id', 'bo_no', 'bono', 'owner_id', 'ownerno'], detPk);
 
     const nameCol = findCol(detCols, ['name', 'person', 'owner']);
     const doorNoCol = findCol(detCols, ['door', 'door_no', 'doorno']);
@@ -56,8 +56,10 @@ router.get('/business/owners', async (req, res) => {
     const propertyTypeCol = findCol(proCols, ['property', 'type']);
     const lengthCol = findCol(proCols, ['length', 'length_feet', 'area_length']);
     const breadthCol = findCol(proCols, ['breadth', 'breadth_feet', 'area_breadth']);
-    const restroomCol = findCol(proCols, ['restroom', 'toilet', 'available']);
+    const restroomCol = findCol(proCols, ['washroom_available', 'restroom_available', 'restroom', 'toilet']);
     const floorCol = findCol(proCols, ['floor', 'number', 'floor_number']);
+    const parking2Col = findCol(proCols, ['parking_2wheeler', 'parking2wheeler']);
+    const parking4Col = findCol(proCols, ['parking_4wheeler', 'parking4wheeler']);
 
     const advanceCol = findCol(rentCols, ['advance', 'advance_amount']);
     const monthlyRentCol = findCol(rentCols, ['rent', 'monthly_rent']);
@@ -77,19 +79,28 @@ router.get('/business/owners', async (req, res) => {
         det.approval_status as approvalStatus,
         det.payment_method as paymentMethod,
         det.payment_status as paymentStatus,
+        det.rental_type as rentalType,
         pro.${doorFacingCol} as doorFacing,
         pro.${propertyTypeCol} as propertyType,
         pro.${lengthCol} as areaLength,
         pro.${breadthCol} as areaBreadth,
         pro.${restroomCol} as restroomAvailable,
+        ${parking2Col ? `pro.${parking2Col}` : 'NULL'} as parking2Wheeler,
+        ${parking4Col ? `pro.${parking4Col}` : 'NULL'} as parking4Wheeler,
         pro.${floorCol} as floorNumber,
         rent.${advanceCol} as advanceAmount,
         rent.${monthlyRentCol} as monthlyRent,
-        rent.${leaseAmountCol} as leaseAmount
+        rent.${leaseAmountCol} as leaseAmount,
+        loc.street_breadth as streetSize,
+        loc.bus_stop as nearbyBusStop,
+        loc.bus_stop_distance as nearbyBusStopDistance,
+        loc.bank as nearbyBank,
+        loc.bank_distance as nearbyBankDistance
         ${rentImagesCol ? `, rent.\`${rentImagesCol}\` as rent_images` : ''}
       FROM businessownerdet det
       LEFT JOIN businessownerpro pro ON det.${detPk} = pro.${proFk}
       LEFT JOIN businessownerrent rent ON det.${detPk} = rent.${rentFk}
+      LEFT JOIN businesslocation loc ON det.${detPk} = loc.businessownerdet_id
       WHERE det.approval_status != 'draft'
       ORDER BY det.${detPk} DESC
     `;
@@ -117,6 +128,62 @@ router.get('/business/owners', async (req, res) => {
   } catch (error) {
     console.error('Error fetching business owners:', error);
     res.status(500).json({ message: 'Error fetching business owners', error: error.message });
+  }
+});
+
+router.post('/business/location-amenities', async (req, res) => {
+  try {
+    const { businessId, streetSizeBreadth, nearbyBusStop, busStopDistance, nearbyBank, bankDistance } = req.body || {};
+    const id = Number(businessId);
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ message: 'A valid businessId is required' });
+    }
+
+    const parseOptionalNumber = (value, label) => {
+      if (value === undefined || value === null || String(value).trim() === '') return null;
+      const parsed = Number(value);
+      if (!Number.isFinite(parsed) || parsed < 0) {
+        throw new Error(`${label} must be a non-negative number`);
+      }
+      return parsed;
+    };
+
+    const streetSize = parseOptionalNumber(streetSizeBreadth, 'Street size');
+    const busDistance = parseOptionalNumber(busStopDistance, 'Bus stop distance');
+    const bankProximity = parseOptionalNumber(bankDistance, 'Bank distance');
+    const busStop = typeof nearbyBusStop === 'string' ? nearbyBusStop.trim() : '';
+    const bank = typeof nearbyBank === 'string' ? nearbyBank.trim() : '';
+
+    if (busStop && busDistance === null) {
+      return res.status(400).json({ message: 'Bus stop distance is required when a bus stop is entered' });
+    }
+    if (bank && bankProximity === null) {
+      return res.status(400).json({ message: 'Bank distance is required when a bank is entered' });
+    }
+
+    const [owners] = await pool.execute('SELECT id FROM businessownerdet WHERE id = ?', [id]);
+    if (owners.length === 0) return res.status(404).json({ message: 'Business listing not found' });
+
+    await pool.execute(
+      `INSERT INTO businesslocation
+        (businessownerdet_id, street_breadth, bus_stop, bus_stop_distance, bank, bank_distance)
+       VALUES (?, ?, ?, ?, ?, ?)
+       ON DUPLICATE KEY UPDATE
+        street_breadth = VALUES(street_breadth),
+        bus_stop = VALUES(bus_stop),
+        bus_stop_distance = VALUES(bus_stop_distance),
+        bank = VALUES(bank),
+        bank_distance = VALUES(bank_distance)`,
+      [id, streetSize, busStop || null, busStop ? busDistance : null, bank || null, bank ? bankProximity : null]
+    );
+
+    res.status(200).json({ message: 'Business location details updated successfully' });
+  } catch (error) {
+    console.error('Error updating business location details:', error);
+    res.status(error.message.includes('must be a non-negative number') ? 400 : 500).json({
+      message: error.message || 'Error updating business location details',
+      error: error.message,
+    });
   }
 });
 

@@ -71,9 +71,30 @@ const runImageColumnAutoMigrations = async () => {
 const runListingApprovalAutoMigrations = async () => {
   const alters = [
     `ALTER TABLE resowndet ADD COLUMN approval_status VARCHAR(20) NOT NULL DEFAULT 'approved'`,
+    `ALTER TABLE resowndet ADD COLUMN payment_method VARCHAR(20) NULL`,
+    `ALTER TABLE resowndet ADD COLUMN payment_status VARCHAR(20) NULL`,
+    `ALTER TABLE resowndet ADD COLUMN rental_type VARCHAR(20) NULL`,
     `ALTER TABLE businessownerdet ADD COLUMN approval_status VARCHAR(20) NOT NULL DEFAULT 'approved'`,
+    `ALTER TABLE businessownerdet ADD COLUMN payment_method VARCHAR(20) NULL`,
+    `ALTER TABLE businessownerdet ADD COLUMN payment_status VARCHAR(20) NULL`,
+    `ALTER TABLE businessownerdet ADD COLUMN rental_type VARCHAR(20) NULL`,
     `ALTER TABLE vehiclesowndet ADD COLUMN approval_status VARCHAR(20) NOT NULL DEFAULT 'approved'`,
+    `ALTER TABLE vehiclesowndet ADD COLUMN payment_method VARCHAR(20) NULL`,
+    `ALTER TABLE vehiclesowndet ADD COLUMN payment_status VARCHAR(20) NULL`,
+    `ALTER TABLE vehiclesowndet ADD COLUMN rental_type VARCHAR(20) NULL`,
+    `ALTER TABLE vehiclesowndet ADD COLUMN advance_amount DECIMAL(10,2) NULL`,
+    `ALTER TABLE vehiclesowndet ADD COLUMN monthly_rent DECIMAL(10,2) NULL`,
+    `ALTER TABLE vehiclesowndet ADD COLUMN lease_amount DECIMAL(10,2) NULL`,
     `ALTER TABLE machinaryowndet ADD COLUMN approval_status VARCHAR(20) NOT NULL DEFAULT 'approved'`,
+    `ALTER TABLE machinaryowndet ADD COLUMN payment_method VARCHAR(20) NULL`,
+    `ALTER TABLE machinaryowndet ADD COLUMN payment_status VARCHAR(20) NULL`,
+    `ALTER TABLE machinaryowndet ADD COLUMN rental_type VARCHAR(20) NULL`,
+    `ALTER TABLE machinaryowndet ADD COLUMN advance_amount DECIMAL(10,2) NULL`,
+    `ALTER TABLE machinaryowndet ADD COLUMN monthly_rent DECIMAL(10,2) NULL`,
+    `ALTER TABLE machinaryowndet ADD COLUMN lease_amount DECIMAL(10,2) NULL`,
+    `ALTER TABLE jobgiverdet ADD COLUMN approval_status VARCHAR(20) NOT NULL DEFAULT 'approved'`,
+    `ALTER TABLE jobgiverdet ADD COLUMN payment_method VARCHAR(20) NULL`,
+    `ALTER TABLE jobgiverdet ADD COLUMN payment_status VARCHAR(20) NULL`,
   ];
   for (const sql of alters) {
     try {
@@ -87,6 +108,57 @@ const runListingApprovalAutoMigrations = async () => {
   console.log('[auto-migrate] Listing approval columns verified.');
 };
 
+const runResidentialParkingAutoMigrations = async () => {
+  const statements = [
+    `ALTER TABLE resownho MODIFY COLUMN parking_2wheeler VARCHAR(10) NULL DEFAULT 'No'`,
+    `ALTER TABLE resownho MODIFY COLUMN parking_4wheeler VARCHAR(10) NULL DEFAULT 'No'`,
+    `UPDATE resownho SET parking_2wheeler = 'No' WHERE parking_2wheeler = '0'`,
+    `UPDATE resownho SET parking_4wheeler = 'No' WHERE parking_4wheeler = '0'`,
+  ];
+
+  for (const sql of statements) {
+    try {
+      await pool.execute(sql);
+    } catch (error) {
+      console.error('[auto-migrate] Could not update residential parking choices:', error?.message || error?.code);
+    }
+  }
+};
+
+const runBusinessLocationAutoMigration = async () => {
+  try {
+    await pool.execute(`
+      CREATE TABLE IF NOT EXISTS businesslocation (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        businessownerdet_id INT NOT NULL,
+        street_breadth DECIMAL(10,2) NULL,
+        bus_stop VARCHAR(255) NULL,
+        bus_stop_distance DECIMAL(10,2) NULL,
+        bank VARCHAR(255) NULL,
+        bank_distance DECIMAL(10,2) NULL,
+        UNIQUE KEY uq_businesslocation_businessownerdet_id (businessownerdet_id),
+        FOREIGN KEY (businessownerdet_id) REFERENCES businessownerdet(id) ON DELETE CASCADE
+      )
+    `);
+    console.log('[auto-migrate] Business location table verified.');
+  } catch (error) {
+    console.error('[auto-migrate] Could not create business location table:', error?.message || error?.code);
+  }
+
+  for (const sql of [
+    `ALTER TABLE businessownerpro ADD COLUMN parking_2wheeler BOOLEAN NULL DEFAULT FALSE`,
+    `ALTER TABLE businessownerpro ADD COLUMN parking_4wheeler BOOLEAN NULL DEFAULT FALSE`,
+  ]) {
+    try {
+      await pool.execute(sql);
+    } catch (error) {
+      if (error?.code !== 'ER_DUP_FIELDNAME') {
+        console.error('[auto-migrate] Could not add business parking field:', error?.message || error?.code);
+      }
+    }
+  }
+};
+
 // Auto-migrate: ensure job_seeker_profiles has all latest columns (idempotent, safe on every boot)
 const runJobSeekerProfileAutoMigrations = async () => {
   try {
@@ -97,6 +169,8 @@ const runJobSeekerProfileAutoMigrations = async () => {
       `ALTER TABLE job_seeker_profiles ADD COLUMN phone_number VARCHAR(15) NULL AFTER aadhar`,
       `ALTER TABLE job_seeker_profiles ADD COLUMN can_join_immediately VARCHAR(5) NULL AFTER phone_number`,
       `ALTER TABLE job_seeker_profiles ADD COLUMN profile_picture VARCHAR(500) NULL AFTER can_join_immediately`,
+      `ALTER TABLE job_seeker_profiles ADD COLUMN payment_method VARCHAR(20) NULL`,
+      `ALTER TABLE job_seeker_profiles ADD COLUMN payment_status VARCHAR(20) NULL`,
     ];
     for (const sql of alters) {
       try {
@@ -118,6 +192,8 @@ const startServer = async () => {
   try {
     await checkConnection();
     await runListingApprovalAutoMigrations();
+    await runResidentialParkingAutoMigrations();
+    await runBusinessLocationAutoMigration();
     await runJobSeekerProfileAutoMigrations();
     await runImageColumnAutoMigrations();
     if (isCloudinaryConfigured()) {

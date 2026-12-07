@@ -37,6 +37,8 @@ router.post('/business/step2', async (req, res) => {
       areaLength: findCol(['length', 'area_length', 'arealength']),
       areaBreadth: findCol(['breadth', 'area_breadth', 'areabreadth']),
       restroomAvailable: findCol(['restroom', 'toilet', 'washroom']),
+      parking2Wheeler: findCol(['parking_2wheeler', 'parking2wheeler']),
+      parking4Wheeler: findCol(['parking_4wheeler', 'parking4wheeler']),
       floorNumber: findCol(['floor', 'floor_number', 'fno'])
     };
 
@@ -60,6 +62,18 @@ router.post('/business/step2', async (req, res) => {
           }
 
           insertVals.push(floorNumber);
+        } else if (['restroomAvailable', 'parking2Wheeler', 'parking4Wheeler'].includes(key)) {
+          const value = payload[key];
+          const normalized = value === true || value === 1 || String(value).toLowerCase() === 'yes' || String(value) === '1'
+            ? 1
+            : value === false || value === 0 || String(value).toLowerCase() === 'no' || String(value) === '0'
+              ? 0
+              : null;
+          if (normalized === null) {
+            await connection.rollback();
+            return res.status(400).json({ message: `A valid yes/no value is required for ${key}` });
+          }
+          insertVals.push(normalized);
         } else {
           insertVals.push(payload[key]);
         }

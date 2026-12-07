@@ -10,6 +10,8 @@ export const initialFormData = {
   propertyType: "",
   areaLength: "",
   areaBreadth: "",
-  restroomAvailable: false,
+  restroomAvailable: null,
+  parking2Wheeler: null,
+  parking4Wheeler: null,
   floorNumber: "",
 };

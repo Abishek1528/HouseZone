@@ -12,6 +12,8 @@ import {
   StyleSheet
 } from "react-native";
 import AdminImageGallery from "../../shared/components/AdminImageGallery";
+import AdminApprovalControl from "../../shared/components/AdminApprovalControl";
+import ListingPaymentStatus from "../../shared/components/ListingPaymentStatus";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import AdminPageHeader from "../../shared/components/AdminPageHeader";
 import adminStyles, { ADMIN_COLORS } from "../../styles/admin/adminStyles";
@@ -204,6 +206,16 @@ export default function JobGiverAdminPage() {
             <Text style={residentialOwnerStyles.summaryText}>
               <Text style={{ fontWeight: "600" }}>Contact:</Text> {item.contact || "N/A"}
             </Text>
+            <ListingPaymentStatus
+              paymentMethod={item.paymentMethod}
+              paymentStatus={item.paymentStatus}
+            />
+            <AdminApprovalControl
+              category="jobgiver"
+              id={item.id}
+              status={item.approvalStatus}
+              onApproved={loadData}
+            />
           </View>
           {!isExpanded && (
             <TouchableOpacity
@@ -425,7 +437,7 @@ export default function JobGiverAdminPage() {
                   <View style={localStyles.inputRow}>
                     <TextInput
                       style={localStyles.textInput}
-                      placeholder="Enter new job title (e.g. Electrician)"
+                      placeholder="Enter new job title"
                       placeholderTextColor="#9ca3af"
                       value={newJobTitle}
                       onChangeText={setNewJobTitle}
@@ -466,7 +478,7 @@ export default function JobGiverAdminPage() {
                   <View style={localStyles.inputRow}>
                     <TextInput
                       style={localStyles.textInput}
-                      placeholder="Enter new area (e.g. Gandhi Nagar)"
+                      placeholder="Enter new area"
                       placeholderTextColor="#9ca3af"
                       value={newJobArea}
                       onChangeText={setNewJobArea}

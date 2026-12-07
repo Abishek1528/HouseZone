@@ -37,7 +37,9 @@ const FLOOR_OPTIONS = [
 
 const PARKING_OPTIONS = [
   { label: "No", value: "No" },
-  { label: "Yes", value: "Yes" },
+  { label: "1", value: "1" },
+  { label: "2", value: "2" },
+  { label: "2+", value: "2+" },
 ];
 
 const Step2Details = ({ formData, handleInputChange, colors, dark }) => {

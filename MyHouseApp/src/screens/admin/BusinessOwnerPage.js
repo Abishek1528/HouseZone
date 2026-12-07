@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from "react";
-import { View, Text, FlatList, Alert, TouchableOpacity } from "react-native";
+import { View, Text, FlatList, Alert, TouchableOpacity, Modal, TextInput, ScrollView } from "react-native";
 import AdminImageGallery from "../../shared/components/AdminImageGallery";
 import { useNavigation, useRoute } from '@react-navigation/native';
 import AdminPageHeader from "../../shared/components/AdminPageHeader";
@@ -11,7 +11,8 @@ import {
   isAdminPropertyHighlighted,
   adminListScrollToIndexFailed,
 } from "../../shared/admin/useAdminFocusProperty";
-import { getAllBusinessOwners } from "./api";
+import ListingPaymentStatus from "../../shared/components/ListingPaymentStatus";
+import { getAllBusinessOwners, updateBusinessLocationDetails } from "./api";
 
 export default function BusinessOwnerPage() {
   const navigation = useNavigation();
@@ -19,6 +20,15 @@ export default function BusinessOwnerPage() {
   const [owners, setOwners] = useState([]);
   const [loading, setLoading] = useState(true);
   const [expandedOwners, setExpandedOwners] = useState({});
+  const [showUpdateModal, setShowUpdateModal] = useState(false);
+  const [selectedOwner, setSelectedOwner] = useState(null);
+  const [updateFormData, setUpdateFormData] = useState({
+    streetSizeBreadth: "",
+    nearbyBusStop: "",
+    busStopDistance: "",
+    nearbyBank: "",
+    bankDistance: "",
+  });
   const listRef = useRef(null);
 
   useAdminFocusProperty(owners, setExpandedOwners, "id", [], listRef);
@@ -60,6 +70,58 @@ export default function BusinessOwnerPage() {
     }));
   };
 
+  const handleUpdateDetails = (owner) => {
+    setSelectedOwner(owner);
+    setUpdateFormData({
+      streetSizeBreadth: owner.streetSize != null ? String(owner.streetSize) : "",
+      nearbyBusStop: owner.nearbyBusStop || "",
+      busStopDistance: owner.nearbyBusStopDistance != null ? String(owner.nearbyBusStopDistance) : "",
+      nearbyBank: owner.nearbyBank || "",
+      bankDistance: owner.nearbyBankDistance != null ? String(owner.nearbyBankDistance) : "",
+    });
+    setShowUpdateModal(true);
+  };
+
+  const handleCloseModal = () => {
+    setShowUpdateModal(false);
+    setSelectedOwner(null);
+  };
+
+  const handleInputChange = (field, value) => {
+    setUpdateFormData((previous) => ({ ...previous, [field]: value }));
+  };
+
+  const handleSubmitUpdate = async () => {
+    const isValidDistance = (value) => value.trim() !== "" && Number.isFinite(Number(value)) && Number(value) >= 0;
+    const isValidOptionalSize = (value) => value.trim() === "" || isValidDistance(value);
+
+    if (!isValidOptionalSize(updateFormData.streetSizeBreadth)) {
+      Alert.alert("Validation Error", "Street size must be a non-negative number.");
+      return;
+    }
+    if (updateFormData.nearbyBusStop.trim() && !isValidDistance(updateFormData.busStopDistance)) {
+      Alert.alert("Validation Error", "Enter a valid distance for the bus stop.");
+      return;
+    }
+    if (updateFormData.nearbyBank.trim() && !isValidDistance(updateFormData.bankDistance)) {
+      Alert.alert("Validation Error", "Enter a valid distance for the bank.");
+      return;
+    }
+
+    try {
+      await updateBusinessLocationDetails({
+        businessId: selectedOwner.id,
+        ...updateFormData,
+      });
+      handleCloseModal();
+      await loadOwners();
+      Alert.alert("Success", "Business location details updated.");
+    } catch (error) {
+      console.error("Error updating business location details:", error);
+      Alert.alert("Error", error.message || "Failed to update business location details.");
+    }
+  };
+
   const renderOwner = ({ item }) => {
     const isExpanded = expandedOwners[item.id];
     const highlighted = isAdminPropertyHighlighted(route, item, "id");
@@ -73,6 +135,7 @@ export default function BusinessOwnerPage() {
             <Text style={residentialOwnerStyles.ownerName}>{item.ownerName || "Unknown"}</Text>
             <Text style={residentialOwnerStyles.summaryText}>Type: {item.propertyType || "N/A"}</Text>
             <Text style={residentialOwnerStyles.summaryText}>{amount}</Text>
+            <ListingPaymentStatus paymentMethod={item.paymentMethod} paymentStatus={item.paymentStatus} />
           </View>
           {!isExpanded ? (
             <TouchableOpacity
@@ -135,15 +198,56 @@ export default function BusinessOwnerPage() {
                 <Text style={residentialOwnerStyles.detailLabel}>Dimensions:</Text> <Text style={residentialOwnerStyles.detailValue}>{item.areaLength || "N/A"} x {item.areaBreadth || "N/A"} ft</Text>
               </Text>
               <Text style={residentialOwnerStyles.detailText}>
-                <Text style={residentialOwnerStyles.detailLabel}>Restroom:</Text> <Text style={residentialOwnerStyles.detailValue}>{item.restroomAvailable !== undefined ? String(item.restroomAvailable) : "N/A"}</Text>
+                <Text style={residentialOwnerStyles.detailLabel}>Bathroom:</Text>{" "}
+                <Text style={residentialOwnerStyles.detailValue}>
+                  {item.restroomAvailable == null ? "N/A" : (String(item.restroomAvailable) === "1" || item.restroomAvailable === true ? "Yes" : "No")}
+                </Text>
+              </Text>
+              <Text style={residentialOwnerStyles.detailText}>
+                <Text style={residentialOwnerStyles.detailLabel}>2-Wheeler Parking:</Text>{" "}
+                <Text style={residentialOwnerStyles.detailValue}>
+                  {item.parking2Wheeler == null ? "N/A" : (String(item.parking2Wheeler) === "1" || item.parking2Wheeler === true ? "Yes" : "No")}
+                </Text>
+              </Text>
+              <Text style={residentialOwnerStyles.detailText}>
+                <Text style={residentialOwnerStyles.detailLabel}>4-Wheeler Parking:</Text>{" "}
+                <Text style={residentialOwnerStyles.detailValue}>
+                  {item.parking4Wheeler == null ? "N/A" : (String(item.parking4Wheeler) === "1" || item.parking4Wheeler === true ? "Yes" : "No")}
+                </Text>
               </Text>
               <Text style={residentialOwnerStyles.detailText}>
                 <Text style={residentialOwnerStyles.detailLabel}>Floor Number:</Text> <Text style={residentialOwnerStyles.detailValue}>{item.floorNumber || "N/A"}</Text>
               </Text>
             </View>
+
+            <View style={residentialOwnerStyles.detailSection}>
+              <Text style={residentialOwnerStyles.sectionTitle}>Location & Nearby Amenities</Text>
+              <Text style={residentialOwnerStyles.detailText}>
+                <Text style={residentialOwnerStyles.detailLabel}>Street Size:</Text>{" "}
+                <Text style={residentialOwnerStyles.detailValue}>{item.streetSize != null ? `${item.streetSize} ft` : "N/A"}</Text>
+              </Text>
+              <Text style={residentialOwnerStyles.detailText}>
+                <Text style={residentialOwnerStyles.detailLabel}>Bus Stop:</Text>{" "}
+                <Text style={residentialOwnerStyles.detailValue}>
+                  {item.nearbyBusStop ? `${item.nearbyBusStop}${item.nearbyBusStopDistance != null ? ` - ${item.nearbyBusStopDistance} km` : ""}` : "N/A"}
+                </Text>
+              </Text>
+              <Text style={residentialOwnerStyles.detailText}>
+                <Text style={residentialOwnerStyles.detailLabel}>Bank:</Text>{" "}
+                <Text style={residentialOwnerStyles.detailValue}>
+                  {item.nearbyBank ? `${item.nearbyBank}${item.nearbyBankDistance != null ? ` - ${item.nearbyBankDistance} km` : ""}` : "N/A"}
+                </Text>
+              </Text>
+            </View>
             
             <View style={residentialOwnerStyles.detailSection}>
               <Text style={residentialOwnerStyles.sectionTitle}>Payment Information</Text>
+              <Text style={residentialOwnerStyles.detailText}>
+                <Text style={residentialOwnerStyles.detailLabel}>Rental Type:</Text>{" "}
+                <Text style={residentialOwnerStyles.detailValue}>
+                  {item.rentalType === 'rental' ? 'Rental' : item.rentalType === 'lease' ? 'Lease' : 'N/A'}
+                </Text>
+              </Text>
               {item.leaseAmount ? (
                 <Text style={residentialOwnerStyles.detailText}>
                   <Text style={residentialOwnerStyles.detailLabel}>Lease Amount:</Text> <Text style={residentialOwnerStyles.detailValue}>₹{item.leaseAmount}</Text>
@@ -160,6 +264,15 @@ export default function BusinessOwnerPage() {
               )}
             </View>
 
+            <View style={residentialOwnerStyles.updateButtonContainer}>
+              <TouchableOpacity
+                style={residentialOwnerStyles.updateButton}
+                onPress={() => handleUpdateDetails(item)}
+              >
+                <Text style={residentialOwnerStyles.updateButtonText}>Update Location Details</Text>
+              </TouchableOpacity>
+            </View>
+
             <View style={residentialOwnerStyles.collapseButtonRow}>
               <TouchableOpacity
                 style={residentialOwnerStyles.collapseButton}
@@ -168,6 +281,7 @@ export default function BusinessOwnerPage() {
                 <Text style={residentialOwnerStyles.collapseButtonText}>View Less</Text>
               </TouchableOpacity>
             </View>
+
           </View>
         )}
       </View>
@@ -201,6 +315,88 @@ export default function BusinessOwnerPage() {
           />
         )}
       </View>
+
+      <Modal
+        visible={showUpdateModal}
+        animationType="slide"
+        transparent
+        onRequestClose={handleCloseModal}
+      >
+        <View style={residentialOwnerStyles.modalOverlay}>
+          <View style={residentialOwnerStyles.modalContainer}>
+            <ScrollView showsVerticalScrollIndicator={false}>
+              <Text style={residentialOwnerStyles.modalTitle}>Update Business Location</Text>
+              {selectedOwner && (
+                <Text style={residentialOwnerStyles.modalSubtitle}>
+                  {selectedOwner.ownerName || "Business"} - ID: {selectedOwner.id}
+                </Text>
+              )}
+
+              <View style={residentialOwnerStyles.formGroup}>
+                <Text style={residentialOwnerStyles.formLabel}>Street Size (ft)</Text>
+                <TextInput
+                  style={residentialOwnerStyles.formInput}
+                  placeholder="Enter street size"
+                  keyboardType="numeric"
+                  value={updateFormData.streetSizeBreadth}
+                  onChangeText={(value) => handleInputChange("streetSizeBreadth", value)}
+                />
+              </View>
+
+              <View style={residentialOwnerStyles.formGroup}>
+                <Text style={residentialOwnerStyles.formLabel}>Bus Stop Name</Text>
+                <TextInput
+                  style={residentialOwnerStyles.formInput}
+                  placeholder="Enter bus stop name"
+                  value={updateFormData.nearbyBusStop}
+                  onChangeText={(value) => handleInputChange("nearbyBusStop", value)}
+                />
+                <Text style={[residentialOwnerStyles.formLabel, { marginTop: 10 }]}>Bus Stop Distance (km)</Text>
+                <TextInput
+                  style={residentialOwnerStyles.formInput}
+                  placeholder="Enter distance in km"
+                  keyboardType="numeric"
+                  value={updateFormData.busStopDistance}
+                  onChangeText={(value) => handleInputChange("busStopDistance", value)}
+                />
+              </View>
+
+              <View style={residentialOwnerStyles.formGroup}>
+                <Text style={residentialOwnerStyles.formLabel}>Bank Name</Text>
+                <TextInput
+                  style={residentialOwnerStyles.formInput}
+                  placeholder="Enter bank name"
+                  value={updateFormData.nearbyBank}
+                  onChangeText={(value) => handleInputChange("nearbyBank", value)}
+                />
+                <Text style={[residentialOwnerStyles.formLabel, { marginTop: 10 }]}>Bank Distance (km)</Text>
+                <TextInput
+                  style={residentialOwnerStyles.formInput}
+                  placeholder="Enter distance in km"
+                  keyboardType="numeric"
+                  value={updateFormData.bankDistance}
+                  onChangeText={(value) => handleInputChange("bankDistance", value)}
+                />
+              </View>
+
+              <View style={residentialOwnerStyles.modalButtonContainer}>
+                <TouchableOpacity
+                  style={residentialOwnerStyles.modalCancelButton}
+                  onPress={handleCloseModal}
+                >
+                  <Text style={residentialOwnerStyles.modalCancelButtonText}>Cancel</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={residentialOwnerStyles.modalSubmitButton}
+                  onPress={handleSubmitUpdate}
+                >
+                  <Text style={residentialOwnerStyles.modalSubmitButtonText}>Save</Text>
+                </TouchableOpacity>
+              </View>
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }

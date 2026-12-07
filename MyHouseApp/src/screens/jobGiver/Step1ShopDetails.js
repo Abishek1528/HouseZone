@@ -101,7 +101,7 @@ const Step1ShopDetails = ({ formData, handleInputChange, colors, dark }) => {
       label="Landmark"
       value={formData.landmark}
       onChangeText={(value) => handleInputChange("landmark", value)}
-      placeholder="Near bus stand, temple, etc."
+      placeholder="Enter landmark"
       colors={colors}
       dark={dark}
     />

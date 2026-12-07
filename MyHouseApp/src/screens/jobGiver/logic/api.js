@@ -52,6 +52,7 @@ export const saveJobGiverStep3 = async (data) => {
   const form = new FormData();
   form.append('jobGiverId', String(data.jobGiverId));
   form.append('salaryOffering', String(data.salaryOffering || ''));
+  form.append('paymentMethod', String(data.paymentMethod || ''));
   if (data.otherSkills) {
     form.append('otherSkills', String(data.otherSkills));
   }

@@ -36,7 +36,7 @@ export default function AdminDashboard() {
     { label: "Vehicles Tenant", target: "VehiclesTenantPage" },
     { label: "Machinery Owner", target: "MachineryOwnerPage", category: "machinery" },
     { label: "Machinery Tenant", target: "MachineryTenantPage" },
-    { label: "Job Giver", target: "JobGiverAdminPage" },
+    { label: "Job Giver", target: "JobGiverAdminPage", category: "jobgiver" },
     { label: "Job Seeker", target: "JobSeekerAdminPage" },
   ];
 

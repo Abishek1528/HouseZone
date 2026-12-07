@@ -313,16 +313,16 @@ export default function PropertyDetails() {
                   <View style={tps.detailRow}>
                     <Text style={tps.label}>Parking (2-Wheeler):</Text>
                     <Text style={tps.value}>
-                      {(property.houseDetails.parking2Wheeler !== undefined && property.houseDetails.parking2Wheeler !== null) 
-                        ? (String(property.houseDetails.parking2Wheeler).toLowerCase() === 'yes' || property.houseDetails.parking2Wheeler === 1 || property.houseDetails.parking2Wheeler === true ? 'Yes' : 'No') 
+                      {property.houseDetails.parking2Wheeler !== undefined && property.houseDetails.parking2Wheeler !== null
+                        ? String(property.houseDetails.parking2Wheeler) === '0' ? 'No' : String(property.houseDetails.parking2Wheeler)
                         : 'N/A'}
                     </Text>
                   </View>
                   <View style={tps.detailRow}>
                     <Text style={tps.label}>Parking (4-Wheeler):</Text>
                     <Text style={tps.value}>
-                      {(property.houseDetails.parking4Wheeler !== undefined && property.houseDetails.parking4Wheeler !== null) 
-                        ? (String(property.houseDetails.parking4Wheeler).toLowerCase() === 'yes' || property.houseDetails.parking4Wheeler === 1 || property.houseDetails.parking4Wheeler === true ? 'Yes' : 'No') 
+                      {property.houseDetails.parking4Wheeler !== undefined && property.houseDetails.parking4Wheeler !== null
+                        ? String(property.houseDetails.parking4Wheeler) === '0' ? 'No' : String(property.houseDetails.parking4Wheeler)
                         : 'N/A'}
                     </Text>
                   </View>
@@ -340,7 +340,11 @@ export default function PropertyDetails() {
               </View>
               <View style={tps.detailRow}>
                 <Text style={tps.label}>Floor Number:</Text>
-                <Text style={tps.value}>{property.houseDetails.floorNumber || 'N/A'}</Text>
+                <Text style={tps.value}>
+                  {property.houseDetails.floorNumber != null && Number(property.houseDetails.floorNumber) === 0
+                    ? 'Ground Floor'
+                    : property.houseDetails.floorNumber || 'N/A'}
+                </Text>
               </View>
             </View>
           )}

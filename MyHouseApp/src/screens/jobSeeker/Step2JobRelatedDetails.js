@@ -129,7 +129,7 @@ const Step2JobRelatedDetails = ({ formData, handleInputChange, colors, dark }) =
               onChangeText={(value) => handleInputChange("otherExperience", value)}
               colors={colors}
               dark={dark}
-              placeholder="e.g. Electrician, Delivery, etc."
+              placeholder="Enter experience details"
             />
           )}
         </>

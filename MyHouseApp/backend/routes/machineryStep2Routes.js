@@ -43,6 +43,15 @@ router.post('/machinery/step2', async (req, res) => {
     let tableName = 'machinarydet';
 
     const payload = { ...(req.body || {}) };
+    if (!['rental', 'lease'].includes(payload.rentalType)) {
+      return res.status(400).json({ message: 'A valid rental type (rental or lease) is required' });
+    }
+
+    if (!['cash', 'upi'].includes(payload.paymentMethod)) {
+      return res.status(400).json({ message: 'A valid payment method (cash or upi) is required' });
+    }
+
+    const paymentStatus = payload.paymentMethod === 'upi' ? 'paid' : 'pending';
     const validImages = Array.isArray(payload.images)
       ? payload.images.filter((u) => typeof u === 'string' && /^https?:\/\//i.test(u.trim()))
       : [];
@@ -121,8 +130,19 @@ router.post('/machinery/step2', async (req, res) => {
     const markSubmissionPending = async () => {
       if (moNo !== null && moNo !== undefined) {
         await pool.execute(
-          `UPDATE machinaryowndet SET approval_status = 'pending' WHERE id = ?`,
-          [moNo]
+          `UPDATE machinaryowndet
+           SET approval_status = 'pending', payment_method = ?, payment_status = ?, rental_type = ?,
+               advance_amount = ?, monthly_rent = ?, lease_amount = ?
+           WHERE id = ?`,
+          [
+            payload.paymentMethod,
+            paymentStatus,
+            payload.rentalType,
+            payload.advanceAmount || null,
+            payload.monthlyRent || null,
+            payload.leaseAmount || null,
+            moNo
+          ]
         );
       }
     };
