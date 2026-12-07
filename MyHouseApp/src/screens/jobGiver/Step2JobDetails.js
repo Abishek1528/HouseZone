@@ -116,7 +116,7 @@ const Step2JobDetails = ({ formData, handleInputChange, colors, dark }) => {
           label="Specify Job Title *"
           value={formData.otherJobTitle || ""}
           onChangeText={(value) => handleInputChange("otherJobTitle", value)}
-          placeholder="e.g. Electrician, Driver, Tailor"
+          placeholder="Enter a job title"
           colors={colors}
           dark={dark}
         />
@@ -171,7 +171,7 @@ const Step2JobDetails = ({ formData, handleInputChange, colors, dark }) => {
           label="Experience Field *"
           value={formData.experienceField}
           onChangeText={(value) => handleInputChange("experienceField", value)}
-          placeholder="Sales, cashier, etc."
+          placeholder="Enter experience details"
           colors={colors}
           dark={dark}
         />

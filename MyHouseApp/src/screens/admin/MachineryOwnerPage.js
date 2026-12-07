@@ -12,6 +12,7 @@ import {
   MACHINERY_PROPERTY_ALT_KEYS,
   adminListScrollToIndexFailed,
 } from "../../shared/admin/useAdminFocusProperty";
+import ListingPaymentStatus from "../../shared/components/ListingPaymentStatus";
 import { getAllMachineryOwners } from "./api";
 
 export default function MachineryOwnerPage() {
@@ -73,6 +74,7 @@ export default function MachineryOwnerPage() {
             <Text style={residentialOwnerStyles.ownerName}>{item.ownerName || "Unknown"}</Text>
             <Text style={residentialOwnerStyles.summaryText}>Type: {item.type || "N/A"}</Text>
             <Text style={residentialOwnerStyles.summaryText}>Rent: ₹{item.chargePerDay || "N/A"}/day</Text>
+            <ListingPaymentStatus paymentMethod={item.paymentMethod} paymentStatus={item.paymentStatus} />
           </View>
           {!isExpanded ? (
             <TouchableOpacity
@@ -131,6 +133,33 @@ export default function MachineryOwnerPage() {
               <Text style={residentialOwnerStyles.detailText}>
                 <Text style={residentialOwnerStyles.detailLabel}>Model:</Text> <Text style={residentialOwnerStyles.detailValue}>{item.model || "N/A"}</Text>
               </Text>
+            </View>
+
+            <View style={residentialOwnerStyles.detailSection}>
+              <Text style={residentialOwnerStyles.sectionTitle}>Rental Listing Price</Text>
+              <Text style={residentialOwnerStyles.detailText}>
+                <Text style={residentialOwnerStyles.detailLabel}>Rental Type:</Text>{" "}
+                <Text style={residentialOwnerStyles.detailValue}>
+                  {item.rentalType === "rental" ? "Rental" : item.rentalType === "lease" ? "Lease" : "N/A"}
+                </Text>
+              </Text>
+              {item.rentalType === "rental" ? (
+                <>
+                  <Text style={residentialOwnerStyles.detailText}>
+                    <Text style={residentialOwnerStyles.detailLabel}>Advance Amount:</Text>{" "}
+                    <Text style={residentialOwnerStyles.detailValue}>₹{item.advanceAmount || "N/A"}</Text>
+                  </Text>
+                  <Text style={residentialOwnerStyles.detailText}>
+                    <Text style={residentialOwnerStyles.detailLabel}>Monthly Rent:</Text>{" "}
+                    <Text style={residentialOwnerStyles.detailValue}>₹{item.monthlyRent || "N/A"}</Text>
+                  </Text>
+                </>
+              ) : item.rentalType === "lease" ? (
+                <Text style={residentialOwnerStyles.detailText}>
+                  <Text style={residentialOwnerStyles.detailLabel}>Lease Amount:</Text>{" "}
+                  <Text style={residentialOwnerStyles.detailValue}>₹{item.leaseAmount || "N/A"}</Text>
+                </Text>
+              ) : null}
             </View>
             
             <View style={residentialOwnerStyles.detailSection}>

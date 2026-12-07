@@ -9,6 +9,7 @@ import { getOwnerFormStyles } from '../../styles/ownerFormStyles';
 import OwnerFormCard from '../../shared/components/OwnerFormCard';
 import OptionSelectField from '../../shared/components/OptionSelectField';
 import MultiImagePickerSection from '../../shared/components/MultiImagePickerSection';
+import { RentalTypeFields } from '../../shared/components/Step3PaymentImages';
 
 
 
@@ -166,6 +167,15 @@ const Step2VehiclesDetails = ({ formData, handleInputChange, colors, dark }) => 
       colors={colors}
       dark={dark}
     >
+        <RentalTypeFields
+          formData={formData}
+          handleInputChange={handleInputChange}
+          colors={colors}
+          dark={dark}
+        />
+
+        <View style={ofs.divider} />
+
         {vehicles.map((vehicle, index) => (
           <View key={vehicle.id} style={ofs.itemCard}>
             <Text style={ofs.itemCardTitle}>Vehicle {index + 1}</Text>

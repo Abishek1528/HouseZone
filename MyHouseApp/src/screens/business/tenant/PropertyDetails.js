@@ -69,6 +69,22 @@ export default function PropertyDetails({ route }) {
     navigation.navigate('NewTenantForm', { propertyId, category: 'business' });
   };
 
+  const length = property?.propertySpecs?.length_feet ?? property?.propertySpecs?.lengthFeet;
+  const breadth = property?.propertySpecs?.breadth_feet ?? property?.propertySpecs?.breadthFeet;
+  const totalArea = property?.propertySpecs?.totalArea ??
+    (length != null && String(length).trim() !== '' &&
+      breadth != null && String(breadth).trim() !== '' &&
+      Number.isFinite(Number(length)) && Number.isFinite(Number(breadth))
+      ? (Number(length) * Number(breadth)).toFixed(0)
+      : null);
+  const hasDimensions = length != null && String(length).trim() !== '' &&
+    breadth != null && String(breadth).trim() !== '';
+  const availabilityLabel = (value) => {
+    if (value === true || String(value) === '1' || String(value).toLowerCase() === 'yes') return 'Yes';
+    if (value === false || String(value) === '0' || String(value).toLowerCase() === 'no') return 'No';
+    return 'N/A';
+  };
+
   if (loading) return (
     <View style={tps.screen}>
       <Header />
@@ -131,12 +147,10 @@ export default function PropertyDetails({ route }) {
         <View style={tps.section}>
           <Text style={tps.sectionTitle}>Property Overview</Text>
           <View style={tps.firstDetailRow}>
-            <Text style={tps.label}>Owner</Text>
+            <Text style={tps.label}>Area</Text>
             <Text style={tps.value}>
-              {property?.addressDetails?.name_of_person ||
-               property?.addressDetails?.nameOfPerson ||
-               property?.name_of_person ||
-               property?.nameOfPerson ||
+              {property?.addressDetails?.area ||
+               property?.area ||
                'N/A'}
             </Text>
           </View>
@@ -176,40 +190,34 @@ export default function PropertyDetails({ route }) {
             </Text>
           </View>
           <View style={tps.detailRow}>
-            <Text style={tps.label}>Total Area (sq ft)</Text>
+            <Text style={tps.label}>Size (LXB)</Text>
             <Text style={tps.value}>
-              {property?.propertySpecs?.totalArea || 
-               (parseFloat(property?.propertySpecs?.length_feet || 0) * parseFloat(property?.propertySpecs?.breadth_feet || 0)).toFixed(0) || 
-               '0'}
-            </Text>
-          </View>
-          <View style={tps.detailRow}>
-            <Text style={tps.label}>Length (ft)</Text>
-            <Text style={tps.value}>
-              {property?.propertySpecs?.length_feet ||
-               property?.propertySpecs?.lengthFeet ||
-               property?.length_feet ||
-               property?.lengthFeet ||
-               'N/A'}
-            </Text>
-          </View>
-          <View style={tps.detailRow}>
-            <Text style={tps.label}>Breadth (ft)</Text>
-            <Text style={tps.value}>
-              {property?.propertySpecs?.breadth_feet ||
-               property?.propertySpecs?.breadthFeet ||
-               property?.breadth_feet ||
-               property?.breadthFeet ||
-               'N/A'}
+              {hasDimensions
+                ? `${length} x ${breadth} ft = ${totalArea ?? 'N/A'} sq ft`
+                : 'N/A'}
             </Text>
           </View>
           <View style={tps.detailRow}>
             <Text style={tps.label}>Restroom Available</Text>
             <Text style={tps.value}>
-              {property?.propertySpecs?.restroom_available ||
-               property?.propertySpecs?.restroomAvailable ||
-               property?.restroom_available ||
-               property?.restroomAvailable ? 'Yes' : 'No'}
+              {availabilityLabel(
+                property?.propertySpecs?.restroom_available ??
+                property?.propertySpecs?.restroomAvailable ??
+                property?.restroom_available ??
+                property?.restroomAvailable
+              )}
+            </Text>
+          </View>
+          <View style={tps.detailRow}>
+            <Text style={tps.label}>2-Wheeler Parking</Text>
+            <Text style={tps.value}>
+              {availabilityLabel(property?.propertySpecs?.parking_2wheeler ?? property?.propertySpecs?.parking2Wheeler)}
+            </Text>
+          </View>
+          <View style={tps.detailRow}>
+            <Text style={tps.label}>4-Wheeler Parking</Text>
+            <Text style={tps.value}>
+              {availabilityLabel(property?.propertySpecs?.parking_4wheeler ?? property?.propertySpecs?.parking4Wheeler)}
             </Text>
           </View>
           <View style={tps.detailRow}>
@@ -220,6 +228,32 @@ export default function PropertyDetails({ route }) {
                property?.floor_number ||
                property?.floorNumber ||
                'N/A'}
+            </Text>
+          </View>
+        </View>
+
+        <View style={tps.section}>
+          <Text style={tps.sectionTitle}>Location & Nearby Amenities</Text>
+          <View style={tps.firstDetailRow}>
+            <Text style={tps.label}>Street Size</Text>
+            <Text style={tps.value}>
+              {property?.locationDetails?.streetSize != null ? `${property.locationDetails.streetSize} ft` : 'N/A'}
+            </Text>
+          </View>
+          <View style={tps.detailRow}>
+            <Text style={tps.label}>Bus Stop</Text>
+            <Text style={tps.value}>
+              {property?.locationDetails?.nearbyBusStop
+                ? `${property.locationDetails.nearbyBusStop}${property.locationDetails.nearbyBusStopDistance != null ? ` - ${property.locationDetails.nearbyBusStopDistance} km` : ''}`
+                : 'N/A'}
+            </Text>
+          </View>
+          <View style={tps.detailRow}>
+            <Text style={tps.label}>Bank</Text>
+            <Text style={tps.value}>
+              {property?.locationDetails?.nearbyBank
+                ? `${property.locationDetails.nearbyBank}${property.locationDetails.nearbyBankDistance != null ? ` - ${property.locationDetails.nearbyBankDistance} km` : ''}`
+                : 'N/A'}
             </Text>
           </View>
         </View>

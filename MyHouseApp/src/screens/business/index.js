@@ -8,7 +8,10 @@ import { initialFormData } from './logic/mainLogic';
 const validateBusinessForm = (formData) => {
   // Validate Step 2 business fields
   if (!formData.doorFacing || !formData.propertyType || !formData.areaLength || 
-      !formData.areaBreadth || formData.floorNumber === "") {
+      !formData.areaBreadth || formData.floorNumber === "" ||
+      typeof formData.restroomAvailable !== "boolean" ||
+      typeof formData.parking2Wheeler !== "boolean" ||
+      typeof formData.parking4Wheeler !== "boolean") {
     Alert.alert("Validation Error", "Please fill in all required business details in Step 2");
     return false;
   }

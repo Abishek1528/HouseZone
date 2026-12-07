@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { View, Text, TouchableOpacity, Alert, KeyboardAvoidingView, Platform, ScrollView, StatusBar, ActivityIndicator } from "react-native";
+import { View, Text, TouchableOpacity, Alert, Keyboard, KeyboardAvoidingView, Platform, ScrollView, StatusBar, ActivityIndicator } from "react-native";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import categoryContentStyles from "../../styles/categoryContentStyles";
 import { getOwnerFormStyles } from "../../styles/ownerFormStyles";
@@ -8,6 +8,7 @@ import Footer from "../../components/Footer";
 import OwnerFormHeader from "./OwnerFormHeader";
 import Step1Address from "./Step1Address";
 import Step3PaymentImages from "./Step3PaymentImages";
+import PaymentOptionsModal from "./PaymentOptionsModal";
 import { handleStep1InputChange } from "./logic/step1Logic";
 import { handleImageSelect, handleRemoveImage } from "./logic/step3Logic";
 import { handleNext, handlePrevious } from "./logic/navigationLogic";
@@ -31,6 +32,9 @@ const BaseForm = ({
   const [formData, setFormData] = useState(initialFormData);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState({});
+  const [paymentModalVisible, setPaymentModalVisible] = useState(false);
+  const usesListingPayment = ["residential", "business", "vehicles", "machinery"].includes(category);
+  const paymentUsesTwoStepForm = category === "vehicles" || category === "machinery";
 
   const validateField = (field, value) => {
     let error = null;
@@ -88,7 +92,7 @@ const BaseForm = ({
 
   const handleInputChange = (field, value) => {
     try {
-      setFormData((prev) => category === "residential" && field === "rentalType"
+      setFormData((prev) => usesListingPayment && field === "rentalType"
         ? {
             ...prev,
             rentalType: value,
@@ -150,8 +154,7 @@ const BaseForm = ({
     if (category === "residential") {
       const numericFields = [
         "hallLength", "hallBreadth", 
-        "kitchenLength", "kitchenBreadth",
-        "floorNo"
+        "kitchenLength", "kitchenBreadth"
       ];
 
       for (const field of numericFields) {
@@ -209,26 +212,27 @@ const BaseForm = ({
     const hasRent = isValidAmount(rentVal);
 
     const MAX_AMOUNT = 999999999;
-    if (category === "residential") {
+    if (usesListingPayment) {
       if (!formData.rentalType) {
-        Alert.alert("Validation Error", "Please choose Rental or Lease in Step 3.");
+        Alert.alert("Validation Error", "Please choose Rental or Lease.");
         return false;
       }
 
-      const hasValidPayment = formData.rentalType === "rental"
+      const isRental = formData.rentalType === "rental";
+      const hasValidPayment = isRental
         ? hasAdvance && hasRent
         : formData.rentalType === "lease" && hasLease;
       if (!hasValidPayment) {
         Alert.alert(
           "Validation Error",
-          formData.rentalType === "rental"
-            ? "Please enter valid Advance Amount and Monthly Rent in Step 3."
-            : "Please enter a valid Lease Amount in Step 3."
+          isRental
+            ? "Please enter a valid Advance Amount and Monthly Rent."
+            : "Please enter a valid Lease Amount."
         );
         return false;
       }
 
-      const selectedAmounts = formData.rentalType === "rental"
+      const selectedAmounts = isRental
         ? [advanceVal, rentVal]
         : [leaseVal];
       if (selectedAmounts.some((amount) => parseFloat(amount) > MAX_AMOUNT)) {
@@ -304,9 +308,48 @@ const BaseForm = ({
   };
 
   // Handle form submission (for final submit) - validate and save all steps
-  const handleFormSubmit = async () => {
+  const handleFormSubmit = async (paymentMethod) => {
     // Prevent multiple submissions
     if (isSubmitting) {
+      return;
+    }
+
+    if (usesListingPayment && !paymentMethod) {
+      if (!validateStep1()) {
+        setStep(1);
+        return;
+      }
+
+      if (validationFunction) {
+        try {
+          if (!validationFunction(formData)) {
+            setStep(2);
+            return;
+          }
+        } catch (error) {
+          console.error(`[${title}] Step 2 validation crashed`, {
+            category,
+            step,
+            formData,
+            error: error?.message || error,
+          });
+          Alert.alert("Error", "Step 2 validation failed unexpectedly. Please review the entered fields.");
+          return;
+        }
+      }
+
+      if (!validateStep3()) {
+        setStep(paymentUsesTwoStepForm ? 2 : 3);
+        return;
+      }
+
+      Keyboard.dismiss();
+      setPaymentModalVisible(true);
+      return;
+    }
+
+    if (usesListingPayment && !["cash", "upi"].includes(paymentMethod)) {
+      Alert.alert("Payment Required", "Please select cash or UPI to continue.");
       return;
     }
 
@@ -334,6 +377,12 @@ const BaseForm = ({
             setIsSubmitting(false);
             return;
           }
+        }
+
+        if (!validateStep3()) {
+          setStep(2);
+          setIsSubmitting(false);
+          return;
         }
 
         // For vehicles category, save data to database
@@ -374,7 +423,12 @@ const BaseForm = ({
             const step2Data = {
               voNo: voNo,
               vehicles: formData.vehicles,
-              images: uploadedImageUrls
+              images: uploadedImageUrls,
+              rentalType: formData.rentalType,
+              advanceAmount: formData.advanceAmount,
+              monthlyRent: formData.rentAmount,
+              leaseAmount: formData.leaseAmount,
+              paymentMethod
             };
 
             console.log('Prepared step2 data:', step2Data);
@@ -388,6 +442,7 @@ const BaseForm = ({
                 {
                   text: "OK",
                   onPress: () => {
+                    setPaymentModalVisible(false);
                     setFormData(initialFormData);
                     setStep(1);
                     navigation.goBack();
@@ -438,7 +493,12 @@ const BaseForm = ({
             const step2Data = { 
               ...formData, 
               moNo,
-              images: uploadedImageUrls
+              images: uploadedImageUrls,
+              rentalType: formData.rentalType,
+              advanceAmount: formData.advanceAmount,
+              monthlyRent: formData.rentAmount,
+              leaseAmount: formData.leaseAmount,
+              paymentMethod
             };
             console.log('Prepared machinery step2 data:', step2Data);
             await saveMachineryStep2(step2Data);
@@ -450,6 +510,7 @@ const BaseForm = ({
                 {
                   text: "OK",
                   onPress: () => {
+                    setPaymentModalVisible(false);
                     setFormData(initialFormData);
                     setStep(1);
                     navigation.navigate(navigationTarget, { role: "Owner" });
@@ -612,7 +673,9 @@ const BaseForm = ({
                     advanceAmount: formData.advanceAmount,
                     monthlyRent: formData.rentAmount,
                     leaseAmount: formData.leaseAmount,
-                    images: uploadedImageUrls
+                    images: uploadedImageUrls,
+                    rentalType: formData.rentalType,
+                    paymentMethod
                   };
 
                   console.log("Saving step 3 data:", step3Data);
@@ -629,6 +692,7 @@ const BaseForm = ({
                         {
                           text: "OK",
                           onPress: () => {
+                            setPaymentModalVisible(false);
                             // Reset form and go back to previous screen instead of navigating forward
                             setFormData(initialFormData);
                             setStep(1);
@@ -703,6 +767,8 @@ const BaseForm = ({
                 areaLength: formData.areaLength,
                 areaBreadth: formData.areaBreadth,
                 restroomAvailable: formData.restroomAvailable,
+                parking2Wheeler: formData.parking2Wheeler,
+                parking4Wheeler: formData.parking4Wheeler,
                 floorNumber: formData.floorNumber
               };
 
@@ -722,7 +788,9 @@ const BaseForm = ({
                 advanceAmount: formData.advanceAmount,
                 monthlyRent: formData.rentAmount,
                 leaseAmount: formData.leaseAmount,
-                images: uploadedImageUrls
+                images: uploadedImageUrls,
+                rentalType: formData.rentalType,
+                paymentMethod
               };
 
               await saveBusinessStep3(step3Data);
@@ -734,6 +802,7 @@ const BaseForm = ({
                   {
                     text: 'OK',
                     onPress: () => {
+                      setPaymentModalVisible(false);
                       setFormData(initialFormData);
                       setStep(1);
                       navigation.goBack();
@@ -855,7 +924,7 @@ const BaseForm = ({
 
             <TouchableOpacity
               style={[ofs.formActionBtn, ofs.formActionBtnPrimary]}
-              onPress={step < maxSteps ? handleNextStep : handleFormSubmit}
+              onPress={() => step < maxSteps ? handleNextStep() : handleFormSubmit()}
               disabled={isSubmitting}
             >
               {isSubmitting ? (
@@ -869,6 +938,16 @@ const BaseForm = ({
           </View>
         </View>
       </ScrollView>
+
+      {usesListingPayment && (
+        <PaymentOptionsModal
+          visible={paymentModalVisible}
+          onCancel={() => setPaymentModalVisible(false)}
+          onSubmit={handleFormSubmit}
+          isSubmitting={isSubmitting}
+          colors={colors}
+        />
+      )}
 
       <Footer />
     </KeyboardAvoidingView>

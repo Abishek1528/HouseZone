@@ -73,6 +73,21 @@ export const getAllBusinessOwners = async () => {
   }
 };
 
+export const updateBusinessLocationDetails = async (data) => {
+  try {
+    return await handleFetchRequest(`${API_BASE_URL}/business/location-amenities`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(data),
+    });
+  } catch (error) {
+    console.error('Error updating business location details:', error);
+    throw new Error(`Failed to update business location details: ${error.message || 'Network error'}`);
+  }
+};
+
 // Get all vehicles with owners for admin view
 export const getAllVehiclesOwners = async () => {
   try {

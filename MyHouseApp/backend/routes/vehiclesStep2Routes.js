@@ -7,11 +7,20 @@ const router = Router();
 
 // Save vehicles step 2 details into vehiclesdet table
 router.post('/vehicles/step2', async (req, res) => {
+  const { voNo, vehicles, images, paymentMethod, rentalType, advanceAmount, monthlyRent, leaseAmount } = req.body || {};
+  if (!['rental', 'lease'].includes(rentalType)) {
+    return res.status(400).json({ message: 'A valid rental type (rental or lease) is required' });
+  }
+
+  if (!['cash', 'upi'].includes(paymentMethod)) {
+    return res.status(400).json({ message: 'A valid payment method (cash or upi) is required' });
+  }
+
+  const paymentStatus = paymentMethod === 'upi' ? 'paid' : 'pending';
   const connection = await pool.getConnection();
   try {
     await connection.beginTransaction();
 
-    const { voNo, vehicles, images } = req.body;
     console.log('Vehicles step2 payload received:', { voNo, vehicleCount: vehicles?.length, imageCount: images?.length });
 
     if (!voNo) {
@@ -78,8 +87,19 @@ router.post('/vehicles/step2', async (req, res) => {
     }
 
     await connection.execute(
-      `UPDATE vehiclesowndet SET approval_status = 'pending' WHERE id = ?`,
-      [voNo]
+      `UPDATE vehiclesowndet
+       SET approval_status = 'pending', payment_method = ?, payment_status = ?, rental_type = ?,
+           advance_amount = ?, monthly_rent = ?, lease_amount = ?
+       WHERE id = ?`,
+      [
+        paymentMethod,
+        paymentStatus,
+        rentalType,
+        advanceAmount || null,
+        monthlyRent || null,
+        leaseAmount || null,
+        voNo
+      ]
     );
     await connection.commit();
     res.status(201).json({ message: 'Vehicles step2 saved successfully' });

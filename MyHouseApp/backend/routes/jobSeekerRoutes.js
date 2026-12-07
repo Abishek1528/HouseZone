@@ -61,6 +61,14 @@ const JOB_SEEKER_PROFILE_EXPECTED_COLUMNS = [
     name: 'profile_picture',
     alter: 'ALTER TABLE job_seeker_profiles ADD COLUMN profile_picture VARCHAR(500) NULL AFTER can_join_immediately'
   },
+  {
+    name: 'payment_method',
+    alter: 'ALTER TABLE job_seeker_profiles ADD COLUMN payment_method VARCHAR(20) NULL'
+  },
+  {
+    name: 'payment_status',
+    alter: 'ALTER TABLE job_seeker_profiles ADD COLUMN payment_status VARCHAR(20) NULL'
+  },
 ];
 
 // The Add My Profile form submits age RANGES (e.g. '18-30'). If the live column
@@ -327,7 +335,7 @@ router.get('/jobseeker/jobs', async (req, res) => {
     LEFT JOIN jobgiversalary js ON jd.id = js.jobgiverdet_id`;
 
     const params = [];
-    const conditions = [];
+    const conditions = [`jd.approval_status = 'approved'`];
 
     const { jobTitle, area, minSalary, maxSalary, employmentType } = req.query;
 
@@ -456,7 +464,7 @@ router.get('/jobseeker/jobs/:id', async (req, res) => {
       FROM jobgiverdet jd
       LEFT JOIN jobgiverjob jj ON jd.id = jj.jobgiverdet_id
       LEFT JOIN jobgiversalary js ON jd.id = js.jobgiverdet_id
-      WHERE jd.id = ?`,
+      WHERE jd.id = ? AND jd.approval_status = 'approved'`,
       [id]
     );
 
@@ -563,12 +571,16 @@ router.post('/jobseeker/profile', upload.single('profilePicture'), async (req, r
       aadhar,
       phoneNumber,
       canJoinImmediately,
-      profilePicture
+      profilePicture,
+      paymentMethod
     } = req.body || {};
 
     // Basic validation
     if (!name || !age || !gender || !education || !experienceStatus) {
       return res.status(400).json({ message: 'All required fields must be provided.' });
+    }
+    if (!['cash', 'upi'].includes(paymentMethod)) {
+      return res.status(400).json({ message: 'A valid payment method is required.' });
     }
     if (experienceStatus === 'experienced') {
       if (!experienceYears || !experienceField) {
@@ -592,8 +604,9 @@ router.post('/jobseeker/profile', upload.single('profilePicture'), async (req, r
     const insertSql = `
       INSERT INTO job_seeker_profiles (
         signup_id, name, age, gender, education, experience_status, experience_years, experience_field,
-        street, area, city, aadhar, phone_number, can_join_immediately, profile_picture
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        street, area, city, aadhar, phone_number, can_join_immediately, profile_picture,
+        payment_method, payment_status
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `;
     const insertValues = [
       signupId !== undefined && signupId !== '' && signupId !== 'null' ? signupId : null,
@@ -610,7 +623,9 @@ router.post('/jobseeker/profile', upload.single('profilePicture'), async (req, r
       aadhar !== undefined && aadhar !== '' ? aadhar : null,
       phoneNumber !== undefined && phoneNumber !== '' ? phoneNumber : null,
       canJoinImmediately !== undefined && canJoinImmediately !== '' ? canJoinImmediately : null,
-      profilePictureUrl
+      profilePictureUrl,
+      paymentMethod,
+      paymentMethod === 'upi' ? 'paid' : 'pending'
     ];
 
     let insertResult;

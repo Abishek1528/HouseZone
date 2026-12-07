@@ -13,9 +13,20 @@ router.post('/residential/step3', async (req, res) => {
       advanceAmount,
       monthlyRent,
       leaseAmount,
-      images
+      images,
+      rentalType,
+      paymentMethod
     } = req.body;
 
+    if (!['rental', 'lease'].includes(rentalType)) {
+      return res.status(400).json({ message: 'A valid rental type (rental or lease) is required' });
+    }
+
+    if (!['cash', 'upi'].includes(paymentMethod)) {
+      return res.status(400).json({ message: 'A valid payment method (cash or upi) is required' });
+    }
+
+    const paymentStatus = paymentMethod === 'upi' ? 'paid' : 'pending';
     const validImages = Array.isArray(images)
       ? images.filter((u) => typeof u === 'string' && /^https?:\/\//i.test(u.trim()))
       : null;
@@ -41,8 +52,10 @@ router.post('/residential/step3', async (req, res) => {
     );
 
     await pool.execute(
-      `UPDATE resowndet SET approval_status = 'pending' WHERE roNo = ?`,
-      [roNo]
+      `UPDATE resowndet
+       SET approval_status = 'pending', payment_method = ?, payment_status = ?, rental_type = ?
+       WHERE roNo = ?`,
+      [paymentMethod, paymentStatus, rentalType, roNo]
     );
 
     res.status(201).json({
