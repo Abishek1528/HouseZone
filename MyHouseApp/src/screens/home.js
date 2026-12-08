@@ -3,8 +3,6 @@ import { View, Text, TouchableOpacity, TouchableWithoutFeedback, Modal, Animated
 import { useNavigation } from "@react-navigation/native";
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import homeContentStyles from '../styles/homeContentStyles';
-import Header from '../components/Header';
-import Footer from '../components/Footer';
 
 export default function Home() {
   const navigation = useNavigation();
@@ -325,7 +323,7 @@ export default function Home() {
         </TouchableWithoutFeedback>
       </Modal>
 
-      <Footer />
+
     </View>
   );
 }

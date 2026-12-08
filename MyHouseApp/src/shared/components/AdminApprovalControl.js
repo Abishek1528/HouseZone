@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Alert, Text, TouchableOpacity, View } from "react-native";
 import { approveListing } from "../../screens/admin/api";
 
-export default function AdminApprovalControl({ category, id, status, onApproved }) {
+export default function AdminApprovalControl({ category, id, status, onApproved, compact = false }) {
   const [approving, setApproving] = useState(false);
   const isPending = status === "pending";
 
@@ -17,6 +17,31 @@ export default function AdminApprovalControl({ category, id, status, onApproved 
       setApproving(false);
     }
   };
+
+  if (compact) {
+    if (!isPending) return null;
+
+    return (
+      <TouchableOpacity
+        accessibilityRole="button"
+        accessibilityLabel="Approve listing"
+        disabled={approving}
+        onPress={handleApprove}
+        style={{
+          backgroundColor: approving ? "#94a3b8" : "#059669",
+          paddingHorizontal: 18,
+          paddingVertical: 10,
+          borderRadius: 14,
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <Text style={{ color: "#fff", fontWeight: "800", fontSize: 14 }}>
+          {approving ? "Approving..." : "Approve"}
+        </Text>
+      </TouchableOpacity>
+    );
+  }
 
   return (
     <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 10 }}>

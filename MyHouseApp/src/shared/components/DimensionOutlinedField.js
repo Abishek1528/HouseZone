@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useCallback, useRef } from "react";
 import { View } from "react-native";
 import { getOwnerFormStyles } from "../../styles/ownerFormStyles";
 import CollapsibleFieldShell from "./CollapsibleFieldShell";
@@ -25,6 +25,9 @@ const DimensionOutlinedField = ({
   collapsible = false,
 }) => {
   const ofs = getOwnerFormStyles(colors, dark);
+  const lengthInputRef = useRef(null);
+  const breadthInputRef = useRef(null);
+  const focusLengthInput = useCallback(() => lengthInputRef.current?.focus(), []);
   const displayLabel = required ? `${label} *` : label;
 
   const lengthVal = formData[lengthField];
@@ -41,6 +44,7 @@ const DimensionOutlinedField = ({
       summary={summary}
       collapsible={collapsible}
       fieldType="group"
+      onExpanded={focusLengthInput}
     >
       <View style={ofs.outlinedDimRow}>
         <View style={ofs.outlinedDimHalf}>
@@ -52,6 +56,9 @@ const DimensionOutlinedField = ({
             colors={colors}
             dark={dark}
             compact
+            inputRef={lengthInputRef}
+            returnKeyType="next"
+            onSubmitEditing={() => breadthInputRef.current?.focus()}
           />
         </View>
         <View style={ofs.outlinedDimHalf}>
@@ -63,6 +70,8 @@ const DimensionOutlinedField = ({
             colors={colors}
             dark={dark}
             compact
+            inputRef={breadthInputRef}
+            returnKeyType="done"
           />
         </View>
       </View>

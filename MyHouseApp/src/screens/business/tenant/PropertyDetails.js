@@ -2,8 +2,6 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, ScrollView, Alert, TouchableOpacity, Image, Modal, Platform, Dimensions, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import ImageView from "react-native-image-viewing";
-import Header from '../../../components/Header';
-import Footer from '../../../components/Footer';
 import propertyDetailsStyles from '../../residential/tenant/propertyDetailsStyles';
 import { getPropertyDetails } from './api';
 import { getTenantPageStyles } from '../../../styles/tenantPageStyles';
@@ -87,25 +85,25 @@ export default function PropertyDetails({ route }) {
 
   if (loading) return (
     <View style={tps.screen}>
-      <Header />
+
       <TenantPageHeader title="Business Property" subtitle="Loading…" />
       <Text style={tps.loadingText}>Loading...</Text>
-      <Footer />
+
     </View>
   );
 
   if (!property) return (
     <View style={tps.screen}>
-      <Header />
+
       <TenantPageHeader title="Business Property" subtitle="Not found" />
       <Text style={propertyDetailsStyles.errorText}>Property not found</Text>
-      <Footer />
+
     </View>
   );
 
   return (
     <View style={tps.screen}>
-      <Header />
+
       <TenantPageHeader
         title={property?.propertySpecs?.property_type || 'Business Property'}
         subtitle="Review listing details"
@@ -360,7 +358,7 @@ export default function PropertyDetails({ route }) {
           <Text style={tps.btnText}>Click OK to Proceed</Text>
         </TouchableOpacity>
       </View>
-      <Footer />
+
     </View>
   );
 }

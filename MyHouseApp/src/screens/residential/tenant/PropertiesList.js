@@ -3,8 +3,6 @@ import { View, Text, TouchableOpacity, FlatList, StyleSheet, Alert, KeyboardAvoi
 import TenantFilterPanel from '../../../shared/components/TenantFilterPanel';
 import { useNavigation } from "@react-navigation/native";
 import categoryContentStyles from '../../../styles/categoryContentStyles';
-import Header from '../../../components/Header';
-import Footer from '../../../components/Footer';
 import { getAllProperties, getResidentialAreas } from './api';
 import propertyListStyles from './propertyListStyles';
 import { getTenantPageStyles } from '../../../styles/tenantPageStyles';
@@ -336,7 +334,7 @@ export default function PropertiesList() {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}
     >
-      <Header />
+
       <TenantPageHeader
         title="Available Properties"
         subtitle="Browse residential listings in your area"
@@ -350,7 +348,7 @@ export default function PropertiesList() {
         showsVerticalScrollIndicator={false}
       />
       
-      <Footer />
+
     </KeyboardAvoidingView>
   );
 }

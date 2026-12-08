@@ -2,8 +2,6 @@ import React, { useState, useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { View, Text, TextInput, ScrollView, TouchableOpacity, Alert, KeyboardAvoidingView, Platform, ActivityIndicator } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import Header from '../../../components/Header';
-import Footer from '../../../components/Footer';
 import { saveNewTenantDetails } from './api';
 import { useTheme } from '../../../context/ThemeContext';
 import { getTenantPageStyles } from '../../../styles/tenantPageStyles';
@@ -139,7 +137,7 @@ const NewTenantForm = () => {
 
   return (
     <View style={tps.screen}>
-      <Header />
+
       <TenantPageHeader
         title="New Tenant Form"
         subtitle="Complete your details to proceed with this listing"
@@ -148,7 +146,7 @@ const NewTenantForm = () => {
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={{ flex: 1 }}
       >
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={tps.scrollContent} showsVerticalScrollIndicator={false}>
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={tps.scrollContent} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="always">
           <TenantFormCard title="Your Details" subtitle="Fields marked * are required" colors={themeColors} dark={dark}>
             {renderField('Name *', 'name', { placeholder: 'Full Name' })}
             {renderField('Occupation *', 'occupation', { placeholder: 'Occupation' })}
@@ -187,7 +185,7 @@ const NewTenantForm = () => {
           </TouchableOpacity>
         </View>
       </KeyboardAvoidingView>
-      <Footer />
+
     </View>
   );
 };

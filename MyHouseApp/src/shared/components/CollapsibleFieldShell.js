@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { TouchableOpacity, Text, StyleSheet, View } from "react-native";
 import OutlinedFieldShell from "./OutlinedFieldShell";
 import { OWNER_COLORS } from "../../styles/ownerFormStyles";
@@ -21,17 +21,26 @@ const CollapsibleFieldShell = ({
   summary = null,
   collapsible = true,
   fieldType = "options",
+  onExpanded,
   children,
 }) => {
   const [expanded, setExpanded] = useState(false);
+  const shouldNotifyExpanded = useRef(false);
   const collapse = () => setExpanded(false);
+
+  useEffect(() => {
+    if (expanded && shouldNotifyExpanded.current) {
+      shouldNotifyExpanded.current = false;
+      onExpanded?.();
+    }
+  }, [expanded, onExpanded]);
 
   if (!collapsible) {
     return (
       <OutlinedFieldShell
         label={label}
         dark={dark}
-        floated={filled}
+        floated={filled || fieldType === "options"}
         filled={filled}
         contentMode={fieldType === "group" ? "group" : fieldType}
       >
@@ -65,7 +74,13 @@ const CollapsibleFieldShell = ({
   }
 
   return (
-    <TouchableOpacity activeOpacity={0.75} onPress={() => setExpanded(true)}>
+    <TouchableOpacity
+      activeOpacity={0.75}
+      onPress={() => {
+        shouldNotifyExpanded.current = true;
+        setExpanded(true);
+      }}
+    >
       {shell}
     </TouchableOpacity>
   );

@@ -2,8 +2,6 @@ import React, { useEffect, useState } from "react";
 import { View, Text, ScrollView, Image, Alert, TouchableOpacity } from "react-native";
 import { useRoute, useNavigation } from '@react-navigation/native';
 import ImageView from "react-native-image-viewing";
-import Header from "../../../components/Header";
-import Footer from "../../../components/Footer";
 import { getMachineryDetails } from "./api";
 import {
   tenantMachineryDetailsStyles as styles,
@@ -57,9 +55,9 @@ export default function MachineryDetailsPage() {
   if (loading) {
     return (
       <View style={styles.centered}>
-        <Header />
+
         <Text style={styles.centeredText}>Loading details...</Text>
-        <Footer />
+
       </View>
     );
   }
@@ -67,16 +65,16 @@ export default function MachineryDetailsPage() {
   if (!details) {
     return (
       <View style={styles.centered}>
-        <Header />
+
         <Text style={styles.centeredText}>No details found for this machinery.</Text>
-        <Footer />
+
       </View>
     );
   }
 
   return (
     <View style={styles.container}>
-      <Header />
+
       <TenantPageHeader
         title={details?.machinery_name || "Machinery Details"}
         subtitle="Review specifications and pricing"
@@ -145,7 +143,7 @@ export default function MachineryDetailsPage() {
           <Text style={tps.btnText}>Click OK to Proceed</Text>
         </TouchableOpacity>
       </View>
-      <Footer />
+
     </View>
   );
 }

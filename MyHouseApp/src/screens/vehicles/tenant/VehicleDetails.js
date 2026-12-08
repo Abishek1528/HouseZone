@@ -9,8 +9,6 @@ import {
 } from 'react-native';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import ImageView from "react-native-image-viewing";
-import Header from '../../../components/Header';
-import Footer from '../../../components/Footer';
 import { getVehicleDetails } from './api';
 import {
     tenantVehicleDetailsStyles as styles,
@@ -63,7 +61,7 @@ const VehicleDetails = () => {
 
     return (
         <View style={styles.mainContainer}>
-            <Header />
+
             <TenantPageHeader
                 title={vehicle?.vehicle_name || 'Vehicle Details'}
                 subtitle={`${vehicle?.area || 'N/A'}, ${vehicle?.city || 'N/A'}`}
@@ -201,7 +199,7 @@ const VehicleDetails = () => {
                     <Text style={tps.btnText}>Click OK to Proceed</Text>
                 </TouchableOpacity>
             </View>
-            <Footer />
+
         </View>
     );
 };

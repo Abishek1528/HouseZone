@@ -14,6 +14,22 @@ import {
 import ListingPaymentStatus from "../../shared/components/ListingPaymentStatus";
 import { getAllBusinessOwners, updateBusinessLocationDetails } from "./api";
 
+const isNotAvailable = (value) => String(value || "").trim().toLowerCase() === "n/a";
+
+const isAmenityComplete = (name, distance) => {
+  const amenityName = String(name || "").trim();
+  if (!amenityName) return false;
+  if (isNotAvailable(amenityName)) return true;
+  return distance != null && String(distance).trim() !== "" &&
+    Number.isFinite(Number(distance)) && Number(distance) >= 0;
+};
+
+const hasCompleteBusinessLocation = (owner) =>
+  Number.isFinite(Number(owner.streetSize)) &&
+  Number(owner.streetSize) > 0 &&
+  isAmenityComplete(owner.nearbyBusStop, owner.nearbyBusStopDistance) &&
+  isAmenityComplete(owner.nearbyBank, owner.nearbyBankDistance);
+
 export default function BusinessOwnerPage() {
   const navigation = useNavigation();
   const route = useRoute();
@@ -93,17 +109,24 @@ export default function BusinessOwnerPage() {
 
   const handleSubmitUpdate = async () => {
     const isValidDistance = (value) => value.trim() !== "" && Number.isFinite(Number(value)) && Number(value) >= 0;
-    const isValidOptionalSize = (value) => value.trim() === "" || isValidDistance(value);
 
-    if (!isValidOptionalSize(updateFormData.streetSizeBreadth)) {
-      Alert.alert("Validation Error", "Street size must be a non-negative number.");
+    if (!isValidDistance(updateFormData.streetSizeBreadth) || Number(updateFormData.streetSizeBreadth) <= 0) {
+      Alert.alert("Validation Error", "Street size must be a positive number.");
       return;
     }
-    if (updateFormData.nearbyBusStop.trim() && !isValidDistance(updateFormData.busStopDistance)) {
+    if (!updateFormData.nearbyBusStop.trim()) {
+      Alert.alert("Validation Error", "Enter a bus stop name or N/A.");
+      return;
+    }
+    if (!isNotAvailable(updateFormData.nearbyBusStop) && !isValidDistance(updateFormData.busStopDistance)) {
       Alert.alert("Validation Error", "Enter a valid distance for the bus stop.");
       return;
     }
-    if (updateFormData.nearbyBank.trim() && !isValidDistance(updateFormData.bankDistance)) {
+    if (!updateFormData.nearbyBank.trim()) {
+      Alert.alert("Validation Error", "Enter a bank name or N/A.");
+      return;
+    }
+    if (!isNotAvailable(updateFormData.nearbyBank) && !isValidDistance(updateFormData.bankDistance)) {
       Alert.alert("Validation Error", "Enter a valid distance for the bank.");
       return;
     }
@@ -125,6 +148,7 @@ export default function BusinessOwnerPage() {
   const renderOwner = ({ item }) => {
     const isExpanded = expandedOwners[item.id];
     const highlighted = isAdminPropertyHighlighted(route, item, "id");
+    const approvalDetailsComplete = hasCompleteBusinessLocation(item);
     const amount = item.leaseAmount ? `Lease: ₹${item.leaseAmount}` : `Rent: ₹${item.monthlyRent || 'N/A'}/month`;
     
     return (
@@ -146,13 +170,6 @@ export default function BusinessOwnerPage() {
             </TouchableOpacity>
           ) : null}
         </View>
-        <AdminApprovalControl
-          category="business"
-          id={item.id}
-          status={item.approvalStatus}
-          onApproved={loadOwners}
-        />
-        
         {/* Detailed view (shown when expanded) */}
         {isExpanded && (
             <View style={residentialOwnerStyles.detailedContainer}>
@@ -198,7 +215,7 @@ export default function BusinessOwnerPage() {
                 <Text style={residentialOwnerStyles.detailLabel}>Dimensions:</Text> <Text style={residentialOwnerStyles.detailValue}>{item.areaLength || "N/A"} x {item.areaBreadth || "N/A"} ft</Text>
               </Text>
               <Text style={residentialOwnerStyles.detailText}>
-                <Text style={residentialOwnerStyles.detailLabel}>Bathroom:</Text>{" "}
+                <Text style={residentialOwnerStyles.detailLabel}>Restroom:</Text>{" "}
                 <Text style={residentialOwnerStyles.detailValue}>
                   {item.restroomAvailable == null ? "N/A" : (String(item.restroomAvailable) === "1" || item.restroomAvailable === true ? "Yes" : "No")}
                 </Text>
@@ -264,7 +281,16 @@ export default function BusinessOwnerPage() {
               )}
             </View>
 
-            <View style={residentialOwnerStyles.updateButtonContainer}>
+            <View style={[residentialOwnerStyles.updateButtonContainer, { flexDirection: "row", justifyContent: "space-between", alignItems: "center" }]}>
+              {approvalDetailsComplete && item.approvalStatus === "pending" ? (
+                <AdminApprovalControl
+                  compact
+                  category="business"
+                  id={item.id}
+                  status={item.approvalStatus}
+                  onApproved={loadOwners}
+                />
+              ) : null}
               <TouchableOpacity
                 style={residentialOwnerStyles.updateButton}
                 onPress={() => handleUpdateDetails(item)}
@@ -324,7 +350,7 @@ export default function BusinessOwnerPage() {
       >
         <View style={residentialOwnerStyles.modalOverlay}>
           <View style={residentialOwnerStyles.modalContainer}>
-            <ScrollView showsVerticalScrollIndicator={false}>
+            <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="always">
               <Text style={residentialOwnerStyles.modalTitle}>Update Business Location</Text>
               {selectedOwner && (
                 <Text style={residentialOwnerStyles.modalSubtitle}>
@@ -347,7 +373,7 @@ export default function BusinessOwnerPage() {
                 <Text style={residentialOwnerStyles.formLabel}>Bus Stop Name</Text>
                 <TextInput
                   style={residentialOwnerStyles.formInput}
-                  placeholder="Enter bus stop name"
+                  placeholder="Enter bus stop name or N/A"
                   value={updateFormData.nearbyBusStop}
                   onChangeText={(value) => handleInputChange("nearbyBusStop", value)}
                 />
@@ -365,7 +391,7 @@ export default function BusinessOwnerPage() {
                 <Text style={residentialOwnerStyles.formLabel}>Bank Name</Text>
                 <TextInput
                   style={residentialOwnerStyles.formInput}
-                  placeholder="Enter bank name"
+                  placeholder="Enter bank name or N/A"
                   value={updateFormData.nearbyBank}
                   onChangeText={(value) => handleInputChange("nearbyBank", value)}
                 />

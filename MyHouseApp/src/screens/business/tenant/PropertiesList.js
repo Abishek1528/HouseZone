@@ -2,8 +2,6 @@ import React, { useState, useEffect } from "react";
 import { View, Text, TouchableOpacity, FlatList, Alert, KeyboardAvoidingView, Platform, ScrollView } from "react-native";
 import TenantFilterPanel from '../../../shared/components/TenantFilterPanel';
 import { useNavigation } from "@react-navigation/native";
-import Header from '../../../components/Header';
-import Footer from '../../../components/Footer';
 import categoryContentStyles from '../../../styles/categoryContentStyles';
 import propertyListStyles from '../../residential/tenant/propertyListStyles';
 import { getAllProperties, getBusinessAreas } from './api';
@@ -214,7 +212,7 @@ export default function PropertiesList() {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}
     >
-      <Header />
+
       <TenantPageHeader
         title="Business Properties"
         subtitle="Browse commercial spaces available to rent"
@@ -227,7 +225,7 @@ export default function PropertiesList() {
         ListHeaderComponent={listHeader}
         showsVerticalScrollIndicator={false}
       />
-      <Footer />
+
     </KeyboardAvoidingView>
   );
 }

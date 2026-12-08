@@ -4,8 +4,6 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import categoryContentStyles from "../../styles/categoryContentStyles";
 import adminStyles, { ADMIN_COLORS } from "../../styles/admin/adminStyles";
 import AdminPageHeader from "../../shared/components/AdminPageHeader";
-import Header from "../../components/Header";
-import Footer from "../../components/Footer";
 
 export default function ConditionsPage() {
   const navigation = useNavigation();
@@ -177,7 +175,7 @@ export default function ConditionsPage() {
 
   return (
     <View style={[categoryContentStyles.container, adminStyles.screen]}>
-      <Header />
+
       <AdminPageHeader
         title="Property Conditions"
         subtitle="Select rules that apply to this listing"
@@ -267,7 +265,7 @@ export default function ConditionsPage() {
         </ScrollView>
       </View>
       
-      <Footer />
+
     </View>
   );
 }

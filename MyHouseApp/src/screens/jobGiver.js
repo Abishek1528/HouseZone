@@ -4,8 +4,6 @@ import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import categoryContentStyles from '../styles/categoryContentStyles';
 import { getTenantPageStyles } from '../styles/tenantPageStyles';
 import propertyListStyles from './residential/tenant/propertyListStyles';
-import Header from '../components/Header';
-import Footer from '../components/Footer';
 import TenantPageHeader from '../shared/components/TenantPageHeader';
 import { useTheme } from '../context/ThemeContext';
 import { getOwnerFormThemeColors } from '../styles/ownerFormStyles';
@@ -317,7 +315,7 @@ export default function JobGiver() {
 
   return (
     <View style={categoryContentStyles.container}>
-      <Header />
+
       <TenantPageHeader
         title="Job Givers"
         subtitle="Post jobs for your local shop and find workers nearby."
@@ -353,7 +351,7 @@ export default function JobGiver() {
           </TouchableOpacity>
         </View>
       </View>
-      <Footer />
+
     </View>
   );
 }

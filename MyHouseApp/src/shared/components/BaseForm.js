@@ -4,7 +4,6 @@ import { View, Text, TouchableOpacity, Alert, Keyboard, KeyboardAvoidingView, Pl
 import { useNavigation, useRoute } from "@react-navigation/native";
 import categoryContentStyles from "../../styles/categoryContentStyles";
 import { getOwnerFormStyles } from "../../styles/ownerFormStyles";
-import Footer from "../../components/Footer";
 import OwnerFormHeader from "./OwnerFormHeader";
 import Step1Address from "./Step1Address";
 import Step3PaymentImages from "./Step3PaymentImages";
@@ -907,7 +906,7 @@ const BaseForm = ({
       <ScrollView
         style={{ flex: 1 }}
         showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
+        keyboardShouldPersistTaps="always"
         contentContainerStyle={ofs.scrollContent}
       >
         <View style={ofs.formCenterWrap}>
@@ -949,7 +948,7 @@ const BaseForm = ({
         />
       )}
 
-      <Footer />
+
     </KeyboardAvoidingView>
   );
 };

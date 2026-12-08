@@ -42,6 +42,11 @@ const PARKING_OPTIONS = [
   { label: "2+", value: "2+" },
 ];
 
+const FOUR_WHEELER_PARKING_OPTIONS = [
+  { label: "Yes", value: "Yes" },
+  { label: "No", value: "No" },
+];
+
 const Step2Details = ({ formData, handleInputChange, colors, dark }) => {
   const ofs = getOwnerFormStyles(colors, dark);
 
@@ -234,7 +239,7 @@ const Step2Details = ({ formData, handleInputChange, colors, dark }) => {
 
         <OptionSelectField
           label="Parking (4-Wheeler)"
-          options={PARKING_OPTIONS}
+          options={FOUR_WHEELER_PARKING_OPTIONS}
           selectedValue={formData.parking4Wheeler}
           onSelect={(value) => handleInputChange("parking4Wheeler", value)}
           colors={colors}

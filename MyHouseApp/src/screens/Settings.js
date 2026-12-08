@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { View, Text, ScrollView, StyleSheet, Switch, TouchableOpacity, Alert, StatusBar } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
-import Footer from '../components/Footer';
 import { useTheme } from '../context/ThemeContext';
 
 export default function Settings() {
@@ -145,7 +144,7 @@ export default function Settings() {
         </View>
       </ScrollView>
 
-      <Footer />
+
     </View>
   );
 }

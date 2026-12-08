@@ -3,8 +3,6 @@ import { View, Text, ScrollView, Alert, TouchableOpacity, Image } from "react-na
 import { useNavigation, useRoute } from "@react-navigation/native";
 import ImageView from "react-native-image-viewing";
 import categoryContentStyles from '../../../styles/categoryContentStyles';
-import Header from '../../../components/Header';
-import Footer from '../../../components/Footer';
 import { getPropertyDetails } from './api';
 import propertyDetailsStyles from './propertyDetailsStyles';
 import { getTenantPageStyles } from '../../../styles/tenantPageStyles';
@@ -49,12 +47,12 @@ export default function PropertyDetails() {
   if (loading) {
     return (
       <View style={tps.screen}>
-        <Header />
+
         <TenantPageHeader title="Property Details" subtitle="Loading…" />
         <View style={propertyDetailsStyles.scrollContentContainer}>
           <Text style={tps.loadingText}>Loading property details...</Text>
         </View>
-        <Footer />
+
       </View>
     );
   }
@@ -62,7 +60,7 @@ export default function PropertyDetails() {
   if (!property) {
     return (
       <View style={tps.screen}>
-        <Header />
+
         <TenantPageHeader title="Property Details" subtitle="Not found" />
         <View style={propertyDetailsStyles.scrollContentContainer}>
           <Text style={propertyDetailsStyles.errorText}>Property not found</Text>
@@ -70,7 +68,7 @@ export default function PropertyDetails() {
             <Text style={tps.btnText}>Go Back</Text>
           </TouchableOpacity>
         </View>
-        <Footer />
+
       </View>
     );
   }
@@ -87,6 +85,13 @@ export default function PropertyDetails() {
       
       return `${formattedLength} × ${formattedBreadth} = ${formattedArea} sq.ft`;
     }
+    return 'N/A';
+  };
+
+  const formatFourWheelerParking = (value) => {
+    const normalized = String(value ?? '').trim().toLowerCase();
+    if (['no', 'false', '0'].includes(normalized)) return 'No';
+    if (['yes', 'true', '1', '2', '2+'].includes(normalized)) return 'Yes';
     return 'N/A';
   };
 
@@ -172,7 +177,7 @@ export default function PropertyDetails() {
 
   return (
     <View style={tps.screen}>
-      <Header />
+
       <TenantPageHeader
         title="Property Details"
         subtitle={property?.area ? `Located in ${property.area}` : "Review listing information"}
@@ -322,7 +327,7 @@ export default function PropertyDetails() {
                     <Text style={tps.label}>Parking (4-Wheeler):</Text>
                     <Text style={tps.value}>
                       {property.houseDetails.parking4Wheeler !== undefined && property.houseDetails.parking4Wheeler !== null
-                        ? String(property.houseDetails.parking4Wheeler) === '0' ? 'No' : String(property.houseDetails.parking4Wheeler)
+                        ? formatFourWheelerParking(property.houseDetails.parking4Wheeler)
                         : 'N/A'}
                     </Text>
                   </View>
@@ -400,7 +405,7 @@ export default function PropertyDetails() {
         </View>
       </View>
       
-      <Footer />
+
     </View>
   );
 }
