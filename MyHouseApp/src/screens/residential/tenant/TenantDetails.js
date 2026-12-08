@@ -1,8 +1,6 @@
 import React, { useState } from "react";
 import { View, Text, TextInput, ScrollView, TouchableOpacity, Alert, KeyboardAvoidingView, Platform } from "react-native";
 import { useNavigation, useRoute } from "@react-navigation/native";
-import Header from '../../../components/Header';
-import Footer from '../../../components/Footer';
 import { saveNewTenantDetails } from './api';
 import { useTheme } from '../../../context/ThemeContext';
 import { getTenantPageStyles } from '../../../styles/tenantPageStyles';
@@ -102,7 +100,7 @@ const TenantDetails = () => {
 
   return (
     <View style={tps.screen}>
-      <Header />
+
       <TenantPageHeader
         title="Tenant Details"
         subtitle="Submit your information to continue"
@@ -146,7 +144,7 @@ const TenantDetails = () => {
           </TouchableOpacity>
         </View>
       </KeyboardAvoidingView>
-      <Footer />
+
     </View>
   );
 };

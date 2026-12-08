@@ -13,7 +13,6 @@ import {
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { getOwnerFormStyles } from "../../styles/ownerFormStyles";
-import Footer from "../../components/Footer";
 import OwnerFormHeader from "../../shared/components/OwnerFormHeader";
 import { useTheme } from "../../context/ThemeContext";
 import { sanitizePhoneInput } from "../../shared/utils/phoneInput";
@@ -269,7 +268,7 @@ export default function JobSeekerForm({ route }) {
         </View>
       </ScrollView>
 
-      <Footer />
+
     </KeyboardAvoidingView>
   );
 }

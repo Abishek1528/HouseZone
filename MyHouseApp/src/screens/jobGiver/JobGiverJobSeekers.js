@@ -2,8 +2,6 @@ import React, { useState, useEffect } from "react";
 import { View, Text, TouchableOpacity, FlatList, Alert, ActivityIndicator, StyleSheet } from "react-native";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation, useFocusEffect } from "@react-navigation/native";
-import Header from '../../components/Header';
-import Footer from '../../components/Footer';
 import { getTenantPageStyles } from '../../styles/tenantPageStyles';
 import propertyListStyles from '../residential/tenant/propertyListStyles';
 import TenantPageHeader from '../../shared/components/TenantPageHeader';
@@ -176,7 +174,7 @@ export default function JobGiverJobSeekers() {
 
   return (
     <View style={tps.screen}>
-      <Header />
+
       <TenantPageHeader
         title="Job Applicants"
         subtitle="People who applied to your company jobs"
@@ -192,7 +190,7 @@ export default function JobGiverJobSeekers() {
         contentContainerStyle={{ paddingBottom: 24 }}
         showsVerticalScrollIndicator={false}
       />
-      <Footer />
+
     </View>
   );
 }

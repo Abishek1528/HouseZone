@@ -71,7 +71,7 @@ const Step2BusinessDetails = ({ formData, handleInputChange, colors, dark }) => 
         />
 
         <OptionSelectField
-          label="Bathroom Available? *"
+          label="Restroom Available? *"
           options={yesNoOptions}
           selectedValue={formData.restroomAvailable}
           onSelect={(value) => handleInputChange("restroomAvailable", value)}

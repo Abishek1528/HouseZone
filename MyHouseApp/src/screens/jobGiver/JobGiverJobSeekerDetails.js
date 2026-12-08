@@ -1,8 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { View, Text, ScrollView, TouchableOpacity, Alert } from "react-native";
 import { useNavigation } from "@react-navigation/native";
-import Header from '../../components/Header';
-import Footer from '../../components/Footer';
 import propertyDetailsStyles from '../residential/tenant/propertyDetailsStyles';
 import { getTenantPageStyles } from '../../styles/tenantPageStyles';
 import TenantPageHeader from '../../shared/components/TenantPageHeader';
@@ -64,13 +62,13 @@ export default function JobGiverJobSeekerDetails({ route }) {
   if (loading) {
     return (
       <View style={tps.screen}>
-        <Header />
+
         <TenantPageHeader
           title="Job Seeker Details"
           subtitle="Loading..."
         />
         <Text style={tps.loadingText}>Loading job seeker details...</Text>
-        <Footer />
+
       </View>
     );
   }
@@ -78,20 +76,20 @@ export default function JobGiverJobSeekerDetails({ route }) {
   if (!jobSeeker) {
     return (
       <View style={tps.screen}>
-        <Header />
+
         <TenantPageHeader
           title="Job Seeker Details"
           subtitle="Not found"
         />
         <Text style={propertyDetailsStyles.errorText}>Job seeker not found</Text>
-        <Footer />
+
       </View>
     );
   }
 
   return (
     <View style={tps.screen}>
-      <Header />
+
       <TenantPageHeader
         title={jobSeeker.fullName || 'Job Seeker Details'}
         subtitle="View full details"
@@ -203,7 +201,7 @@ export default function JobGiverJobSeekerDetails({ route }) {
           </TouchableOpacity>
         </View>
       )}
-      <Footer />
+
     </View>
   );
 }

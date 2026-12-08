@@ -22,6 +22,7 @@ const BUS_STOP_OPTIONS = [
   { label: "Kanjithotimunai", value: "Kanjithotimunai" },
   { label: "Depo", value: "Depo" },
   { label: "South Car Street", value: "South Car Street" },
+  { label: "N/A", value: "N/A" },
 ];
 
 const SCHOOL_OPTIONS = [
@@ -32,6 +33,7 @@ const SCHOOL_OPTIONS = [
   { label: "Oxford", value: "Oxford" },
   { label: "Kamraj Main", value: "Kamraj Main" },
   { label: "Venus Matric", value: "Venus Matric" },
+  { label: "N/A", value: "N/A" },
 ];
 
 const SHOPPING_MALL_OPTIONS = [
@@ -40,6 +42,7 @@ const SHOPPING_MALL_OPTIONS = [
   { label: "Metro Hyper Mall", value: "Metro Hyper Mall" },
   { label: "VK Mart", value: "VK Mart" },
   { label: "Asian", value: "Asian" },
+  { label: "N/A", value: "N/A" },
 ];
 
 const BANK_OPTIONS = [
@@ -48,7 +51,44 @@ const BANK_OPTIONS = [
   { label: "Canara", value: "Canara" },
   { label: "Central", value: "Central" },
   { label: "SBI", value: "SBI" },
+  { label: "N/A", value: "N/A" },
 ];
+
+const isNotAvailable = (value) => String(value || "").trim().toLowerCase() === "n/a";
+
+const formatFourWheelerParking = (value) => {
+  const normalized = String(value ?? "").trim().toLowerCase();
+  if (["no", "false", "0"].includes(normalized)) return "No";
+  if (["yes", "true", "1", "2", "2+"].includes(normalized)) return "Yes";
+  return "N/A";
+};
+
+const isAmenityComplete = (name, distance) => {
+  const amenityName = String(name || "").trim();
+  if (!amenityName) return false;
+  if (isNotAvailable(amenityName)) return true;
+  return distance != null && String(distance).trim() !== "" &&
+    Number.isFinite(Number(distance)) && Number(distance) >= 0;
+};
+
+const hasSavedConditions = (value) => {
+  if (Array.isArray(value)) return value.length > 0;
+  if (typeof value !== "string" || !value.trim()) return false;
+  try {
+    const parsed = JSON.parse(value);
+    return Array.isArray(parsed) && parsed.length > 0;
+  } catch {
+    return false;
+  }
+};
+
+const hasCompleteResidentialLocation = (owner) =>
+  Number.isFinite(Number(owner.streetSize)) &&
+  Number(owner.streetSize) > 0 &&
+  isAmenityComplete(owner.nearbyBusStop, owner.nearbyBusStopDistance) &&
+  isAmenityComplete(owner.nearbySchool, owner.nearbySchoolDistance) &&
+  isAmenityComplete(owner.nearbyShoppingMall, owner.nearbyShoppingMallDistance) &&
+  isAmenityComplete(owner.nearbyBank, owner.nearbyBankDistance);
 
 export default function ResidentialOwnerPage() {
   const navigation = useNavigation();
@@ -115,15 +155,15 @@ export default function ResidentialOwnerPage() {
   const handleUpdateDetails = (item) => {
     setSelectedOwner(item);
     setUpdateFormData({
-      streetSizeBreadth: item.streetSize ? item.streetSize.toString() : '',
+      streetSizeBreadth: item.streetSize != null ? item.streetSize.toString() : '',
       nearbyBusStop: item.nearbyBusStop || '',
-      busStopDistance: item.nearbyBusStopDistance ? item.nearbyBusStopDistance.toString() : '',
+      busStopDistance: item.nearbyBusStopDistance != null ? item.nearbyBusStopDistance.toString() : '',
       nearbySchool: item.nearbySchool || '',
-      schoolDistance: item.nearbySchoolDistance ? item.nearbySchoolDistance.toString() : '',
+      schoolDistance: item.nearbySchoolDistance != null ? item.nearbySchoolDistance.toString() : '',
       nearbyShoppingMall: item.nearbyShoppingMall || '',
-      shoppingMallDistance: item.nearbyShoppingMallDistance ? item.nearbyShoppingMallDistance.toString() : '',
+      shoppingMallDistance: item.nearbyShoppingMallDistance != null ? item.nearbyShoppingMallDistance.toString() : '',
       nearbyBank: item.nearbyBank || '',
-      bankDistance: item.nearbyBankDistance ? item.nearbyBankDistance.toString() : ''
+      bankDistance: item.nearbyBankDistance != null ? item.nearbyBankDistance.toString() : ''
     });
     setShowUpdateModal(true);
   };
@@ -145,9 +185,16 @@ export default function ResidentialOwnerPage() {
   };
 
   const handleInputChange = (field, value) => {
-    setUpdateFormData(prev => ({
-      ...prev,
-      [field]: value
+    const distanceFields = {
+      nearbyBusStop: 'busStopDistance',
+      nearbySchool: 'schoolDistance',
+      nearbyShoppingMall: 'shoppingMallDistance',
+      nearbyBank: 'bankDistance',
+    };
+    setUpdateFormData((previous) => ({
+      ...previous,
+      [field]: value,
+      ...(isNotAvailable(value) && distanceFields[field] ? { [distanceFields[field]]: '' } : {}),
     }));
   };
 
@@ -160,35 +207,28 @@ export default function ResidentialOwnerPage() {
     };
 
     // Validate form
-    if (!isValidNumber(updateFormData.streetSizeBreadth)) {
+    if (!isValidNumber(updateFormData.streetSizeBreadth) || Number(updateFormData.streetSizeBreadth) <= 0) {
       Alert.alert('Validation Error', 'Please enter a valid street size width (positive number)');
       return;
     }
-    
-    // Validate bus stop distance if a bus stop is selected
-    if (updateFormData.nearbyBusStop && !isValidNumber(updateFormData.busStopDistance)) {
-      Alert.alert('Validation Error', 'Please enter a valid distance for the selected bus stop');
-      return;
-    }
-    
-    // Validate school distance if a school is selected
-    if (updateFormData.nearbySchool && !isValidNumber(updateFormData.schoolDistance)) {
-      Alert.alert('Validation Error', 'Please enter a valid distance for the selected school');
-      return;
-    }
-    
-    // Validate shopping mall distance if a shopping mall is selected
-    if (updateFormData.nearbyShoppingMall && !isValidNumber(updateFormData.shoppingMallDistance)) {
-      Alert.alert('Validation Error', 'Please enter a valid distance for the selected shopping mall');
-      return;
-    }
-    
-    // Validate bank distance if a bank is selected
-    if (updateFormData.nearbyBank && !isValidNumber(updateFormData.bankDistance)) {
-      Alert.alert('Validation Error', 'Please enter a valid distance for the selected bank');
-      return;
-    }
 
+    const amenityFields = [
+      ['nearbyBusStop', 'busStopDistance', 'Bus stop'],
+      ['nearbySchool', 'schoolDistance', 'School'],
+      ['nearbyShoppingMall', 'shoppingMallDistance', 'Shopping mall'],
+      ['nearbyBank', 'bankDistance', 'Bank'],
+    ];
+    for (const [nameField, distanceField, label] of amenityFields) {
+      if (!String(updateFormData[nameField] || '').trim()) {
+        Alert.alert('Validation Error', `Please select ${label} or N/A.`);
+        return;
+      }
+      if (!isNotAvailable(updateFormData[nameField]) && !isValidNumber(updateFormData[distanceField])) {
+        Alert.alert('Validation Error', `Please enter a valid distance for the selected ${label.toLowerCase()}`);
+        return;
+      }
+    }
+    
     // Navigate to the conditions page with the form data
     handleCloseModal();
     
@@ -266,6 +306,8 @@ export default function ResidentialOwnerPage() {
   const renderOwner = ({ item }) => {
     const isExpanded = expandedOwners[item.id];
     const highlighted = isAdminPropertyHighlighted(route, item, "id");
+    const approvalDetailsComplete =
+      hasCompleteResidentialLocation(item) && hasSavedConditions(item.conditionNumbers);
 
     return (
       <View style={[residentialOwnerStyles.ownerCard, highlighted && adminStyles.highlightCard]}>
@@ -286,13 +328,6 @@ export default function ResidentialOwnerPage() {
             </TouchableOpacity>
           ) : null}
         </View>
-        <AdminApprovalControl
-          category="residential"
-          id={item.id}
-          status={item.approvalStatus}
-          onApproved={loadOwners}
-        />
-        
         {/* Detailed view (shown when expanded) */}
         {isExpanded && (
             <View style={residentialOwnerStyles.detailedContainer}>
@@ -346,6 +381,16 @@ export default function ResidentialOwnerPage() {
               <Text style={residentialOwnerStyles.detailText}>
                 <Text style={residentialOwnerStyles.detailLabel}>Kitchen Dimensions:</Text> <Text style={residentialOwnerStyles.detailValue}>{item.kitchenLength || 'N/A'} x {item.kitchenBreadth || 'N/A'}</Text>
               </Text>
+              {(item.bedroomSizes || []).map((bedroom, index) => (
+                <Text key={`${item.id}-bedroom-${bedroom.bedroomNumber || index + 1}`} style={residentialOwnerStyles.detailText}>
+                  <Text style={residentialOwnerStyles.detailLabel}>
+                    Bedroom {bedroom.bedroomNumber || index + 1} Dimensions:
+                  </Text>{" "}
+                  <Text style={residentialOwnerStyles.detailValue}>
+                    {bedroom.length ?? 'N/A'} x {bedroom.breadth ?? 'N/A'} ft
+                  </Text>
+                </Text>
+              ))}
               <Text style={residentialOwnerStyles.detailText}>
                 <Text style={residentialOwnerStyles.detailLabel}>Number of Bathrooms:</Text> <Text style={residentialOwnerStyles.detailValue}>{item.numberOfBathrooms || 'N/A'}</Text>
               </Text>
@@ -394,7 +439,7 @@ export default function ResidentialOwnerPage() {
                 <Text style={residentialOwnerStyles.detailText}>
                   <Text style={residentialOwnerStyles.detailLabel}>Parking (4-Wheeler):</Text>{" "}
                   <Text style={residentialOwnerStyles.detailValue}>
-                    {String(item.parking4Wheeler) === '0' ? 'No' : String(item.parking4Wheeler) === '1' ? '1' : item.parking4Wheeler}
+                    {formatFourWheelerParking(item.parking4Wheeler)}
                   </Text>
                 </Text>
               )}
@@ -459,7 +504,16 @@ export default function ResidentialOwnerPage() {
             </View>
             
             {/* Update Details Button */}
-            <View style={residentialOwnerStyles.updateButtonContainer}>
+            <View style={[residentialOwnerStyles.updateButtonContainer, { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }]}>
+              {approvalDetailsComplete && item.approvalStatus === 'pending' ? (
+                <AdminApprovalControl
+                  compact
+                  category="residential"
+                  id={item.id}
+                  status={item.approvalStatus}
+                  onApproved={loadOwners}
+                />
+              ) : null}
               <TouchableOpacity 
                 style={residentialOwnerStyles.updateButton}
                 onPress={() => handleUpdateDetails(item)}
@@ -520,7 +574,7 @@ export default function ResidentialOwnerPage() {
       >
         <View style={residentialOwnerStyles.modalOverlay}>
           <View style={residentialOwnerStyles.modalContainer}>
-            <ScrollView showsVerticalScrollIndicator={false}>
+            <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="always">
               <Text style={residentialOwnerStyles.modalTitle}>
                 Update Location & Amenities
               </Text>
@@ -553,7 +607,7 @@ export default function ResidentialOwnerPage() {
                 />
                 
                 {/* Distance input field - shown only when a bus stop is selected */}
-                {updateFormData.nearbyBusStop !== '' && (
+                {updateFormData.nearbyBusStop !== '' && !isNotAvailable(updateFormData.nearbyBusStop) && (
                   <View style={{ marginTop: 10 }}>
                     <Text style={residentialOwnerStyles.formLabel}>Distance (km)</Text>
                     <TextInput
@@ -578,7 +632,7 @@ export default function ResidentialOwnerPage() {
                 />
                 
                 
-                {updateFormData.nearbySchool !== '' && (
+                {updateFormData.nearbySchool !== '' && !isNotAvailable(updateFormData.nearbySchool) && (
                   <View style={{ marginTop: 10 }}>
                     <Text style={residentialOwnerStyles.formLabel}>Distance (km)</Text>
                     <TextInput
@@ -603,7 +657,7 @@ export default function ResidentialOwnerPage() {
                 />
                 
                 {/* Distance input field - shown only when a shopping mall is selected */}
-                {updateFormData.nearbyShoppingMall !== '' && (
+                {updateFormData.nearbyShoppingMall !== '' && !isNotAvailable(updateFormData.nearbyShoppingMall) && (
                   <View style={{ marginTop: 10 }}>
                     <Text style={residentialOwnerStyles.formLabel}>Distance (km)</Text>
                     <TextInput
@@ -628,7 +682,7 @@ export default function ResidentialOwnerPage() {
                 />
                 
                 {/* Distance input field - shown only when a bank is selected */}
-                {updateFormData.nearbyBank !== '' && (
+                {updateFormData.nearbyBank !== '' && !isNotAvailable(updateFormData.nearbyBank) && (
                   <View style={{ marginTop: 10 }}>
                     <Text style={residentialOwnerStyles.formLabel}>Distance (km)</Text>
                     <TextInput

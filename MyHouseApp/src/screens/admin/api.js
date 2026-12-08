@@ -35,6 +35,11 @@ export const getPendingListingCounts = async () => handleFetchRequest(
   { method: 'GET', headers: { 'Content-Type': 'application/json' } }
 );
 
+export const getTenantApplicationCounts = async () => handleFetchRequest(
+  `${API_BASE_URL}/admin/tenants/application-counts`,
+  { method: 'GET', headers: { 'Content-Type': 'application/json' } }
+);
+
 export const approveListing = async (category, id) => handleFetchRequest(
   `${API_BASE_URL}/admin/listings/${category}/${id}/approve`,
   { method: 'PATCH', headers: { 'Content-Type': 'application/json' } }

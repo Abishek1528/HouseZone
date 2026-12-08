@@ -14,7 +14,6 @@ import {
 } from "react-native";
 import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import { getOwnerFormStyles } from "../../styles/ownerFormStyles";
-import Footer from "../../components/Footer";
 import OwnerFormHeader from "../../shared/components/OwnerFormHeader";
 import { useTheme } from "../../context/ThemeContext";
 import OwnerFormField from "../../shared/components/OwnerFormField";
@@ -600,7 +599,7 @@ export default function JobSeekerProfileForm() {
         colors={ofs.themeColors}
       />
 
-      <Footer />
+
     </KeyboardAvoidingView>
   );
 }

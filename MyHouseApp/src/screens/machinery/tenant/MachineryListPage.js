@@ -7,8 +7,6 @@ import machineryListStyles from "./machineryListStyles";
 import { getTenantPageStyles } from "../../../styles/tenantPageStyles";
 import { getOwnerFormThemeColors } from "../../../styles/ownerFormStyles";
 import TenantPageHeader from "../../../shared/components/TenantPageHeader";
-import Header from "../../../components/Header";
-import Footer from "../../../components/Footer";
 import { getMachineryProperties } from "./api";
 import { useTheme } from "../../../context/ThemeContext";
 import { getTimeAgo } from "../../../shared/utils/timeUtils.js";
@@ -241,7 +239,7 @@ export default function MachineryListPage() {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}
     >
-      <Header />
+
       <TenantPageHeader
         title="Available Machinery"
         subtitle="Find equipment for rent in your area"
@@ -255,7 +253,7 @@ export default function MachineryListPage() {
         showsVerticalScrollIndicator={false}
       />
 
-      <Footer />
+
     </KeyboardAvoidingView>
   );
 }

@@ -77,6 +77,23 @@ router.get('/residential/owners', async (req, res) => {
     `;
     
     const [rows] = await pool.execute(query);
+    const bedroomSizesByOwner = new Map();
+    if (rows.length > 0) {
+      const ownerIds = rows.map((row) => row.id);
+      const placeholders = ownerIds.map(() => '?').join(', ');
+      const [bedroomRows] = await pool.execute(
+        `SELECT roNo, bedroom_number AS bedroomNumber, length, breadth
+         FROM bedroom_sizes
+         WHERE roNo IN (${placeholders})
+         ORDER BY roNo, bedroom_number`,
+        ownerIds
+      );
+      for (const bedroom of bedroomRows) {
+        const sizes = bedroomSizesByOwner.get(bedroom.roNo) || [];
+        sizes.push(bedroom);
+        bedroomSizesByOwner.set(bedroom.roNo, sizes);
+      }
+    }
 
     const results = rows.map(row => {
       const images = collectNormalizedImages([row.rp_images], req, 'residential');
@@ -92,7 +109,7 @@ router.get('/residential/owners', async (req, res) => {
           images.push(...matching);
         } catch (_) {}
       }
-      return { ...row, images };
+      return { ...row, images, bedroomSizes: bedroomSizesByOwner.get(row.id) || [] };
     });
     
     res.status(200).json(results);
@@ -120,11 +137,35 @@ router.post('/residential/location-amenities', async (req, res) => {
     
     console.log('Received location data:', { roNo, streetSizeBreadth, nearbyBusStop, busStopDistance, nearbySchool, schoolDistance, nearbyShoppingMall, shoppingMallDistance, nearbyBank, bankDistance });
     
-    // Convert distance values to numbers if they exist, otherwise set to null
-    const busStopDistanceNum = busStopDistance ? parseFloat(busStopDistance) : null;
-    const schoolDistanceNum = schoolDistance ? parseFloat(schoolDistance) : null;
-    const shoppingMallDistanceNum = shoppingMallDistance ? parseFloat(shoppingMallDistance) : null;
-    const bankDistanceNum = bankDistance ? parseFloat(bankDistance) : null;
+    const amenityValues = [
+      ['Bus stop', nearbyBusStop, busStopDistance],
+      ['School', nearbySchool, schoolDistance],
+      ['Shopping mall', nearbyShoppingMall, shoppingMallDistance],
+      ['Bank', nearbyBank, bankDistance],
+    ];
+    const normalizedAmenities = [];
+    for (const [label, rawName, rawDistance] of amenityValues) {
+      const name = typeof rawName === 'string' ? rawName.trim() : '';
+      if (!name) {
+        return res.status(400).json({ message: `Select ${label} or N/A` });
+      }
+      if (name.toLowerCase() === 'n/a') {
+        normalizedAmenities.push({ name, distance: null });
+        continue;
+      }
+      const distance = Number(rawDistance);
+      if (rawDistance === undefined || rawDistance === null || String(rawDistance).trim() === '' ||
+          !Number.isFinite(distance) || distance < 0) {
+        return res.status(400).json({ message: `A valid distance is required for ${label}` });
+      }
+      normalizedAmenities.push({ name, distance });
+    }
+
+    const streetSize = Number(streetSizeBreadth);
+    if (!Number.isFinite(streetSize) || streetSize <= 0) {
+      return res.status(400).json({ message: 'Street size must be a positive number' });
+    }
+    const [busStop, school, shoppingMall, bank] = normalizedAmenities;
     
     // Check if location record already exists for this roNo
     let existingRows = [];
@@ -155,15 +196,15 @@ router.post('/residential/location-amenities', async (req, res) => {
             bank_distance = ?
           WHERE roNo = ?`,
           [
-            streetSizeBreadth || null,
-            nearbyBusStop || null,
-            busStopDistanceNum,
-            nearbySchool || null,
-            schoolDistanceNum,
-            nearbyShoppingMall || null,
-            shoppingMallDistanceNum,
-            nearbyBank || null,
-            bankDistanceNum,
+            streetSize,
+            busStop.name,
+            busStop.distance,
+            school.name,
+            school.distance,
+            shoppingMall.name,
+            shoppingMall.distance,
+            bank.name,
+            bank.distance,
             roNo
           ]
         );
@@ -182,15 +223,15 @@ router.post('/residential/location-amenities', async (req, res) => {
           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           [
             roNo,
-            streetSizeBreadth || null,
-            nearbyBusStop || null,
-            busStopDistanceNum,
-            nearbySchool || null,
-            schoolDistanceNum,
-            nearbyShoppingMall || null,
-            shoppingMallDistanceNum,
-            nearbyBank || null,
-            bankDistanceNum
+            streetSize,
+            busStop.name,
+            busStop.distance,
+            school.name,
+            school.distance,
+            shoppingMall.name,
+            shoppingMall.distance,
+            bank.name,
+            bank.distance
           ]
         );
         console.log('Inserted new location record');

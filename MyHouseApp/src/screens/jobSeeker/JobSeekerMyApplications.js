@@ -2,8 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, Alert } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
-import Header from '../../components/Header';
-import Footer from '../../components/Footer';
 import { getTenantPageStyles } from '../../styles/tenantPageStyles';
 import TenantPageHeader from '../../shared/components/TenantPageHeader';
 import { useTheme } from '../../context/ThemeContext';
@@ -229,7 +227,7 @@ export default function JobSeekerMyApplications() {
 
   return (
     <View style={tps.screen}>
-      <Header />
+
       <TenantPageHeader
         title="My Applications"
         subtitle="Track your job applications"
@@ -275,7 +273,7 @@ export default function JobSeekerMyApplications() {
           ))
         )}
       </ScrollView>
-      <Footer />
+
     </View>
   );
 }

@@ -12,7 +12,6 @@ import {
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
-import Footer from '../components/Footer';
 import myHistoryStyles, { HISTORY_COLORS } from '../styles/myHistoryStyles';
 import { getMyBookingHistory } from './MyHistory/api';
 
@@ -391,7 +390,7 @@ export default function MyHistory() {
         )}
       </View>
 
-      <Footer />
+
     </View>
   );
 }

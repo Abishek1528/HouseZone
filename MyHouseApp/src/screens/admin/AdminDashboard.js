@@ -4,15 +4,22 @@ import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 import adminStyles from "../../styles/admin/adminStyles";
 import AdminPageHeader from "../../shared/components/AdminPageHeader";
-import { getPendingListingCounts } from "./api";
+import { getPendingListingCounts, getTenantApplicationCounts } from "./api";
 
 export default function AdminDashboard() {
   const navigation = useNavigation();
   const [pendingCounts, setPendingCounts] = useState({});
+  const [tenantCounts, setTenantCounts] = useState({});
+  const [viewedTenantCounts, setViewedTenantCounts] = useState({});
 
   const loadPendingCounts = useCallback(async () => {
     try {
-      setPendingCounts(await getPendingListingCounts());
+      const [listings, tenants] = await Promise.all([
+        getPendingListingCounts(),
+        getTenantApplicationCounts(),
+      ]);
+      setPendingCounts(listings);
+      setTenantCounts(tenants);
     } catch (error) {
       console.error("Error loading pending listing counts:", error);
       Alert.alert("Error", "Could not load pending submission counts.");
@@ -29,16 +36,26 @@ export default function AdminDashboard() {
     { label: "Signup", target: "SignupPage" },
     { label: "Login", target: "LoginPage" },
     { label: "Residential Owner", target: "ResidentialOwnerPage", category: "residential" },
-    { label: "Residential Tenant", target: "ResidentialTenantPage" },
+    { label: "Residential Tenant", target: "ResidentialTenantPage", tenantCategory: "residential" },
     { label: "Business Owner", target: "BusinessOwnerPage", category: "business" },
-    { label: "Business Tenant", target: "BusinessTenantPage" },
+    { label: "Business Tenant", target: "BusinessTenantPage", tenantCategory: "business" },
     { label: "Vehicles Owner", target: "VehiclesOwnerPage", category: "vehicles" },
-    { label: "Vehicles Tenant", target: "VehiclesTenantPage" },
+    { label: "Vehicles Tenant", target: "VehiclesTenantPage", tenantCategory: "vehicles" },
     { label: "Machinery Owner", target: "MachineryOwnerPage", category: "machinery" },
-    { label: "Machinery Tenant", target: "MachineryTenantPage" },
+    { label: "Machinery Tenant", target: "MachineryTenantPage", tenantCategory: "machinery" },
     { label: "Job Giver", target: "JobGiverAdminPage", category: "jobgiver" },
     { label: "Job Seeker", target: "JobSeekerAdminPage" },
   ];
+
+  const navigateToButton = (button) => {
+    if (button.tenantCategory) {
+      setViewedTenantCounts((counts) => ({
+        ...counts,
+        [button.tenantCategory]: Number(tenantCounts[button.tenantCategory]) || 0,
+      }));
+    }
+    navigation.navigate(button.target);
+  };
 
   return (
     <View style={adminStyles.screen}>
@@ -56,7 +73,7 @@ export default function AdminDashboard() {
             <TouchableOpacity
               key={button.target}
               style={adminStyles.dashboardButton}
-              onPress={() => navigation.navigate(button.target)}
+              onPress={() => navigateToButton(button)}
             >
               <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center" }}>
                 <Text style={adminStyles.btnText}>{button.label}</Text>
@@ -75,6 +92,25 @@ export default function AdminDashboard() {
                     <Ionicons name="notifications" size={13} color="#fff" />
                     <Text style={{ color: "#fff", fontSize: 12, fontWeight: "700", marginLeft: 3 }}>
                       {pendingCounts[button.category]}
+                    </Text>
+                  </View>
+                ) : null}
+                {button.tenantCategory &&
+                Number(tenantCounts[button.tenantCategory]) - Number(viewedTenantCounts[button.tenantCategory] || 0) > 0 ? (
+                  <View style={{
+                    marginLeft: 8,
+                    minWidth: 24,
+                    height: 24,
+                    borderRadius: 12,
+                    paddingHorizontal: 5,
+                    backgroundColor: "#dc2626",
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}>
+                    <Ionicons name="notifications" size={13} color="#fff" />
+                    <Text style={{ color: "#fff", fontSize: 12, fontWeight: "700", marginLeft: 3 }}>
+                      {Number(tenantCounts[button.tenantCategory]) - Number(viewedTenantCounts[button.tenantCategory] || 0)}
                     </Text>
                   </View>
                 ) : null}

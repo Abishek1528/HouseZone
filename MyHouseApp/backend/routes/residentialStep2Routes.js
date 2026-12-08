@@ -6,9 +6,13 @@ const router = Router();
 // API endpoint for saving residential step 2 details to existing resownho and bedroom_sizes tables
 router.post('/residential/step2', async (req, res) => {
   const { parking2Wheeler, parking4Wheeler } = req.body || {};
-  const validParkingCounts = ['No', '1', '2', '2+'];
-  if (!validParkingCounts.includes(parking2Wheeler) || !validParkingCounts.includes(parking4Wheeler)) {
-    return res.status(400).json({ message: 'Parking values must be No, 1, 2, or 2+' });
+  const validTwoWheelerParkingCounts = ['No', '1', '2', '2+'];
+  const validFourWheelerParkingValues = ['Yes', 'No'];
+  if (!validTwoWheelerParkingCounts.includes(parking2Wheeler) ||
+      !validFourWheelerParkingValues.includes(parking4Wheeler)) {
+    return res.status(400).json({
+      message: '2-wheeler parking must be No, 1, 2, or 2+; 4-wheeler parking must be Yes or No',
+    });
   }
 
   const connection = await pool.getConnection();

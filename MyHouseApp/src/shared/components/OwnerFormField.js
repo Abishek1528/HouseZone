@@ -17,6 +17,9 @@ const OwnerFormField = ({
   compact = false,
   error = null,
   onBlur,
+  inputRef,
+  returnKeyType,
+  onSubmitEditing,
 }) => {
   const ofs = getOwnerFormStyles(colors, dark);
   const [focused, setFocused] = useState(false);
@@ -42,6 +45,7 @@ const OwnerFormField = ({
         error={!!error}
       >
         <TextInput
+          ref={inputRef}
           style={[
             ofs.outlinedInput,
             compact && ofs.outlinedInputCompact,
@@ -58,6 +62,9 @@ const OwnerFormField = ({
           onChangeText={onChangeText}
           keyboardType={keyboardType}
           maxLength={maxLength}
+          returnKeyType={returnKeyType}
+          onSubmitEditing={onSubmitEditing}
+          blurOnSubmit={returnKeyType === "next" ? false : undefined}
           multiline={multiline}
           editable={editable}
           onFocus={() => setFocused(true)}

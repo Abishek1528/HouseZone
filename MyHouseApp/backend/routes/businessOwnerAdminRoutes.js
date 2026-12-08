@@ -139,26 +139,34 @@ router.post('/business/location-amenities', async (req, res) => {
       return res.status(400).json({ message: 'A valid businessId is required' });
     }
 
-    const parseOptionalNumber = (value, label) => {
-      if (value === undefined || value === null || String(value).trim() === '') return null;
-      const parsed = Number(value);
-      if (!Number.isFinite(parsed) || parsed < 0) {
-        throw new Error(`${label} must be a non-negative number`);
-      }
-      return parsed;
-    };
-
-    const streetSize = parseOptionalNumber(streetSizeBreadth, 'Street size');
-    const busDistance = parseOptionalNumber(busStopDistance, 'Bus stop distance');
-    const bankProximity = parseOptionalNumber(bankDistance, 'Bank distance');
+    const streetSize = Number(streetSizeBreadth);
     const busStop = typeof nearbyBusStop === 'string' ? nearbyBusStop.trim() : '';
     const bank = typeof nearbyBank === 'string' ? nearbyBank.trim() : '';
+    const busStopUnavailable = busStop.toLowerCase() === 'n/a';
+    const bankUnavailable = bank.toLowerCase() === 'n/a';
+    const busDistance = busStopUnavailable ? null : Number(busStopDistance);
+    const bankProximity = bankUnavailable ? null : Number(bankDistance);
 
-    if (busStop && busDistance === null) {
-      return res.status(400).json({ message: 'Bus stop distance is required when a bus stop is entered' });
+    if (!Number.isFinite(streetSize) || streetSize <= 0) {
+      return res.status(400).json({ message: 'Street size must be a positive number' });
     }
-    if (bank && bankProximity === null) {
-      return res.status(400).json({ message: 'Bank distance is required when a bank is entered' });
+    if (!busStop) {
+      return res.status(400).json({ message: 'Enter a bus stop name or N/A' });
+    }
+    if (!bank) {
+      return res.status(400).json({ message: 'Enter a bank name or N/A' });
+    }
+    if (!busStopUnavailable && (
+      busStopDistance === undefined || busStopDistance === null ||
+      String(busStopDistance).trim() === '' || !Number.isFinite(busDistance) || busDistance < 0
+    )) {
+      return res.status(400).json({ message: 'A valid bus stop distance is required' });
+    }
+    if (!bankUnavailable && (
+      bankDistance === undefined || bankDistance === null ||
+      String(bankDistance).trim() === '' || !Number.isFinite(bankProximity) || bankProximity < 0
+    )) {
+      return res.status(400).json({ message: 'A valid bank distance is required' });
     }
 
     const [owners] = await pool.execute('SELECT id FROM businessownerdet WHERE id = ?', [id]);
@@ -174,13 +182,13 @@ router.post('/business/location-amenities', async (req, res) => {
         bus_stop_distance = VALUES(bus_stop_distance),
         bank = VALUES(bank),
         bank_distance = VALUES(bank_distance)`,
-      [id, streetSize, busStop || null, busStop ? busDistance : null, bank || null, bank ? bankProximity : null]
+      [id, streetSize, busStop, busDistance, bank, bankProximity]
     );
 
     res.status(200).json({ message: 'Business location details updated successfully' });
   } catch (error) {
     console.error('Error updating business location details:', error);
-    res.status(error.message.includes('must be a non-negative number') ? 400 : 500).json({
+    res.status(500).json({
       message: error.message || 'Error updating business location details',
       error: error.message,
     });

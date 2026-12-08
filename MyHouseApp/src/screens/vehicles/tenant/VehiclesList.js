@@ -13,8 +13,6 @@ import {
 } from 'react-native';
 import TenantFilterPanel from '../../../shared/components/TenantFilterPanel';
 import { useNavigation } from '@react-navigation/native';
-import Header from '../../../components/Header';
-import Footer from '../../../components/Footer';
 import propertyListStyles from '../../residential/tenant/propertyListStyles';
 import { getAvailableVehicles } from './api';
 import { getTenantPageStyles } from '../../../styles/tenantPageStyles';
@@ -248,7 +246,7 @@ const VehiclesList = () => {
             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
             keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}
         >
-            <Header />
+
             <TenantPageHeader
                 title="Available Vehicles"
                 subtitle="Browse cars, buses, and more for rent"
@@ -262,7 +260,7 @@ const VehiclesList = () => {
                 showsVerticalScrollIndicator={false}
             />
 
-            <Footer />
+
         </KeyboardAvoidingView>
     );
 };

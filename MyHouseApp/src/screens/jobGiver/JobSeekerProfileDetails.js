@@ -1,8 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { View, Text, ScrollView, ActivityIndicator, Alert, TouchableOpacity } from "react-native";
 import { useNavigation, useRoute } from "@react-navigation/native";
-import Header from '../../components/Header';
-import Footer from '../../components/Footer';
 import { getTenantPageStyles } from '../../styles/tenantPageStyles';
 import TenantPageHeader from '../../shared/components/TenantPageHeader';
 import { useTheme } from '../../context/ThemeContext';
@@ -77,13 +75,13 @@ export default function JobSeekerProfileDetails() {
   if (loading) {
     return (
       <View style={tps.screen}>
-        <Header />
+
         <TenantPageHeader title="Job Seeker Profile" subtitle="Loading..." />
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
           <ActivityIndicator size="large" color="#2563eb" />
           <Text style={tps.loadingText}>Loading profile...</Text>
         </View>
-        <Footer />
+
       </View>
     );
   }
@@ -91,7 +89,7 @@ export default function JobSeekerProfileDetails() {
   if (!profile) {
     return (
       <View style={tps.screen}>
-        <Header />
+
         <TenantPageHeader title="Job Seeker Profile" subtitle="Not found" />
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 }}>
           <Text style={{ fontSize: 18, color: '#555', marginBottom: 20, textAlign: 'center' }}>Profile not found</Text>
@@ -102,14 +100,14 @@ export default function JobSeekerProfileDetails() {
             <Text style={tps.btnText}>Go Back</Text>
           </TouchableOpacity>
         </View>
-        <Footer />
+
       </View>
     );
   }
 
   return (
     <View style={tps.screen}>
-      <Header />
+
       <TenantPageHeader
         title={profile.name || 'Job Seeker Profile'}
         subtitle={profile.experienceStatus === 'experienced' ? 'Experienced Candidate' : 'Fresher Candidate'}
@@ -227,7 +225,7 @@ export default function JobSeekerProfileDetails() {
           </TouchableOpacity>
         </View>
       </View>
-      <Footer />
+
     </View>
   );
 }

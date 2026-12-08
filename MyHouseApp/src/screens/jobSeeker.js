@@ -2,8 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, TouchableOpacity, Alert, KeyboardAvoidingView, Platform, FlatList, ActivityIndicator } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
-import Header from '../components/Header';
-import Footer from '../components/Footer';
 import { getTenantPageStyles } from '../styles/tenantPageStyles';
 import propertyListStyles from './residential/tenant/propertyListStyles';
 import TenantPageHeader from '../shared/components/TenantPageHeader';
@@ -434,7 +432,7 @@ export default function JobSeeker() {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}
     >
-      <Header />
+
       <TenantPageHeader
         title="Job Seekers"
         subtitle="Browse companies and join a job"
@@ -450,7 +448,7 @@ export default function JobSeeker() {
         ListHeaderComponent={listHeader}
         showsVerticalScrollIndicator={false}
       />
-      <Footer />
+
     </KeyboardAvoidingView>
   );
 }
