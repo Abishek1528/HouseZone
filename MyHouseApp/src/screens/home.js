@@ -189,53 +189,7 @@ export default function Home() {
               }}>
                 <MaterialCommunityIcons name="office-building" size={32} color="#1E40AF" />
               </View>
-              <Text style={[homeContentStyles.btnText, { color: '#1E40AF' }]}>Business</Text>
-            </TouchableOpacity>
-          </View>
-
-          <View style={homeContentStyles.row}>
-            <TouchableOpacity 
-              style={[homeContentStyles.button, { 
-                backgroundColor: '#F0FDF4', 
-                borderColor: '#86EFAC', 
-                borderWidth: 2 
-              }]}
-              onPress={() => handleCategoryPress("Vehicles")}
-            >
-              <View style={{ 
-                backgroundColor: '#86EFAC', 
-                width: 55, 
-                height: 55, 
-                borderRadius: 16, 
-                justifyContent: 'center', 
-                alignItems: 'center',
-                marginBottom: 6,
-              }}>
-                <MaterialCommunityIcons name="car" size={32} color="#166534" />
-              </View>
-              <Text style={[homeContentStyles.btnText, { color: '#166534' }]}>Vehicles</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity 
-              style={[homeContentStyles.button, { 
-                backgroundColor: '#FFF7ED', 
-                borderColor: '#FDBA74', 
-                borderWidth: 2 
-              }]}
-              onPress={() => handleCategoryPress("Machinery")}
-            >
-              <View style={{ 
-                backgroundColor: '#FDBA74', 
-                width: 55, 
-                height: 55, 
-                borderRadius: 16, 
-                justifyContent: 'center', 
-                alignItems: 'center',
-                marginBottom: 6,
-              }}>
-                <MaterialCommunityIcons name="cog" size={32} color="#92400E" />
-              </View>
-              <Text style={[homeContentStyles.btnText, { color: '#92400E' }]}>Machinery</Text>
+              <Text style={[homeContentStyles.btnText, { color: '#1E40AF' }]}>Commercial</Text>
             </TouchableOpacity>
           </View>
 
