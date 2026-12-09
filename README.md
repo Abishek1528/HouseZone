@@ -446,6 +446,39 @@ For questions, suggestions, or support:
 - Clear Expo cache: `expo start -c`
 - Check network connectivity
 
+### Time Efficiency
+
+HouseZone combines residential, commercial, vehicle, and machinery rentals in one application. Instead of downloading multiple category-specific apps, registering separately, and repeatedly filling out forms, users can access all categories through a single platform.
+
+### Existing Applications for Comparison
+
+| Category | Existing Application |
+|:---|:---|
+| House Rental | NoBroker |
+| Business / Commercial Rental | 99acres |
+| Vehicle Rental | Royal Brothers |
+| Machinery Rental | EquipmentShare |
+| Job Seeker | Apna |
+| Job Giver | WorkIndia |
+
+**Estimated Time Comparison:**
+
+| Activity | Estimated Time |
+|---|---:|
+| Using separate apps (setup, forms, and searching) | 30 minutes |
+| Using HouseZone (shared setup and searching) | 9 minutes |
+| Estimated time saved | 21 minutes |
+
+**Target Time Reduction:**
+
+((61 − 40) / 30) × 100 = **70%**
+
+**Goal:** Reduce the time spent on app setup, form filling, and rental searching by approximately 70% through a unified multi-category platform.
+
+
+**APK link of the app:**https://expo.dev/accounts/abishek22/projects/MyHouseApp/builds/4eaf648c-e99d-4430-b35e-d9baf0219d2f
+
+
 ### Getting Help
 
 1. Check the [IP_CONFIGURATION_GUIDE.txt](MyHouseApp/IP_CONFIGURATION_GUIDE.txt) for network setup
