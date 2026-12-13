@@ -12,30 +12,31 @@ const headerStyles = StyleSheet.create({
     justifyContent: "space-between",
     paddingHorizontal: 12,
   },
-  leading: {
-    flexDirection: "row",
-    alignItems: "center",
-    zIndex: 1,
+  authHeader: {
+    justifyContent: "center",
   },
   iconButton: {
-    width: 38,
-    height: 44,
+    width: 44,
+    height: 48,
     alignItems: "center",
     justifyContent: "center",
+    zIndex: 1,
   },
   headerCenter: {
     position: "absolute",
-    left: 88,
-    right: 50,
+    left: 54,
+    right: 54,
     height: 58,
-    flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
   },
   title: {
-    fontSize: 19,
+    fontSize: 18,
     fontWeight: "bold",
-    marginLeft: 8,
+    flexShrink: 1,
+  },
+  authTitle: {
+    fontSize: 19,
   },
   menuOverlay: {
     flex: 1,

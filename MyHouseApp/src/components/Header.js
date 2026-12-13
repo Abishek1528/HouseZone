@@ -12,9 +12,8 @@ const menuItems = [
   { label: "Profile", screen: "Profile", icon: "person-outline" },
 ];
 
-const routesWithoutHeader = new Set(["Dummy", "Login", "Signup", "LoginPage", "SignupPage"]);
-const routesWithoutBack = new Set(["Home", "AdminDashboard"]);
-
+const routesWithoutHeader = new Set(["Dummy", "LoginPage", "SignupPage"]);
+const routesWithBrandOnly = new Set(["Login", "Signup"]);
 export default function Header({ navigation, route }) {
   const { colors } = useTheme();
   const [menuVisible, setMenuVisible] = useState(false);
@@ -24,15 +23,22 @@ export default function Header({ navigation, route }) {
     navigation.navigate(screen);
   };
 
-  const handleBack = () => {
-    if (navigation.canGoBack()) {
-      navigation.goBack();
-    } else if (route?.name !== "Home") {
-      navigation.navigate("Home");
-    }
-  };
-
   if (routesWithoutHeader.has(route?.name)) return null;
+
+  if (routesWithBrandOnly.has(route?.name)) {
+    return (
+      <SafeAreaView
+        edges={["top"]}
+        style={[headerStyles.safeArea, { backgroundColor: colors.card, borderBottomColor: colors.border }]}
+      >
+        <View style={[headerStyles.header, headerStyles.authHeader]}>
+          <Text style={[headerStyles.title, headerStyles.authTitle, { color: colors.text }]}>
+            MyRentalApp
+          </Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <>
@@ -41,48 +47,28 @@ export default function Header({ navigation, route }) {
         style={[headerStyles.safeArea, { backgroundColor: colors.card, borderBottomColor: colors.border }]}
       >
         <View style={headerStyles.header}>
-          <View style={headerStyles.leading}>
-            {routesWithoutBack.has(route?.name) ? (
-              <View style={headerStyles.iconButton} />
-            ) : (
-              <TouchableOpacity
-                accessibilityRole="button"
-                accessibilityLabel="Go back"
-                onPress={handleBack}
-                style={headerStyles.iconButton}
-              >
-                <Ionicons name="arrow-back" size={24} color={colors.text} />
-              </TouchableOpacity>
-            )}
-            <TouchableOpacity
-              accessibilityRole="button"
-              accessibilityLabel="Open menu"
-              onPress={() => setMenuVisible(true)}
-              style={headerStyles.iconButton}
-            >
-              <Ionicons name="menu-outline" size={28} color={colors.text} />
-            </TouchableOpacity>
-          </View>
-
           <TouchableOpacity
             accessibilityRole="button"
             accessibilityLabel="Go to Home"
             onPress={() => navigateTo("Home")}
-            style={headerStyles.headerCenter}
+            style={headerStyles.iconButton}
           >
-            <Ionicons name="home" size={28} color={colors.primary} />
+            <Ionicons name="home" size={27} color={colors.primary} />
+          </TouchableOpacity>
+
+          <View style={headerStyles.headerCenter}>
             <Text numberOfLines={1} style={[headerStyles.title, { color: colors.text }]}>
               MyRentalApp
             </Text>
-          </TouchableOpacity>
+          </View>
 
           <TouchableOpacity
             accessibilityRole="button"
-            accessibilityLabel="Open Settings"
-            onPress={() => navigateTo("Settings")}
+            accessibilityLabel="Open menu"
+            onPress={() => setMenuVisible(true)}
             style={headerStyles.iconButton}
           >
-            <Ionicons name="settings-sharp" size={25} color={colors.text} />
+            <Ionicons name="menu-outline" size={29} color={colors.text} />
           </TouchableOpacity>
         </View>
       </SafeAreaView>

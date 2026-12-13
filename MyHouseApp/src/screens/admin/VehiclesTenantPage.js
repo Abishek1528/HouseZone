@@ -30,7 +30,7 @@ export default function VehiclesTenantPage() {
     <View style={adminStyles.screen}>
       <AdminPageHeader
         title="Vehicle Tenants"
-        subtitle="Review tenant submissions and open the linked vehicle listing"
+        subtitle="Review tenant submissions and owner contact details"
       />
       <ScrollView style={adminStyles.body} contentContainerStyle={adminStyles.scrollContent}>
         {loading ? (

@@ -8,7 +8,7 @@ import TenantPageHeader from '../shared/components/TenantPageHeader';
 import TenantFilterPanel from '../shared/components/TenantFilterPanel';
 import { useTheme } from '../context/ThemeContext';
 import { getOwnerFormThemeColors } from '../styles/ownerFormStyles';
-import { getJobListings } from './jobSeeker/logic/api';
+import { getJobListings, getJobSeekerApplications, getJobSeekerNotifications } from './jobSeeker/logic/api';
 import { getTimeAgo } from '../shared/utils/timeUtils.js';
 import ZoomableImage from '../shared/components/ZoomableImage';
 
@@ -192,6 +192,7 @@ export default function JobSeeker() {
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState(null);
   const [hasApplications, setHasApplications] = useState(false);
+  const [applicationCount, setApplicationCount] = useState(0);
   const [isFilterVisible, setIsFilterVisible] = useState(false);
   const [salaryFilter, setSalaryFilter] = useState('');
   const [areaFilter, setAreaFilter] = useState('');
@@ -213,7 +214,26 @@ export default function JobSeeker() {
       } else {
         setJobs(jobsData);
       }
-      setHasApplications(!!storedMobile);
+      if (storedMobile) {
+        try {
+          const applications = await getJobSeekerApplications(storedMobile);
+          const count = Array.isArray(applications) ? applications.length : 0;
+          setHasApplications(count > 0);
+          try {
+            const notifications = await getJobSeekerNotifications(storedMobile);
+            setApplicationCount(Array.isArray(notifications) ? notifications.length : count);
+          } catch (notificationError) {
+            setApplicationCount(count);
+          }
+        } catch (applicationError) {
+          console.warn("[JobSeeker] Could not load application count:", applicationError);
+          setHasApplications(false);
+          setApplicationCount(0);
+        }
+      } else {
+        setHasApplications(false);
+        setApplicationCount(0);
+      }
     } catch (error) {
       console.error("Error fetching data:", error);
       setJobs([]);
@@ -259,10 +279,31 @@ export default function JobSeeker() {
                 paddingHorizontal: 12,
                 backgroundColor: tps.colors.primary,
                 borderRadius: 8,
+                position: 'relative',
               }}
               onPress={() => navigation.navigate('JobSeekerMyApplications')}
             >
               <Text style={{ color: 'white', fontWeight: '600' }}>My Applications</Text>
+              {applicationCount > 0 && (
+                <View
+                  style={{
+                    position: 'absolute',
+                    top: -8,
+                    right: -8,
+                    minWidth: 20,
+                    height: 20,
+                    borderRadius: 10,
+                    backgroundColor: '#ef4444',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    paddingHorizontal: 5,
+                    borderWidth: 2,
+                    borderColor: '#fff',
+                  }}
+                >
+                  <Text style={{ color: '#fff', fontSize: 10, fontWeight: '900' }}>{applicationCount}</Text>
+                </View>
+              )}
             </TouchableOpacity>
           )}
           <TouchableOpacity

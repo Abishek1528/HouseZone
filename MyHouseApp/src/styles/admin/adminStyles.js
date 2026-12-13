@@ -38,14 +38,21 @@ const adminStyles = StyleSheet.create({
   },
   pageHeader: {
     backgroundColor: C.headerBg,
-    paddingTop: 48,
-    paddingBottom: 22,
+    paddingTop: 24,
+    paddingBottom: 14,
     paddingHorizontal: 20,
     borderBottomLeftRadius: 24,
     borderBottomRightRadius: 24,
     width: "100%",
   },
+  pageHeaderTitleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    width: "100%",
+  },
   pageHeaderTitle: {
+    flex: 1,
     fontSize: 24,
     fontFamily: typography.fonts.black,
     color: "#fff",

@@ -98,41 +98,10 @@ export default function Signup() {
       <StatusBar barStyle="light-content" backgroundColor="#1e3a5f" />
       
       <View style={signupStyles.headerSection}>
-        <Text style={{ 
-          fontSize: 28, 
-          fontWeight: '900', 
-          color: '#fff', 
-          marginBottom: 3,
-          letterSpacing: -0.5,
-          marginTop: 10,
-        }}>
-          Join the future of
+        <Text style={signupStyles.headerTitle}>Your next chapter starts here.</Text>
+        <Text style={signupStyles.headerSubtitle}>
+          Create an account and find a place to call home.
         </Text>
-        <Text style={{ 
-          fontSize: 28, 
-          fontWeight: '900', 
-          color: '#fff', 
-          marginBottom: 20,
-          letterSpacing: -0.5,
-        }}>
-          renting.
-        </Text>
-        <View style={{ 
-          backgroundColor: 'rgba(255,255,255,0.1)', 
-          padding: 15, 
-          borderRadius: 15,
-          borderLeftWidth: 4,
-          borderLeftColor: '#fff',
-        }}>
-          <Text style={{ 
-            fontSize: 16, 
-            color: '#e2e8f0', 
-            lineHeight: 26,
-            fontWeight: '500',
-          }}>
-            A unified platform for all your rental needs. Safe. Simple. Seamless.
-          </Text>
-        </View>
       </View>
       
       <ScrollView 

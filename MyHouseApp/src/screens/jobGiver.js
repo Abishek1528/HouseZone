@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { View, Text, TouchableOpacity, FlatList, Alert, ActivityIndicator } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import categoryContentStyles from '../styles/categoryContentStyles';
 import { getTenantPageStyles } from '../styles/tenantPageStyles';
@@ -9,6 +10,7 @@ import { useTheme } from '../context/ThemeContext';
 import { getOwnerFormThemeColors } from '../styles/ownerFormStyles';
 import TenantFilterPanel from '../shared/components/TenantFilterPanel';
 import { getAllJobSeekerProfiles } from './jobSeeker/logic/api';
+import { getJobSeekers } from './jobGiver/logic/api';
 import { getTimeAgo } from '../shared/utils/timeUtils.js';
 import ZoomableImage from '../shared/components/ZoomableImage';
 
@@ -180,6 +182,7 @@ export default function JobGiver() {
   const [educationFilter, setEducationFilter] = useState('');
   const [experienceFilter, setExperienceFilter] = useState('');
   const [filteredProfiles, setFilteredProfiles] = useState([]);
+  const [applicantCount, setApplicantCount] = useState(0);
 
   const fetchProfiles = async () => {
     try {
@@ -202,6 +205,19 @@ export default function JobGiver() {
   useFocusEffect(
     React.useCallback(() => {
       fetchProfiles();
+      AsyncStorage.getItem('jobGiverId')
+        .then(async (jobGiverId) => {
+          if (!jobGiverId) {
+            setApplicantCount(0);
+            return;
+          }
+          const applicants = await getJobSeekers(jobGiverId);
+          setApplicantCount(Array.isArray(applicants) ? applicants.length : 0);
+        })
+        .catch((error) => {
+          console.warn('[JobGiver] Could not load applicant count:', error);
+          setApplicantCount(0);
+        });
     }, [])
   );
 
@@ -344,10 +360,30 @@ export default function JobGiver() {
             <Text style={categoryContentStyles.buttonText}>Register Your Company</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={[categoryContentStyles.button, categoryContentStyles.secondaryButton]}
+            style={[categoryContentStyles.button, categoryContentStyles.secondaryButton, { position: 'relative' }]}
             onPress={() => navigation.navigate("JobGiverJobSeekers")}
           >
             <Text style={categoryContentStyles.buttonText}>My Applicants</Text>
+            {applicantCount > 0 && (
+              <View
+                style={{
+                  position: 'absolute',
+                  top: -8,
+                  right: -8,
+                  minWidth: 22,
+                  height: 22,
+                  borderRadius: 11,
+                  backgroundColor: '#ef4444',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  paddingHorizontal: 6,
+                  borderWidth: 2,
+                  borderColor: '#fff',
+                }}
+              >
+                <Text style={{ color: '#fff', fontSize: 11, fontWeight: '900' }}>{applicantCount}</Text>
+              </View>
+            )}
           </TouchableOpacity>
         </View>
       </View>

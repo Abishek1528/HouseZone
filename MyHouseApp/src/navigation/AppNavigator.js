@@ -1,5 +1,6 @@
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Header from '../components/Header';
 
 import Login from '../screens/login';
@@ -54,12 +55,15 @@ import {
 const Stack = createNativeStackNavigator();
 
 export default function AppNavigator() {
+  const insets = useSafeAreaInsets();
+
   return (
     <NavigationContainer>
       <Stack.Navigator
         screenOptions={({ navigation, route }) => ({
           headerShown: true,
           header: () => <Header navigation={navigation} route={route} />,
+          contentStyle: { paddingBottom: insets.bottom },
         })}
       >
         <Stack.Screen name="Dummy" component={Dummy} />

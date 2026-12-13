@@ -210,12 +210,6 @@ export default function JobGiverAdminPage() {
               paymentMethod={item.paymentMethod}
               paymentStatus={item.paymentStatus}
             />
-            <AdminApprovalControl
-              category="jobgiver"
-              id={item.id}
-              status={item.approvalStatus}
-              onApproved={loadData}
-            />
           </View>
           {!isExpanded && (
             <TouchableOpacity
@@ -335,13 +329,24 @@ export default function JobGiverAdminPage() {
               )}
             </View>
 
-            {/* Collapse button */}
-            <TouchableOpacity
-              style={[residentialOwnerStyles.viewMoreButton, { alignSelf: "center", marginTop: 12 }]}
-              onPress={() => toggleExpand(item.id)}
-            >
-              <Text style={residentialOwnerStyles.viewMoreText}>View Less</Text>
-            </TouchableOpacity>
+            <View style={localStyles.expandedActions}>
+              <AdminApprovalControl
+                compact
+                category="jobgiver"
+                id={item.id}
+                status={item.approvalStatus}
+                onApproved={async () => {
+                  await loadData();
+                  setExpandedCards((prev) => ({ ...prev, [item.id]: false }));
+                }}
+              />
+              <TouchableOpacity
+                style={residentialOwnerStyles.viewMoreButton}
+                onPress={() => toggleExpand(item.id)}
+              >
+                <Text style={residentialOwnerStyles.viewMoreText}>View Less</Text>
+              </TouchableOpacity>
+            </View>
           </View>
         )}
       </View>
@@ -531,6 +536,12 @@ export default function JobGiverAdminPage() {
 }
 
 const localStyles = StyleSheet.create({
+  expandedActions: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginTop: 12,
+  },
   topBar: {
     flexDirection: "row",
     justifyContent: "space-between",

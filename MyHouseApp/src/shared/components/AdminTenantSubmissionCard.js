@@ -1,8 +1,7 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { View, Text, TouchableOpacity } from "react-native";
-import { useNavigation } from "@react-navigation/native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import adminStyles from "../../styles/admin/adminStyles";
-import { navigateToOwnerProperty } from "../admin/adminNavigation";
 
 const DetailRow = ({ label, value }) => (
   <View style={adminStyles.detailRow}>
@@ -17,12 +16,28 @@ const AdminTenantSubmissionCard = ({
   propertySectionTitle = "Property Details",
   propertyFields = [],
 }) => {
-  const navigation = useNavigation();
-  const propertyId = item?.propertyId;
-  const hasProperty = propertyId != null && propertyId !== "";
+  const statusKey = `adminTenantDone:${ownerCategory}:${item?.tenantId ?? "unknown"}`;
+  const [isDone, setIsDone] = useState(false);
 
-  const handleViewProperty = () => {
-    navigateToOwnerProperty(navigation, ownerCategory, propertyId);
+  useEffect(() => {
+    let active = true;
+    AsyncStorage.getItem(statusKey)
+      .then((value) => {
+        if (active) setIsDone(value === "done");
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [statusKey]);
+
+  const markDone = async () => {
+    setIsDone(true);
+    try {
+      await AsyncStorage.setItem(statusKey, "done");
+    } catch (error) {
+      console.warn("[AdminTenantSubmissionCard] Could not save done status:", error);
+    }
   };
 
   return (
@@ -47,26 +62,39 @@ const AdminTenantSubmissionCard = ({
 
       <View style={adminStyles.cardSection}>
         <Text style={adminStyles.sectionTitle}>{propertySectionTitle}</Text>
-        {hasProperty ? (
-          <>
-            {propertyFields.map((row) => (
-              <DetailRow key={row.label} label={row.label} value={row.value} />
-            ))}
-            <TouchableOpacity style={adminStyles.viewPropertyBtn} onPress={handleViewProperty}>
-              <Text style={adminStyles.viewPropertyBtnText}>View Property</Text>
-            </TouchableOpacity>
-          </>
-        ) : (
-          <>
-            <Text style={adminStyles.noPropertyText}>No property associated</Text>
-            <TouchableOpacity
-              style={[adminStyles.viewPropertyBtn, adminStyles.viewPropertyBtnDisabled]}
-              disabled
-            >
-              <Text style={adminStyles.viewPropertyBtnText}>View Property</Text>
-            </TouchableOpacity>
-          </>
-        )}
+        {propertyFields.map((row) => (
+          <DetailRow key={row.label} label={row.label} value={row.value} />
+        ))}
+        <DetailRow label="Owner Name:" value={item?.ownerName} />
+        <DetailRow label="Owner Phone:" value={item?.ownerPhone || item?.ownerContact || item?.contactNo} />
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 10 }}>
+          <View
+            style={{
+              backgroundColor: isDone ? "#dcfce7" : "#fef3c7",
+              borderColor: isDone ? "#16a34a" : "#d97706",
+              borderWidth: 1,
+              borderRadius: 14,
+              paddingHorizontal: 12,
+              paddingVertical: 7,
+            }}
+          >
+            <Text style={{ color: isDone ? "#166534" : "#92400e", fontWeight: "800" }}>
+              {isDone ? "Done" : "Pending"}
+            </Text>
+          </View>
+          <TouchableOpacity
+            style={{
+              backgroundColor: isDone ? "#16a34a" : adminStyles.viewPropertyBtn.backgroundColor,
+              paddingVertical: 10,
+              paddingHorizontal: 22,
+              borderRadius: 14,
+            }}
+            onPress={markDone}
+            disabled={isDone}
+          >
+            <Text style={{ color: "#fff", fontSize: 15, fontWeight: "800" }}>{isDone ? "Completed" : "Done"}</Text>
+          </TouchableOpacity>
+        </View>
       </View>
     </View>
   );

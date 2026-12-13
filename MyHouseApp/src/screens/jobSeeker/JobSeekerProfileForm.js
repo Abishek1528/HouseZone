@@ -312,11 +312,7 @@ export default function JobSeekerProfileForm() {
   };
 
   const handleBack = () => {
-    if (currentStep === 1) {
-      navigation.goBack();
-    } else {
-      setCurrentStep(1);
-    }
+    navigation.goBack();
   };
 
   const handleSubmit = async (paymentMethod) => {
@@ -368,7 +364,7 @@ export default function JobSeekerProfileForm() {
           [
             {
               text: "OK",
-              onPress: () => navigation.navigate("JobSeeker"),
+              onPress: () => navigation.goBack(),
             },
           ],
           { cancelable: false }
@@ -380,7 +376,7 @@ export default function JobSeekerProfileForm() {
           [
             {
               text: "OK",
-              onPress: () => navigation.navigate("JobSeeker"),
+              onPress: () => navigation.goBack(),
             },
           ],
           { cancelable: false }
@@ -553,7 +549,12 @@ export default function JobSeekerProfileForm() {
     >
       <StatusBar barStyle="light-content" backgroundColor="#0f213d" />
 
-      <OwnerFormHeader title="Add My Profile" step={currentStep} maxSteps={MAX_STEPS} dark={dark} />
+      <OwnerFormHeader
+        title="Add My Profile"
+        step={currentStep}
+        maxSteps={MAX_STEPS}
+        dark={dark}
+      />
 
       <ScrollView
         style={{ flex: 1 }}

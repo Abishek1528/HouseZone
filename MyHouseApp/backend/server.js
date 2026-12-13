@@ -188,6 +188,26 @@ const runJobSeekerProfileAutoMigrations = async () => {
   }
 };
 
+const runJobSeekerNotificationsAutoMigration = async () => {
+  try {
+    await pool.execute(`
+      CREATE TABLE IF NOT EXISTS jobseeker_notifications (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        recipient_mobile VARCHAR(20) NOT NULL,
+        type VARCHAR(50) NOT NULL,
+        title VARCHAR(255) NOT NULL,
+        message TEXT NOT NULL,
+        company_name VARCHAR(255),
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_jobseeker_notifications_recipient_created (recipient_mobile, created_at)
+      )
+    `);
+    console.log('[auto-migrate] Job seeker notifications table verified.');
+  } catch (error) {
+    console.error('[auto-migrate] Could not create job seeker notifications table:', error?.message || error?.code);
+  }
+};
+
 const startServer = async () => {
   try {
     await checkConnection();
@@ -195,6 +215,7 @@ const startServer = async () => {
     await runResidentialParkingAutoMigrations();
     await runBusinessLocationAutoMigration();
     await runJobSeekerProfileAutoMigrations();
+    await runJobSeekerNotificationsAutoMigration();
     await runImageColumnAutoMigrations();
     if (isCloudinaryConfigured()) {
       console.log('[Cloudinary] Cloudinary image storage configured.');

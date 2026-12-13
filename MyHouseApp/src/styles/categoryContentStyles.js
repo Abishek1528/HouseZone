@@ -78,11 +78,14 @@ const categoryContentStyles = StyleSheet.create({
     alignSelf: 'flex-start',
   },
   button: {
-    paddingVertical: 12,
-    paddingHorizontal: 15,
+    flex: 1,
+    minWidth: 120,
+    minHeight: 48,
+    paddingVertical: 10,
+    paddingHorizontal: 10,
     borderRadius: 5,
-    minWidth: 90,
     alignItems: 'center',
+    justifyContent: 'center',
   },
   primaryButton: {
     backgroundColor: '#4A90E2',
@@ -97,6 +100,8 @@ const categoryContentStyles = StyleSheet.create({
     color: 'white',
     fontWeight: 'bold',
     fontSize: 15,
+    textAlign: 'center',
+    flexShrink: 1,
   },
   progressContainer: {
     padding: 8,
@@ -151,7 +156,10 @@ const categoryContentStyles = StyleSheet.create({
   },
   buttonRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
+    width: '100%',
+    gap: 10,
     marginTop: 15,
     width: '100%',
   },

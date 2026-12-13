@@ -134,13 +134,7 @@ export default function AddJobGiver() {
     setStep((prev) => Math.min(prev + 1, MAX_STEPS));
   };
 
-  const handleBack = () => {
-    if (step > 1) {
-      setStep((prev) => prev - 1);
-      return;
-    }
-    navigation.goBack();
-  };
+  const handleBack = () => navigation.goBack();
 
   const handleSubmit = async (paymentMethod) => {
     if (!validateStep3(formData)) return;
@@ -220,7 +214,7 @@ export default function AddJobGiver() {
               setPaymentModalVisible(false);
               setFormData(initialFormData);
               setStep(1);
-              navigation.navigate("JobGiver");
+              navigation.goBack();
             },
           },
         ],
@@ -255,7 +249,12 @@ export default function AddJobGiver() {
     >
       <StatusBar barStyle="light-content" backgroundColor="#0f213d" />
 
-      <OwnerFormHeader title="Job Giver" step={step} maxSteps={MAX_STEPS} dark={dark} />
+      <OwnerFormHeader
+        title="Job Giver"
+        step={step}
+        maxSteps={MAX_STEPS}
+        dark={dark}
+      />
 
       <ScrollView
         style={{ flex: 1 }}

@@ -141,26 +141,10 @@ export default function Login() {
       
       <View style={loginStyles.headerSection}>
         <Animated.View style={{ opacity: fadeAnim1, transform: [{ translateY: slideAnim1 }] }}>
-          <Text style={loginStyles.headerTitle}>Hello</Text>
-          <Text style={loginStyles.headerSubtitle}>Welcome Back!</Text>
-          <View style={{ marginTop: 15 }}>
-            <View style={{ 
-              backgroundColor: 'rgba(255,255,255,0.1)', 
-              padding: 12, 
-              borderRadius: 15,
-              borderLeftWidth: 4,
-              borderLeftColor: '#fff',
-            }}>
-              <Text style={{ 
-                fontSize: 14, 
-                color: '#e2e8f0', 
-                lineHeight: 22,
-                fontWeight: '500',
-              }}>
-                Rent Smarter. Live Easier. Login to continue.
-              </Text>
-            </View>
-          </View>
+          <Text style={loginStyles.headerTitle}>Welcome back!</Text>
+          <Text style={loginStyles.headerSubtitle}>
+            We’re glad you’re here. Let’s find a place that feels like home.
+          </Text>
         </Animated.View>
       </View>
       

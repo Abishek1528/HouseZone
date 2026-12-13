@@ -15,8 +15,8 @@ const homeContentStyles = StyleSheet.create({
   },
   headerSection: {
     backgroundColor: '#1e3a5f',
-    paddingTop: verticalScale(isTablet() ? 40 : 30),
-    paddingBottom: verticalScale(isTablet() ? 60 : 40),
+    paddingTop: verticalScale(isTablet() ? 28 : 20),
+    paddingBottom: verticalScale(isTablet() ? 36 : 24),
     paddingHorizontal: scale(20),
     alignItems: 'flex-start',
     borderBottomLeftRadius: scale(35),
@@ -37,7 +37,7 @@ const homeContentStyles = StyleSheet.create({
   middle: {
     flex: 1,
     paddingHorizontal: scale(16),
-    marginTop: verticalScale(-30),
+    paddingTop: verticalScale(8),
   },
   row: {
     flexDirection: 'row',

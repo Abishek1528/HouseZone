@@ -1,13 +1,18 @@
 import React from "react";
 import { View, Text } from "react-native";
 import { getOwnerFormStyles } from "../../styles/ownerFormStyles";
+import PageBackButton from "./PageBackButton";
 
-const OwnerFormHeader = ({ title, step, maxSteps, dark }) => {
+const OwnerFormHeader = ({ title, step, maxSteps, dark, onBack }) => {
   const ofs = getOwnerFormStyles({}, dark);
 
   return (
-    <View style={ofs.headerSection}>
-      <Text style={ofs.headerTitle}>{title}</Text>
+    <View style={[ofs.headerSection, { flexGrow: 0, flexShrink: 0, alignSelf: "stretch" }]}>
+      <View style={[ofs.headerTitleRow, { flexDirection: "row", alignItems: "center", width: "100%" }]}>
+        <PageBackButton onPress={onBack} />
+        <Text style={[ofs.headerTitle, { flex: 1, flexShrink: 1 }]}>{title}</Text>
+        <View style={[ofs.headerTitleSpacer, { width: 42, height: 42 }]} />
+      </View>
       <Text style={ofs.headerSubtitle}>
         Fill in the details below to list your property
       </Text>
@@ -20,7 +25,7 @@ const OwnerFormHeader = ({ title, step, maxSteps, dark }) => {
 
           return (
             <React.Fragment key={stepNumber}>
-              <View style={ofs.stepNode}>
+              <View style={[ofs.stepNode, { minWidth: 32 }]}>
                 <View
                   style={[
                     ofs.stepCircle,
@@ -37,15 +42,6 @@ const OwnerFormHeader = ({ title, step, maxSteps, dark }) => {
                     {stepNumber}
                   </Text>
                 </View>
-                <Text
-                  style={[
-                    ofs.stepNodeLabel,
-                    isActive && ofs.stepNodeLabelActive,
-                    isCompleted && ofs.stepNodeLabelDone,
-                  ]}
-                >
-                  Step {stepNumber}
-                </Text>
               </View>
 
               {stepNumber < maxSteps ? (

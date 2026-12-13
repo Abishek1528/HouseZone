@@ -127,6 +127,28 @@ export default function JobGiverJobSeekers() {
 
   const listHeader = () => (
     <View style={propertyListStyles.content}>
+      {!loading && applicants.length > 0 ? (
+        <View
+          accessibilityRole="summary"
+          style={{
+            backgroundColor: dark ? '#173b2b' : '#ecfdf5',
+            borderColor: '#27ae60',
+            borderWidth: 1,
+            borderLeftWidth: 4,
+            borderRadius: 10,
+            padding: 14,
+            marginBottom: 14,
+          }}
+        >
+          <Text style={{ color: dark ? '#bbf7d0' : '#166534', fontSize: 15, fontWeight: '700' }}>
+            🔔 Application received
+          </Text>
+          <Text style={{ color: tps.colors.text, fontSize: 14, marginTop: 4 }}>
+            {applicants.length} {applicants.length === 1 ? 'person has' : 'people have'} applied to your company. Review their profiles below.
+          </Text>
+        </View>
+      ) : null}
+
       <View style={propertyListStyles.titleRow}>
         <Text style={tps.pageTitle}>Applicants to Your Company</Text>
       </View>

@@ -30,7 +30,7 @@ export default function ResidentialTenantPage() {
     <View style={adminStyles.screen}>
       <AdminPageHeader
         title="Residential Tenants"
-        subtitle="Review tenant submissions and open the linked property"
+        subtitle="Review tenant submissions and owner contact details"
       />
       <ScrollView style={adminStyles.body} contentContainerStyle={adminStyles.scrollContent}>
         {loading ? (

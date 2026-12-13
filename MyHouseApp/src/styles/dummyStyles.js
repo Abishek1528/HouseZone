@@ -7,8 +7,8 @@ const dummyStyles = StyleSheet.create({
   },
   headerSection: {
     backgroundColor: '#1e3a5f',
-    paddingTop: 50,
-    paddingBottom: 90,
+    paddingTop: 28,
+    paddingBottom: 40,
     paddingHorizontal: 30,
     alignItems: 'flex-start',
     borderBottomLeftRadius: 40,
