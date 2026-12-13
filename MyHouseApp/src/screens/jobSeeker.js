@@ -220,7 +220,7 @@ export default function JobSeeker() {
           const count = Array.isArray(applications) ? applications.length : 0;
           setHasApplications(count > 0);
           try {
-            const notifications = await getJobSeekerNotifications(storedMobile);
+            const notifications = await getJobSeekerNotifications(storedMobile, true);
             setApplicationCount(Array.isArray(notifications) ? notifications.length : count);
           } catch (notificationError) {
             setApplicationCount(count);

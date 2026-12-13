@@ -9,7 +9,9 @@ const validateMachineryForm = (formData) => {
   // Validate Step 1 fields
   if (!formData.name || !formData.doorNo || !formData.street || !formData.pincode || 
       !formData.area || !formData.city || !formData.contactNo) {
-    Alert.alert("Validation Error", "Please fill in all required address fields");
+    const labels = { name: "Name", doorNo: "Door Number", street: "Street", pincode: "Pincode", area: "Area", city: "City", contactNo: "Contact Number" };
+    const missing = Object.keys(labels).find((field) => !formData[field]);
+    Alert.alert("Validation Error", `Please fill: ${labels[missing]}`);
     return false;
   }
 
@@ -29,7 +31,8 @@ const validateMachineryForm = (formData) => {
   for (let i = 0; i < formData.machinery.length; i++) {
     const machinery = formData.machinery[i];
     if (!machinery.type || !machinery.name || !machinery.model) {
-      Alert.alert("Validation Error", `Please fill in all required fields for machinery ${i + 1}`);
+      const missing = [{ key: "type", label: "Type" }, { key: "name", label: "Name" }, { key: "model", label: "Model" }].find(({ key }) => !machinery[key]);
+      Alert.alert("Validation Error", `Please fill: Machinery ${i + 1} ${missing.label}`);
       return false;
     }
   }

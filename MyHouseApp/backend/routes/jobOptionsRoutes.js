@@ -21,6 +21,24 @@ const DEFAULT_JOB_AREAS = [
   'Chidambaram Town'
 ];
 
+const DEFAULT_FORM_OPTIONS = {
+  residential: {
+    area: ['Vandigate', 'Ammapettai', 'Omakulam', 'Anamalai Nagar', 'Chidambaram Town'],
+    busStop: ['Vandigate', 'Main Busstand', 'Kanjithotimunai', 'Depo', 'South Car Street', 'N/A'],
+    school: ['Kamraj Matric', 'Kamraj CBSE', 'Raghavendra CBSE', 'Edison', 'Oxford', 'Kamraj Main', 'Venus Matric', 'N/A'],
+    shoppingMall: ['National', 'Noothanam', 'Metro Hyper Mall', 'VK Mart', 'Asian', 'N/A'],
+    bank: ['Indian', 'HDFC', 'Canara', 'Central', 'SBI', 'N/A']
+  },
+  business: {
+    area: ['Vandigate', 'Ammapettai', 'Omakulam', 'Anamalai Nagar', 'Chidambaram Town'],
+    busStop: ['Vandigate', 'Main Busstand', 'Kanjithotimunai', 'Depo', 'South Car Street', 'N/A'],
+    bank: ['Indian', 'HDFC', 'Canara', 'Central', 'SBI', 'N/A']
+  },
+  job: { area: DEFAULT_JOB_AREAS },
+  vehicles: { area: ['Vandigate', 'Ammapettai', 'Omakulam', 'Anamalai Nagar', 'Chidambaram Town'] },
+  machinery: { area: ['Vandigate', 'Ammapettai', 'Omakulam', 'Anamalai Nagar', 'Chidambaram Town'] }
+};
+
 let tablesInitialized = false;
 
 // Ensure tables exist and seed defaults
@@ -55,6 +73,30 @@ const ensureTables = async () => {
       try {
         await pool.execute('INSERT IGNORE INTO job_areas (name) VALUES (?)', [area]);
       } catch (_) {}
+    }
+
+    await pool.execute(`
+      CREATE TABLE IF NOT EXISTS form_options (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        category VARCHAR(50) NOT NULL,
+        option_type VARCHAR(50) NOT NULL,
+        name VARCHAR(255) NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE KEY form_option_unique (category, option_type, name)
+      )
+    `);
+
+    for (const [category, types] of Object.entries(DEFAULT_FORM_OPTIONS)) {
+      for (const [optionType, names] of Object.entries(types)) {
+        for (const name of names) {
+          try {
+            await pool.execute(
+              'INSERT IGNORE INTO form_options (category, option_type, name) VALUES (?, ?, ?)',
+              [category, optionType, name]
+            );
+          } catch (_) {}
+        }
+      }
     }
 
     tablesInitialized = true;
@@ -154,6 +196,10 @@ router.post('/job-options/areas', async (req, res) => {
     }
 
     const [result] = await pool.execute('INSERT INTO job_areas (name) VALUES (?)', [trimmedName]);
+    await pool.execute(
+      'INSERT IGNORE INTO form_options (category, option_type, name) VALUES (?, ?, ?)',
+      ['job', 'area', trimmedName]
+    );
     res.status(201).json({
       id: result.insertId,
       name: trimmedName,
@@ -170,11 +216,89 @@ router.delete('/job-options/areas/:id', async (req, res) => {
   try {
     await ensureTables();
     const { id } = req.params;
+    const [areaRows] = await pool.execute('SELECT name FROM job_areas WHERE id = ?', [id]);
     await pool.execute('DELETE FROM job_areas WHERE id = ?', [id]);
+    if (areaRows[0]?.name) {
+      await pool.execute(
+        'DELETE FROM form_options WHERE category = ? AND option_type = ? AND name = ?',
+        ['job', 'area', areaRows[0].name]
+      );
+    }
     res.status(200).json({ message: 'Area deleted successfully' });
   } catch (error) {
     console.error('Error deleting job area:', error);
     res.status(500).json({ message: 'Failed to delete area', error: error.message });
+  }
+});
+
+router.get('/form-options/:category/:optionType', async (req, res) => {
+  try {
+    await ensureTables();
+    const category = String(req.params.category || '').trim().toLowerCase();
+    const optionType = String(req.params.optionType || '').trim();
+    const [rows] = await pool.execute(
+      'SELECT id, name FROM form_options WHERE LOWER(category) = ? AND option_type = ? ORDER BY id ASC',
+      [category, optionType]
+    );
+    if (!rows || rows.length === 0) {
+      const defaults = DEFAULT_FORM_OPTIONS[category]?.[optionType] || [];
+      return res.status(200).json(defaults.map((name, index) => ({ id: index + 1, name })));
+    }
+    res.status(200).json(rows);
+  } catch (error) {
+    console.error('Error fetching form options:', error);
+    res.status(500).json({ message: 'Failed to fetch form options' });
+  }
+});
+
+router.post('/form-options/:category/:optionType', async (req, res) => {
+  try {
+    await ensureTables();
+    const category = String(req.params.category || '').trim().toLowerCase();
+    const optionType = String(req.params.optionType || '').trim();
+    const name = String(req.body?.name || '').trim();
+    if (!name) return res.status(400).json({ message: 'Option name is required' });
+
+    const [existing] = await pool.execute(
+      'SELECT id, name FROM form_options WHERE LOWER(category) = ? AND option_type = ? AND LOWER(name) = LOWER(?)',
+      [category, optionType, name]
+    );
+    if (existing.length > 0) {
+      return res.status(409).json({ message: 'This option already exists', item: existing[0] });
+    }
+
+    const [result] = await pool.execute(
+      'INSERT INTO form_options (category, option_type, name) VALUES (?, ?, ?)',
+      [category, optionType, name]
+    );
+    if (category === 'job' && optionType === 'area') {
+      await pool.execute('INSERT IGNORE INTO job_areas (name) VALUES (?)', [name]);
+    }
+    res.status(201).json({ id: result.insertId, name, category, optionType });
+  } catch (error) {
+    console.error('Error adding form option:', error);
+    res.status(500).json({ message: 'Failed to add form option' });
+  }
+});
+
+router.delete('/form-options/:category/:optionType/:id', async (req, res) => {
+  try {
+    await ensureTables();
+    const [optionRows] = await pool.execute(
+      'SELECT name FROM form_options WHERE id = ?',
+      [req.params.id]
+    );
+    await pool.execute(
+      'DELETE FROM form_options WHERE id = ? AND LOWER(category) = ? AND option_type = ?',
+      [req.params.id, String(req.params.category).toLowerCase(), req.params.optionType]
+    );
+    if (String(req.params.category).toLowerCase() === 'job' && req.params.optionType === 'area' && optionRows[0]?.name) {
+      await pool.execute('DELETE FROM job_areas WHERE name = ?', [optionRows[0].name]);
+    }
+    res.status(200).json({ message: 'Form option deleted successfully' });
+  } catch (error) {
+    console.error('Error deleting form option:', error);
+    res.status(500).json({ message: 'Failed to delete form option' });
   }
 });
 

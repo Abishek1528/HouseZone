@@ -548,10 +548,28 @@ router.get('/jobseeker/applications/:mobileNumber', async (req, res) => {
 router.get('/jobseeker/notifications/:mobileNumber', async (req, res) => {
   try {
     const { mobileNumber } = req.params;
+    const unreadOnly = String(req.query.unread || '').toLowerCase() === 'true';
+    try {
+      await pool.execute(
+        `ALTER TABLE jobseeker_notifications
+         ADD COLUMN IF NOT EXISTS is_read TINYINT(1) NOT NULL DEFAULT 0`
+      );
+    } catch (_) {
+      const [columns] = await pool.execute(
+        `SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'jobseeker_notifications' AND COLUMN_NAME = 'is_read'`
+      );
+      if (columns.length === 0) {
+        await pool.execute(
+          `ALTER TABLE jobseeker_notifications ADD COLUMN is_read TINYINT(1) NOT NULL DEFAULT 0`
+        );
+      }
+    }
+    const readFilter = unreadOnly ? ' AND is_read = 0' : '';
     const [rows] = await pool.execute(
-      `SELECT id, type, title, message, company_name AS companyName, created_at AS createdAt
+      `SELECT id, type, title, message, company_name AS companyName, is_read AS isRead, created_at AS createdAt
        FROM jobseeker_notifications
-       WHERE recipient_mobile = ?
+       WHERE recipient_mobile = ?${readFilter}
        ORDER BY created_at DESC`,
       [mobileNumber]
     );
@@ -559,6 +577,20 @@ router.get('/jobseeker/notifications/:mobileNumber', async (req, res) => {
   } catch (error) {
     console.error('Error fetching job seeker notifications:', error);
     res.status(500).json({ message: 'Error fetching notifications', error: error.message });
+  }
+});
+
+router.post('/jobseeker/notifications/:mobileNumber/read', async (req, res) => {
+  try {
+    const { mobileNumber } = req.params;
+    await pool.execute(
+      `UPDATE jobseeker_notifications SET is_read = 1 WHERE recipient_mobile = ?`,
+      [mobileNumber]
+    );
+    res.status(200).json({ message: 'Notifications marked as read' });
+  } catch (error) {
+    console.error('Error marking job seeker notifications as read:', error);
+    res.status(500).json({ message: 'Error marking notifications as read' });
   }
 });
 

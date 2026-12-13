@@ -30,7 +30,15 @@ const validateStep1 = (formData) => {
   const required = ["ownerName", "shopName", "shopType", "area", "city", "contact"];
   for (const field of required) {
     if (!String(formData[field] || "").trim()) {
-      Alert.alert("Validation Error", `Please fill in all required fields in Page 1.`);
+      const labels = {
+        ownerName: "Owner Name",
+        shopName: "Company Name",
+        shopType: "Company Type",
+        area: "Area/Village",
+        city: "Town/City",
+        contact: "Contact",
+      };
+      Alert.alert("Validation Error", `Please fill: ${labels[field]}`);
       return false;
     }
   }
@@ -45,7 +53,17 @@ const validateStep2 = (formData) => {
   const required = ["jobTitle", "employmentType", "age", "gender", "education", "experienceYear", "workStartTime", "workEndTime"];
   for (const field of required) {
     if (!String(formData[field] || "").trim()) {
-      Alert.alert("Validation Error", "Please fill in all required fields in Page 2.");
+      const labels = {
+        jobTitle: "Job Title",
+        employmentType: "Employment Type",
+        age: "Age Requirement",
+        gender: "Gender Requirement",
+        education: "Education Requirement",
+        experienceYear: "Experience",
+        workStartTime: "Work Start Time",
+        workEndTime: "Work End Time",
+      };
+      Alert.alert("Validation Error", `Please fill: ${labels[field]}`);
       return false;
     }
   }

@@ -49,7 +49,6 @@ const FOUR_WHEELER_PARKING_OPTIONS = [
 
 const Step2Details = ({ formData, handleInputChange, colors, dark }) => {
   const ofs = getOwnerFormStyles(colors, dark);
-
   return (
     <OwnerFormCard
       title="Residential Details"
@@ -246,6 +245,7 @@ const Step2Details = ({ formData, handleInputChange, colors, dark }) => {
           dark={dark}
           collapsible
         />
+
     </OwnerFormCard>
   );
 };

@@ -27,7 +27,8 @@ const validateStep1 = (formData) => {
   const required = ["fullName", "mobileNumber", "age", "gender", "street", "area", "city"];
   for (const field of required) {
     if (!String(formData[field] || "").trim()) {
-      Alert.alert("Validation Error", "Please fill in all required personal details in Step 1.");
+      const labels = { fullName: "Full Name", mobileNumber: "Mobile Number", age: "Age", gender: "Gender", street: "Street", area: "Area", city: "City" };
+      Alert.alert("Validation Error", `Please fill: ${labels[field]}`);
       return false;
     }
   }
@@ -47,7 +48,8 @@ const validateStep2 = (formData) => {
   const required = ["experience", "education", "canJoinImmediately"];
   for (const field of required) {
     if (!String(formData[field] || "").trim()) {
-      Alert.alert("Validation Error", "Please fill in all required job details in Step 2.");
+      const labels = { experience: "Experience", education: "Education", canJoinImmediately: "Availability" };
+      Alert.alert("Validation Error", `Please fill: ${labels[field]}`);
       return false;
     }
   }
@@ -55,7 +57,8 @@ const validateStep2 = (formData) => {
     const experienceRequired = ["experienceYears", "lastWorkingShop", "addExperience"];
     for (const field of experienceRequired) {
       if (!String(formData[field] || "").trim()) {
-        Alert.alert("Validation Error", "Please fill in all experience details as you are experienced.");
+        const labels = { experienceYears: "Experience Years", lastWorkingShop: "Last Working Place", addExperience: "Experience Field" };
+        Alert.alert("Validation Error", `Please fill: ${labels[field]}`);
         return false;
       }
     }

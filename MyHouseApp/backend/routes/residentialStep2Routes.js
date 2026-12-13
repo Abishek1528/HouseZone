@@ -36,7 +36,16 @@ router.post('/residential/step2', async (req, res) => {
       bathroom2Access,
       bathroom3Access,
       floorNo,
-      bedrooms
+      bedrooms,
+      streetSizeBreadth,
+      nearbyBusStop,
+      busStopDistance,
+      nearbySchool,
+      schoolDistance,
+      nearbyShoppingMall,
+      shoppingMallDistance,
+      nearbyBank,
+      bankDistance
     } = req.body;
 
     // Helper functions for safe parsing
@@ -166,6 +175,40 @@ router.post('/residential/step2', async (req, res) => {
           );
         }
       }
+    }
+
+    if (streetSizeBreadth !== undefined) {
+      const streetSize = Number(streetSizeBreadth);
+      const amenityDistance = (name, distance) =>
+        String(name || '').trim().toLowerCase() === 'n/a' ? null : Number(distance);
+      await connection.execute(
+        `INSERT INTO location
+          (roNo, street_breadth, bus_stop, bus_stop_distance, school, school_distance,
+           shopping_mall, shopping_mall_distance, bank, bank_distance)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON DUPLICATE KEY UPDATE
+          street_breadth = VALUES(street_breadth),
+          bus_stop = VALUES(bus_stop),
+          bus_stop_distance = VALUES(bus_stop_distance),
+          school = VALUES(school),
+          school_distance = VALUES(school_distance),
+          shopping_mall = VALUES(shopping_mall),
+          shopping_mall_distance = VALUES(shopping_mall_distance),
+          bank = VALUES(bank),
+          bank_distance = VALUES(bank_distance)`,
+        [
+          roNo,
+          streetSize,
+          nearbyBusStop || null,
+          amenityDistance(nearbyBusStop, busStopDistance),
+          nearbySchool || null,
+          amenityDistance(nearbySchool, schoolDistance),
+          nearbyShoppingMall || null,
+          amenityDistance(nearbyShoppingMall, shoppingMallDistance),
+          nearbyBank || null,
+          amenityDistance(nearbyBank, bankDistance),
+        ]
+      );
     }
 
     await connection.commit();

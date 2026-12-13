@@ -9,7 +9,9 @@ const validateVehiclesForm = (formData) => {
   // Validate Step 1 fields
   if (!formData.name || !formData.doorNo || !formData.street || !formData.pincode || 
       !formData.area || !formData.city || !formData.contactNo) {
-    Alert.alert("Validation Error", "Please fill in all required address fields");
+    const labels = { name: "Name", doorNo: "Door Number", street: "Street", pincode: "Pincode", area: "Area", city: "City", contactNo: "Contact Number" };
+    const missing = Object.keys(labels).find((field) => !formData[field]);
+    Alert.alert("Validation Error", `Please fill: ${labels[missing]}`);
     return false;
   }
 
@@ -30,7 +32,11 @@ const validateVehiclesForm = (formData) => {
     const vehicle = formData.vehicles[i];
     if (!vehicle.type || !vehicle.name || !vehicle.model || !vehicle.seatCapacity || 
         !vehicle.fuelType) {
-      Alert.alert("Validation Error", `Please fill in all required fields for vehicle ${i + 1}`);
+      const missing = [
+        ["type", "Type"], ["name", "Name"], ["model", "Model"],
+        ["seatCapacity", "Seat Capacity"], ["fuelType", "Fuel Type"],
+      ].find(([key]) => !vehicle[key]);
+      Alert.alert("Validation Error", `Please fill: Vehicle ${i + 1} ${missing[1]}`);
       return false;
     }
   }

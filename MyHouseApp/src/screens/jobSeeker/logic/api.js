@@ -48,8 +48,15 @@ export const getJobSeekerApplications = async (mobileNumber) => {
   return handleFetchRequest(`${API_BASE_URL}/jobseeker/applications/${mobileNumber}`);
 };
 
-export const getJobSeekerNotifications = async (mobileNumber) => {
-  return handleFetchRequest(`${API_BASE_URL}/jobseeker/notifications/${mobileNumber}`);
+export const getJobSeekerNotifications = async (mobileNumber, unreadOnly = false) => {
+  const suffix = unreadOnly ? '?unread=true' : '';
+  return handleFetchRequest(`${API_BASE_URL}/jobseeker/notifications/${mobileNumber}${suffix}`);
+};
+
+export const markJobSeekerNotificationsRead = async (mobileNumber) => {
+  return handleFetchRequest(`${API_BASE_URL}/jobseeker/notifications/${mobileNumber}/read`, {
+    method: 'POST',
+  });
 };
 
 export const saveJobSeeker = async (data) => {
@@ -125,6 +132,7 @@ export default {
   getJobSeekerById,
   getJobSeekerApplications,
   getJobSeekerNotifications,
+  markJobSeekerNotificationsRead,
   saveJobSeeker,
   saveJobSeekerProfile,
   getJobSeekerProfile,

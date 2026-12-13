@@ -212,7 +212,10 @@ export default function JobGiver() {
             return;
           }
           const applicants = await getJobSeekers(jobGiverId);
-          setApplicantCount(Array.isArray(applicants) ? applicants.length : 0);
+          const pendingCount = Array.isArray(applicants)
+            ? applicants.filter((applicant) => !applicant.status || String(applicant.status).toLowerCase() === 'pending').length
+            : 0;
+          setApplicantCount(pendingCount);
         })
         .catch((error) => {
           console.warn('[JobGiver] Could not load applicant count:', error);

@@ -105,6 +105,32 @@ router.post('/business/step2', async (req, res) => {
       const sql = `INSERT INTO ${tableName} (${insertCols.join(', ')}) VALUES (${placeholders})`;
       await connection.execute(sql, insertVals);
     }
+
+    if (payload.streetSizeBreadth !== undefined) {
+      const streetSize = Number(payload.streetSizeBreadth);
+      const busUnavailable = String(payload.nearbyBusStop || '').trim().toLowerCase() === 'n/a';
+      const bankUnavailable = String(payload.nearbyBank || '').trim().toLowerCase() === 'n/a';
+      await connection.execute(
+        `INSERT INTO businesslocation
+          (businessownerdet_id, street_breadth, bus_stop, bus_stop_distance, bank, bank_distance)
+         VALUES (?, ?, ?, ?, ?, ?)
+         ON DUPLICATE KEY UPDATE
+          street_breadth = VALUES(street_breadth),
+          bus_stop = VALUES(bus_stop),
+          bus_stop_distance = VALUES(bus_stop_distance),
+          bank = VALUES(bank),
+          bank_distance = VALUES(bank_distance)`,
+        [
+          payload.boNo,
+          streetSize,
+          payload.nearbyBusStop || null,
+          busUnavailable ? null : Number(payload.busStopDistance),
+          payload.nearbyBank || null,
+          bankUnavailable ? null : Number(payload.bankDistance),
+        ]
+      );
+    }
+
     await connection.commit();
 
     res.status(201).json({ message: 'Business step2 saved successfully' });

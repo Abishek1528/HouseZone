@@ -309,3 +309,25 @@ export const deleteJobArea = async (id) => {
   }
 };
 
+export const getFormOptions = async (category, optionType) =>
+  handleFetchRequest(
+    `${API_BASE_URL}/form-options/${encodeURIComponent(category)}/${encodeURIComponent(optionType)}`,
+    { method: 'GET', headers: { 'Content-Type': 'application/json' } }
+  );
+
+export const addFormOption = async (category, optionType, name) =>
+  handleFetchRequest(
+    `${API_BASE_URL}/form-options/${encodeURIComponent(category)}/${encodeURIComponent(optionType)}`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name }),
+    }
+  );
+
+export const deleteFormOption = async (category, optionType, id) =>
+  handleFetchRequest(
+    `${API_BASE_URL}/form-options/${encodeURIComponent(category)}/${encodeURIComponent(optionType)}/${encodeURIComponent(id)}`,
+    { method: 'DELETE' }
+  );
+
