@@ -410,6 +410,18 @@ CREATE TABLE IF NOT EXISTS job_seeker_profiles (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (signup_id) REFERENCES signup(id) ON DELETE SET NULL
 );
+
+CREATE TABLE IF NOT EXISTS jobseeker_notifications (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    recipient_mobile VARCHAR(20) NOT NULL,
+    type VARCHAR(50) NOT NULL,
+    title VARCHAR(255) NOT NULL,
+    message TEXT NOT NULL,
+    company_name VARCHAR(255),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_jobseeker_notifications_recipient_created (recipient_mobile, created_at)
+);
+
 -- 25. job_titles table (master job titles for job forms)
 CREATE TABLE IF NOT EXISTS job_titles (
     id INT AUTO_INCREMENT PRIMARY KEY,

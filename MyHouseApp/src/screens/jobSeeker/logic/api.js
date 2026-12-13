@@ -48,6 +48,10 @@ export const getJobSeekerApplications = async (mobileNumber) => {
   return handleFetchRequest(`${API_BASE_URL}/jobseeker/applications/${mobileNumber}`);
 };
 
+export const getJobSeekerNotifications = async (mobileNumber) => {
+  return handleFetchRequest(`${API_BASE_URL}/jobseeker/notifications/${mobileNumber}`);
+};
+
 export const saveJobSeeker = async (data) => {
   const pic = data?.profilePicture;
   const hasPhotoFile = typeof pic === 'string' && pic.trim() && !/^https?:\/\//i.test(pic.trim());
@@ -120,6 +124,7 @@ export default {
   getJobDetails,
   getJobSeekerById,
   getJobSeekerApplications,
+  getJobSeekerNotifications,
   saveJobSeeker,
   saveJobSeekerProfile,
   getJobSeekerProfile,

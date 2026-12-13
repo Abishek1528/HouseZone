@@ -3,6 +3,7 @@ import { View, Text, ScrollView, StyleSheet, Switch, TouchableOpacity, Alert, St
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { useTheme } from '../context/ThemeContext';
+import PageBackButton from '../shared/components/PageBackButton';
 
 export default function Settings() {
   const navigation = useNavigation();
@@ -32,6 +33,7 @@ export default function Settings() {
       <StatusBar barStyle="light-content" backgroundColor="#183b74" />
 
       <View style={styles.headerArea}>
+        <PageBackButton />
       </View>
 
       <View style={styles.heroCard}>
@@ -156,13 +158,13 @@ const styles = StyleSheet.create({
   },
   headerArea: {
     backgroundColor: '#183b74',
-    paddingTop: 52,
-    paddingBottom: 42,
-    paddingHorizontal: 22,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
     borderBottomLeftRadius: 40,
     borderBottomRightRadius: 80,
     position: 'relative',
     overflow: 'hidden',
+    alignItems: 'flex-start',
   },
   heroCard: {
     backgroundColor: '#fff',

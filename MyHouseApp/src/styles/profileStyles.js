@@ -7,8 +7,8 @@ const profileStyles = StyleSheet.create({
   },
   headerSection: {
     backgroundColor: '#0f213d',
-    paddingTop: 55,
-    paddingBottom: 45,
+    paddingTop: 24,
+    paddingBottom: 24,
     paddingHorizontal: 24,
     borderBottomLeftRadius: 38,
     borderBottomRightRadius: 38,
@@ -18,13 +18,16 @@ const profileStyles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 18,
+    marginBottom: 10,
   },
   headerTitle: {
+    flex: 1,
     fontSize: 32,
     fontWeight: '900',
     color: '#fff',
     letterSpacing: -0.6,
+    textAlign: 'center',
+    marginHorizontal: 8,
   },
   headerSubtitle: {
     fontSize: 15,

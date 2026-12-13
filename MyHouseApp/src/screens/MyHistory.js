@@ -13,6 +13,7 @@ import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import myHistoryStyles, { HISTORY_COLORS } from '../styles/myHistoryStyles';
+import PageBackButton from '../shared/components/PageBackButton';
 import { getMyBookingHistory } from './MyHistory/api';
 
 const CATEGORY_META = {
@@ -261,6 +262,7 @@ export default function MyHistory() {
 
       <View style={myHistoryStyles.headerSection}>
         <View style={myHistoryStyles.headerTopRow}>
+          <PageBackButton style={{ marginRight: 8 }} />
           <View style={myHistoryStyles.headerTitleBlock}>
             <Text style={myHistoryStyles.headerTitle}>My History</Text>
             {isLoggedIn && userName ? (

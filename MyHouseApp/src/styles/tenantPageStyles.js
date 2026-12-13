@@ -10,8 +10,8 @@ const C = OWNER_COLORS;
 export const tenantListStyles = StyleSheet.create({
   pageHeader: {
     backgroundColor: C.headerBg,
-    paddingTop: 8,
-    paddingBottom: 20,
+    paddingTop: 4,
+    paddingBottom: 14,
     paddingHorizontal: 16,
     borderBottomLeftRadius: 22,
     borderBottomRightRadius: 22,
@@ -19,11 +19,21 @@ export const tenantListStyles = StyleSheet.create({
     width: "100%",
   },
   pageHeaderTitle: {
+    flex: 1,
     fontSize: 22,
     fontFamily: typography.fonts.black,
     color: "#fff",
     letterSpacing: -0.4,
     textAlign: "center",
+  },
+  pageHeaderTitleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    width: "100%",
+  },
+  pageHeaderBackSpacer: {
+    width: 42,
+    height: 42,
   },
   pageHeaderSubtitle: {
     fontSize: 13,
@@ -644,21 +654,29 @@ export const getTenantPageStyles = (dark = false) => {
     btnPrimary: {
       flex: 1,
       backgroundColor: C.accent,
-      paddingVertical: 12,
+      minHeight: 48,
+      paddingVertical: 10,
+      paddingHorizontal: 8,
       borderRadius: 14,
       alignItems: "center",
+      justifyContent: "center",
     },
     btnPrimaryText: {
       color: "#fff",
       fontFamily: typography.fonts.bold,
       fontSize: 14,
+      textAlign: "center",
+      flexShrink: 1,
     },
     btnOutline: {
       flex: 1,
       backgroundColor: dark ? "#374151" : C.white,
-      paddingVertical: 12,
+      minHeight: 48,
+      paddingVertical: 10,
+      paddingHorizontal: 8,
       borderRadius: 14,
       alignItems: "center",
+      justifyContent: "center",
       borderWidth: 1.5,
       borderColor: dark ? "#4b5563" : "#94a3b8",
     },
@@ -671,6 +689,8 @@ export const getTenantPageStyles = (dark = false) => {
       color: dark ? "#e5e7eb" : "#64748b",
       fontFamily: typography.fonts.bold,
       fontSize: 14,
+      textAlign: "center",
+      flexShrink: 1,
     },
     input: {
       height: 48,

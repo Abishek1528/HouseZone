@@ -29,15 +29,15 @@ const myHistoryStyles = StyleSheet.create({
   },
   headerSection: {
     backgroundColor: HISTORY_COLORS.headerBg,
-    paddingTop: 48,
-    paddingBottom: 28,
+    paddingTop: 24,
+    paddingBottom: 16,
     paddingHorizontal: 20,
     borderBottomLeftRadius: 28,
     borderBottomRightRadius: 28,
   },
   headerTopRow: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     justifyContent: 'space-between',
     marginBottom: 6,
   },
@@ -119,7 +119,7 @@ const myHistoryStyles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   headerTitle: {
-    fontSize: 28,
+    fontSize: 24,
     fontWeight: '900',
     color: HISTORY_COLORS.white,
     letterSpacing: -0.5,

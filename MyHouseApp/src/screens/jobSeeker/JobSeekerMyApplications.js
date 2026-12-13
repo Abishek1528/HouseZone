@@ -5,7 +5,7 @@ import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { getTenantPageStyles } from '../../styles/tenantPageStyles';
 import TenantPageHeader from '../../shared/components/TenantPageHeader';
 import { useTheme } from '../../context/ThemeContext';
-import { getJobSeekerApplications, deleteJobSeekerApplication } from './logic/api';
+import { getJobSeekerApplications, getJobSeekerNotifications, deleteJobSeekerApplication } from './logic/api';
 
 const formatSalaryForDisplay = (raw) => {
   if (raw == null) return '';
@@ -173,20 +173,35 @@ export default function JobSeekerMyApplications() {
   const { dark } = useTheme();
   const tps = getTenantPageStyles(dark);
   const [applications, setApplications] = useState([]);
+  const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(true);
 
   const fetchApplications = async () => {
+    let storedMobile;
     try {
       setLoading(true);
-      const storedMobile = await AsyncStorage.getItem('jobSeekerMobile');
-      if (storedMobile) {
-        const apps = await getJobSeekerApplications(storedMobile);
-        setApplications(apps);
+      storedMobile = await AsyncStorage.getItem('jobSeekerMobile');
+      if (!storedMobile) {
+        setApplications([]);
+        setNotifications([]);
+        return;
       }
+
+      const apps = await getJobSeekerApplications(storedMobile);
+      setApplications(apps);
     } catch (error) {
-      console.error("Error fetching applications:", error);
+      console.error('Error fetching applications:', error);
+      Alert.alert('Error', error.message || 'Could not load your applications.');
     } finally {
       setLoading(false);
+    }
+
+    try {
+      const seekerNotifications = await getJobSeekerNotifications(storedMobile);
+      setNotifications(seekerNotifications);
+    } catch (error) {
+      console.error('Error fetching job seeker notifications:', error);
+      Alert.alert('Notifications unavailable', error.message || 'Could not load your notifications.');
     }
   };
 
@@ -252,6 +267,33 @@ export default function JobSeekerMyApplications() {
             <Text style={{ color: tps.colors.primary, fontWeight: '600' }}>← Back to Jobs</Text>
           </TouchableOpacity>
         </View>
+
+        {notifications.map((notification) => (
+          <View
+            key={notification.id}
+            style={{
+              backgroundColor: dark ? '#173b2b' : '#ecfdf5',
+              borderColor: '#27ae60',
+              borderWidth: 1,
+              borderLeftWidth: 4,
+              borderRadius: 10,
+              padding: 14,
+              marginBottom: 12
+            }}
+          >
+            <Text style={{ color: dark ? '#bbf7d0' : '#166534', fontSize: 15, fontWeight: '700', marginBottom: 4 }}>
+              🔔 {notification.title}
+            </Text>
+            <Text style={{ color: tps.colors.text, fontSize: 14 }}>
+              {notification.message}
+            </Text>
+            {notification.createdAt ? (
+              <Text style={{ color: dark ? '#9ca3af' : '#6b7280', fontSize: 12, marginTop: 6 }}>
+                {new Date(notification.createdAt).toLocaleString('en-IN')}
+              </Text>
+            ) : null}
+          </View>
+        ))}
 
         {loading ? (
           <Text style={tps.loadingText}>Loading applications...</Text>

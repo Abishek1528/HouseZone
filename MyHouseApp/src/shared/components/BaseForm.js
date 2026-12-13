@@ -10,7 +10,7 @@ import Step3PaymentImages from "./Step3PaymentImages";
 import PaymentOptionsModal from "./PaymentOptionsModal";
 import { handleStep1InputChange } from "./logic/step1Logic";
 import { handleImageSelect, handleRemoveImage } from "./logic/step3Logic";
-import { handleNext, handlePrevious } from "./logic/navigationLogic";
+import { handleNext } from "./logic/navigationLogic";
 import { useTheme } from "../../context/ThemeContext";
 
 const BaseForm = ({
@@ -299,8 +299,6 @@ const BaseForm = ({
     handleNext(step, setStep, () => { });
   };
 
-  const handlePrevStep = () => handlePrevious(step, setStep);
-
   // Handle going back to the previous screen
   const handleGoBack = () => {
     navigation.goBack();
@@ -512,7 +510,7 @@ const BaseForm = ({
                     setPaymentModalVisible(false);
                     setFormData(initialFormData);
                     setStep(1);
-                    navigation.navigate(navigationTarget, { role: "Owner" });
+                    navigation.goBack();
                   }
                 }
               ]
@@ -901,7 +899,12 @@ const BaseForm = ({
     >
       <StatusBar barStyle="light-content" backgroundColor="#0f213d" />
 
-      <OwnerFormHeader title={title} step={step} maxSteps={maxSteps} dark={dark} />
+      <OwnerFormHeader
+        title={title}
+        step={step}
+        maxSteps={maxSteps}
+        dark={dark}
+      />
 
       <ScrollView
         style={{ flex: 1 }}
@@ -915,7 +918,7 @@ const BaseForm = ({
           <View style={ofs.formActionsRow}>
             <TouchableOpacity
               style={[ofs.formActionBtn, ofs.formActionBtnOutline]}
-              onPress={step > 1 ? handlePrevStep : handleGoBack}
+              onPress={handleGoBack}
               disabled={isSubmitting}
             >
               <Text style={ofs.formActionBtnOutlineText}>Back</Text>

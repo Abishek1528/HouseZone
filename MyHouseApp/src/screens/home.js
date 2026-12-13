@@ -202,7 +202,7 @@ export default function Home() {
                 borderColor: '#D8B4FE', 
                 borderWidth: 2 
               }]}
-              onPress={() => handleCategoryPress("JobSeeker")}
+              onPress={() => handleCategoryPress("JobGiver")}
             >
               <View style={{
                 backgroundColor: '#D8B4FE',
@@ -213,9 +213,9 @@ export default function Home() {
                 alignItems: 'center',
                 marginBottom: 6,
               }}>
-                <MaterialCommunityIcons name="account-search" size={32} color="#6B21A8" />
+                <MaterialCommunityIcons name="briefcase-plus" size={32} color="#6B21A8" />
               </View>
-              <Text style={[homeContentStyles.btnText, { color: '#6B21A8' }]}>Job Seeker</Text>
+              <Text style={[homeContentStyles.btnText, { color: '#6B21A8' }]}>Job Giver</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -224,7 +224,7 @@ export default function Home() {
                 borderColor: '#99F6E4', 
                 borderWidth: 2 
               }]}
-              onPress={() => handleCategoryPress("JobGiver")}
+              onPress={() => handleCategoryPress("JobSeeker")}
             >
               <View style={{
                 backgroundColor: '#99F6E4',
@@ -235,9 +235,9 @@ export default function Home() {
                 alignItems: 'center',
                 marginBottom: 6,
               }}>
-                <MaterialCommunityIcons name="briefcase-plus" size={32} color="#0F766E" />
+                <MaterialCommunityIcons name="account-search" size={32} color="#0F766E" />
               </View>
-              <Text style={[homeContentStyles.btnText, { color: '#0F766E' }]}>Job Giver</Text>
+              <Text style={[homeContentStyles.btnText, { color: '#0F766E' }]}>Job Seeker</Text>
             </TouchableOpacity>
           </View>
         </Animated.View>

@@ -10,14 +10,6 @@ import TenantPageHeader from '../../../shared/components/TenantPageHeader';
 import TenantFormCard from '../../../shared/components/TenantFormCard';
 import { sanitizePhoneInput } from '../../../shared/utils/phoneInput';
 
-// Listing screen to return to after a successful submit, per category.
-const LIST_SCREEN_BY_CATEGORY = {
-  residential: 'PropertiesList',
-  business: 'BusinessPropertiesList',
-  machinery: 'MachineryListPage',
-  vehicles: 'VehiclesList',
-};
-
 const NewTenantForm = () => {
   const navigation = useNavigation();
   const route = useRoute();
@@ -107,10 +99,7 @@ const NewTenantForm = () => {
       Alert.alert('Success', 'Tenant details submitted successfully!', [
         {
           text: 'OK',
-          onPress: () => {
-            const listingScreen = LIST_SCREEN_BY_CATEGORY[category || 'residential'] || 'PropertiesList';
-            navigation.navigate(listingScreen);
-          },
+          onPress: () => navigation.goBack(),
         },
       ], { cancelable: false });
     } catch (error) {

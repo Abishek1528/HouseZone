@@ -3,6 +3,23 @@ import { pool } from '../config/database.js';
 
 const router = Router();
 
+const findOwnerContactColumn = async (tableName) => {
+  const dbName = process.env.DB_NAME || 'cdmrental';
+  const [columns] = await pool.execute(
+    `SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
+     WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ?`,
+    [dbName, tableName]
+  );
+  const names = columns.map((column) => column.COLUMN_NAME);
+  const lowerNames = names.map((name) => name.toLower());
+  const candidates = ['contact', 'phone', 'phno', 'ph_no', 'mobile'];
+  for (const candidate of candidates) {
+    const index = lowerNames.findIndex((name) => name.includes(candidate));
+    if (index >= 0) return names[index];
+  }
+  return null;
+};
+
 // API endpoint for saving new tenant details to the category-specific tenant tables
 router.post('/residential/new-tenant-details', async (req, res) => {
   const connection = await pool.getConnection();
@@ -98,7 +115,9 @@ router.get('/admin/residential/tenants-with-properties', async (req, res) => {
         rh.number_of_bedrooms as bedrooms,
         rh.facing_direction as facingDirection,
         rp.monthly_rent as rent,
-        rp.advance_amount as advance
+        rp.advance_amount as advance,
+        rd.roName as ownerName,
+        rd.roPhNo as ownerPhone
       FROM restenant rt
       LEFT JOIN resowndet rd ON rt.roNo = rd.roNo
       LEFT JOIN resownho rh ON rd.roNo = rh.roNo
@@ -116,6 +135,10 @@ router.get('/admin/residential/tenants-with-properties', async (req, res) => {
 // API endpoint for admin to get all business tenants with their associated property details
 router.get('/admin/business/tenants-with-properties', async (req, res) => {
   try {
+    const contactColumn = await findOwnerContactColumn('businessownerdet');
+    const ownerPhoneSelect = contactColumn
+      ? `bd.\`${contactColumn}\` as ownerPhone`
+      : `NULL as ownerPhone`;
     const [rows] = await pool.execute(`
       SELECT 
         bt.id as tenantId,
@@ -134,7 +157,9 @@ router.get('/admin/business/tenants-with-properties', async (req, res) => {
         bp.property_type as propertyType,
         bp.door_facing as facingDirection,
         br.monthly_rent as rent,
-        br.advance_amount as advance
+        br.advance_amount as advance,
+        bd.name_of_person as ownerName,
+        ${ownerPhoneSelect}
       FROM buitenant bt
       LEFT JOIN businessownerdet bd ON bt.boNo = bd.id
       LEFT JOIN businessownerpro bp ON bd.id = bp.businessownerdet_id
@@ -152,6 +177,10 @@ router.get('/admin/business/tenants-with-properties', async (req, res) => {
 // API endpoint for admin to get all machinery tenants with their associated item details
 router.get('/admin/machinery/tenants-with-items', async (req, res) => {
   try {
+    const contactColumn = await findOwnerContactColumn('machinaryowndet');
+    const ownerPhoneSelect = contactColumn
+      ? `mo.\`${contactColumn}\` as ownerPhone`
+      : `NULL as ownerPhone`;
     const [rows] = await pool.execute(`
       SELECT 
         mt.id as tenantId,
@@ -166,9 +195,12 @@ router.get('/admin/machinery/tenants-with-items', async (req, res) => {
         md.machinery_name as itemName,
         md.machinery_type as itemType,
         md.machinery_model as model,
-        md.charge_per_day as rent
+        md.charge_per_day as rent,
+        mo.name_of_person as ownerName,
+        ${ownerPhoneSelect}
       FROM mactenant mt
       LEFT JOIN machinarydet md ON mt.machineryId = md.id
+      LEFT JOIN machinaryowndet mo ON md.machinaryowndet_id = mo.id
       ORDER BY mt.id DESC
     `);
 
@@ -182,6 +214,10 @@ router.get('/admin/machinery/tenants-with-items', async (req, res) => {
 // API endpoint for admin to get all vehicle tenants with their associated item details
 router.get('/admin/vehicles/tenants-with-items', async (req, res) => {
   try {
+    const contactColumn = await findOwnerContactColumn('vehiclesowndet');
+    const ownerPhoneSelect = contactColumn
+      ? `vo.\`${contactColumn}\` as ownerPhone`
+      : `NULL as ownerPhone`;
     const [rows] = await pool.execute(`
       SELECT 
         vt.id as tenantId,
@@ -196,9 +232,12 @@ router.get('/admin/vehicles/tenants-with-items', async (req, res) => {
         vd.vehicle_name as itemName,
         vd.vehicle_type as itemType,
         vd.vehicle_model as model,
-        vd.ac_charge_per_day as rent
+        vd.ac_charge_per_day as rent,
+        vo.name_of_person as ownerName,
+        ${ownerPhoneSelect}
       FROM vehtenant vt
       LEFT JOIN vehiclesdet vd ON vt.vehicleId = vd.id
+      LEFT JOIN vehiclesowndet vo ON vd.vehiclesowndet_id = vo.id
       ORDER BY vt.id DESC
     `);
 

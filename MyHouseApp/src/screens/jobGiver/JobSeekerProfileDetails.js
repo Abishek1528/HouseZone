@@ -6,6 +6,7 @@ import TenantPageHeader from '../../shared/components/TenantPageHeader';
 import { useTheme } from '../../context/ThemeContext';
 import ZoomableImage from '../../shared/components/ZoomableImage';
 import { getJobSeekerProfileById } from '../jobSeeker/logic/api';
+import { notifyJobSeekerInterview } from './logic/api';
 
 const capitalize = (str) => {
   if (!str) return "";
@@ -63,11 +64,19 @@ export default function JobSeekerProfileDetails() {
     fetchProfile();
   }, [profileId]);
 
-  const handleComeToInterview = () => {
+  const handleComeToInterview = async () => {
+    try {
+      await notifyJobSeekerInterview(profileId);
+    } catch (error) {
+      console.error('Error sending interview invitation:', error);
+      Alert.alert('Error', 'Could not notify the job seeker. Please try again.');
+      return;
+    }
+
     const name = profile?.name || "The candidate";
     Alert.alert(
-      "Interview Confirmed",
-      `${name} has been marked to come for an interview. You can contact them on ${profile?.phoneNumber || 'their number'} to schedule.`,
+      "Interview Invitation Sent",
+      `${name} has been notified in the app. You can contact them on ${profile?.phoneNumber || 'their number'} to schedule.`,
       [{ text: "OK", onPress: () => navigation.navigate("JobGiver") }]
     );
   };

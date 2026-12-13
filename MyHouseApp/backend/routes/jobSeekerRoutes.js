@@ -544,6 +544,24 @@ router.get('/jobseeker/applications/:mobileNumber', async (req, res) => {
   }
 });
 
+// GET in-app notifications for a job seeker
+router.get('/jobseeker/notifications/:mobileNumber', async (req, res) => {
+  try {
+    const { mobileNumber } = req.params;
+    const [rows] = await pool.execute(
+      `SELECT id, type, title, message, company_name AS companyName, created_at AS createdAt
+       FROM jobseeker_notifications
+       WHERE recipient_mobile = ?
+       ORDER BY created_at DESC`,
+      [mobileNumber]
+    );
+    res.status(200).json(rows);
+  } catch (error) {
+    console.error('Error fetching job seeker notifications:', error);
+    res.status(500).json({ message: 'Error fetching notifications', error: error.message });
+  }
+});
+
 // POST save job seeker profile (Add My Profile form) — ALWAYS inserts a new row.
 // The button is "Add My Profile" so each click creates a brand new card in the list.
 // No upsert / no matching — every save becomes a 4th, 5th, 6th… new card.

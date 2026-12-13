@@ -98,6 +98,12 @@ export const declineJobSeeker = async (jobSeekerId) => {
   });
 };
 
+export const notifyJobSeekerInterview = async (profileId) => {
+  return handleFetchRequest(`${API_BASE_URL}/jobgiver/jobseeker-profiles/${profileId}/interview`, {
+    method: 'POST',
+  });
+};
+
 export default {
   saveJobGiverStep1,
   saveJobGiverStep2,
@@ -105,5 +111,6 @@ export default {
   getJobSeekers,
   getJobSeekerDetails,
   acceptJobSeeker,
-  declineJobSeeker
+  declineJobSeeker,
+  notifyJobSeekerInterview
 };

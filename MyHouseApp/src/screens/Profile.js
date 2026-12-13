@@ -6,6 +6,7 @@ import * as ImagePicker from 'expo-image-picker';
 import ImageView from "react-native-image-viewing";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import profileStyles from '../styles/profileStyles';
+import PageBackButton from '../shared/components/PageBackButton';
 import { sanitizePhoneInput } from '../shared/utils/phoneInput';
 import { clearUserSession } from '../shared/utils/session';
 
@@ -138,6 +139,7 @@ export default function Profile() {
       
       <View style={profileStyles.headerSection}>
         <View style={profileStyles.headerTop}>
+          <PageBackButton />
           <Text style={profileStyles.headerTitle}>Profile</Text>
           <TouchableOpacity
             style={profileStyles.headerIconButton}

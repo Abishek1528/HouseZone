@@ -17,6 +17,43 @@ if (!fs.existsSync(jobGiverUploadsDir)) {
   try { fs.mkdirSync(jobGiverUploadsDir, { recursive: true }); } catch (_) {}
 }
 
+// Notify a seeker when a job giver invites them to interview from their profile.
+router.post('/jobgiver/jobseeker-profiles/:id/interview', async (req, res) => {
+  try {
+    const profileId = Number.parseInt(req.params.id, 10);
+    if (!Number.isInteger(profileId) || profileId <= 0) {
+      return res.status(400).json({ message: 'Invalid job seeker profile ID' });
+    }
+
+    const [profiles] = await pool.execute(
+      'SELECT name, phone_number FROM job_seeker_profiles WHERE id = ?',
+      [profileId]
+    );
+    if (profiles.length === 0) {
+      return res.status(404).json({ message: 'Job seeker profile not found' });
+    }
+
+    const profile = profiles[0];
+    if (!profile.phone_number) {
+      return res.status(400).json({ message: 'Job seeker profile has no phone number for notifications' });
+    }
+
+    await pool.execute(
+      `INSERT INTO jobseeker_notifications (recipient_mobile, type, title, message)
+       VALUES (?, 'interview_invitation', 'Interview invitation', ?)`,
+      [
+        profile.phone_number,
+        'You have been invited for an interview by a job giver. Please contact the employer to schedule it.'
+      ]
+    );
+
+    res.status(201).json({ message: 'Interview invitation sent' });
+  } catch (error) {
+    console.error('Error notifying job seeker about interview:', error);
+    res.status(500).json({ message: 'Error sending interview invitation', error: error.message });
+  }
+});
+
 // Save job giver step 1 (personal info)
 router.post('/jobgiver/step1', async (req, res) => {
   try {
@@ -246,14 +283,49 @@ router.get('/jobgiver/jobseekers/:id', async (req, res) => {
 
 // Accept job seeker application
 router.put('/jobgiver/jobseekers/:id/accept', async (req, res) => {
+  let connection;
   try {
     const { id } = req.params;
-    const sql = `UPDATE jobseeker SET status = 'accepted' WHERE id = ?`;
-    await pool.execute(sql, [id]);
+    connection = await pool.getConnection();
+    await connection.beginTransaction();
+
+    const [applications] = await connection.execute(
+      `SELECT js.mobile_number, jd.shop_name
+       FROM jobseeker js
+       LEFT JOIN jobgiverdet jd ON js.job_giver_job_id = jd.id
+       WHERE js.id = ?`,
+      [id]
+    );
+    if (applications.length === 0) {
+      await connection.rollback();
+      return res.status(404).json({ message: 'Application not found' });
+    }
+
+    const application = applications[0];
+    const [result] = await connection.execute(
+      `UPDATE jobseeker SET status = 'accepted' WHERE id = ?`,
+      [id]
+    );
+    if (result.affectedRows > 0) {
+      await connection.execute(
+        `INSERT INTO jobseeker_notifications (recipient_mobile, type, title, message, company_name)
+         VALUES (?, 'application_accepted', 'Application accepted', ?, ?)`,
+        [
+          application.mobile_number,
+          `Your application to ${application.shop_name || 'the employer'} has been accepted. You have been called for an interview.`,
+          application.shop_name || null
+        ]
+      );
+    }
+
+    await connection.commit();
     res.status(200).json({ message: 'Application accepted' });
   } catch (error) {
+    if (connection) await connection.rollback();
     console.error('Error accepting job seeker:', error);
     res.status(500).json({ message: 'Error accepting application', error: error.message });
+  } finally {
+    if (connection) connection.release();
   }
 });
 
