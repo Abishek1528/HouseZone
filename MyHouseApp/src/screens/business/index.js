@@ -12,7 +12,18 @@ const validateBusinessForm = (formData) => {
       typeof formData.restroomAvailable !== "boolean" ||
       typeof formData.parking2Wheeler !== "boolean" ||
       typeof formData.parking4Wheeler !== "boolean") {
-    Alert.alert("Validation Error", "Please fill in all required business details in Step 2");
+    const labels = {
+      doorFacing: "Door Facing", propertyType: "Property Type", areaLength: "Area Length",
+      areaBreadth: "Area Breadth", floorNumber: "Floor Number",
+      restroomAvailable: "Restroom Available", parking2Wheeler: "2-Wheeler Parking",
+      parking4Wheeler: "4-Wheeler Parking",
+    };
+    const missing = Object.keys(labels).filter((field) =>
+      field.startsWith("parking") || field === "restroomAvailable"
+        ? typeof formData[field] !== "boolean"
+        : !formData[field]
+    );
+    Alert.alert("Validation Error", `Please fill: ${missing.map((field) => labels[field]).join(", ")}`);
     return false;
   }
 

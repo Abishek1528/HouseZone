@@ -1,7 +1,10 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import OwnerFormField from "./OwnerFormField";
 import OwnerFormCard from "./OwnerFormCard";
+import OptionSelectField from "./OptionSelectField";
 import { sanitizePhoneInput } from "../utils/phoneInput";
+
+const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000/api';
 
 const getStep1Titles = (category) => {
   if (category === "residential") {
@@ -27,6 +30,25 @@ const getStep1Titles = (category) => {
 
 const Step1Address = ({ formData, handleInputChange, errors, onBlur, colors, dark, category }) => {
   const labels = getStep1Titles(category);
+  const [areaOptions, setAreaOptions] = useState([]);
+
+  useEffect(() => {
+    let active = true;
+    fetch(`${API_BASE_URL}/form-options/${category || 'residential'}/area`)
+      .then((response) => response.ok ? response.json() : [])
+      .then((data) => {
+        if (!active || !Array.isArray(data)) return;
+        setAreaOptions(data.map((item) => ({
+          label: item.name || item.label || item.value,
+          value: item.name || item.label || item.value,
+        })).filter((item) => item.value));
+      })
+      .catch(() => {
+        if (active) setAreaOptions([]);
+      });
+    return () => { active = false; };
+  }, [category]);
+
   return (
     <OwnerFormCard
       title={labels.title}
@@ -68,12 +90,14 @@ const Step1Address = ({ formData, handleInputChange, errors, onBlur, colors, dar
       colors={colors}
       dark={dark}
     />
-    <OwnerFormField
+    <OptionSelectField
       label="Area *"
-      value={formData.area}
-      onChangeText={(value) => handleInputChange("area", value)}
+      options={areaOptions}
+      selectedValue={formData.area || ""}
+      onSelect={(value) => handleInputChange("area", value)}
       colors={colors}
       dark={dark}
+      collapsible
     />
     <OwnerFormField
       label="City *"

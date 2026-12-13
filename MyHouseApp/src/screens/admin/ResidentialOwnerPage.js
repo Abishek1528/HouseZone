@@ -14,7 +14,12 @@ import OptionSelectField from "../../shared/components/OptionSelectField";
 import ListingPaymentStatus from "../../shared/components/ListingPaymentStatus";
 import { useTheme } from "../../context/ThemeContext";
 import residentialOwnerStyles from "../../styles/admin/residentialOwnerStyles";
-import { getAllResidentialOwners } from "./api";
+import {
+  getAllResidentialOwners,
+  getFormOptions,
+  addFormOption,
+  deleteFormOption,
+} from "./api";
 
 const BUS_STOP_OPTIONS = [
   { label: "Vandigate", value: "Vandigate" },
@@ -113,9 +118,20 @@ export default function ResidentialOwnerPage() {
     nearbyBank: '',
     bankDistance: ''
   });
+  const [showOptionsModal, setShowOptionsModal] = useState(false);
+  const [activeOptionTab, setActiveOptionTab] = useState("area");
+  const [newOptionName, setNewOptionName] = useState("");
+  const [optionLists, setOptionLists] = useState({
+    area: [],
+    busStop: [],
+    school: [],
+    shoppingMall: [],
+    bank: [],
+  });
 
   useEffect(() => {
     loadOwners();
+    loadOptionLists();
     
     // Add a focus listener to reload data when returning to this screen
     const unsubscribe = navigation.addListener('focus', () => {
@@ -124,6 +140,50 @@ export default function ResidentialOwnerPage() {
     
     return unsubscribe;
   }, [navigation]);
+
+  const loadOptionLists = async () => {
+    try {
+      const entries = await Promise.all(
+        ["area", "busStop", "school", "shoppingMall", "bank"].map(async (optionType) => [
+          optionType,
+          await getFormOptions("residential", optionType),
+        ])
+      );
+      setOptionLists(Object.fromEntries(entries));
+    } catch (error) {
+      console.error("Error loading residential form options:", error);
+    }
+  };
+
+  const handleAddOption = async () => {
+    const name = newOptionName.trim();
+    if (!name) {
+      Alert.alert("Validation Error", `Please enter a ${activeOptionTab === "area" ? "area" : activeOptionTab} name.`);
+      return;
+    }
+    try {
+      await addFormOption("residential", activeOptionTab, name);
+      setNewOptionName("");
+      await loadOptionLists();
+      Alert.alert("Success", "Option added. It will appear in owner and admin forms.");
+    } catch (error) {
+      Alert.alert("Error", error.message || "Failed to add option");
+    }
+  };
+
+  const handleDeleteOption = (item) => {
+    Alert.alert("Delete Option", `Remove "${item.name}"?`, [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Delete",
+        style: "destructive",
+        onPress: async () => {
+          await deleteFormOption("residential", activeOptionTab, item.id);
+          await loadOptionLists();
+        },
+      },
+    ]);
+  };
 
   const loadOwners = async () => {
     try {
@@ -542,6 +602,12 @@ export default function ResidentialOwnerPage() {
         title="Residential Owners"
         subtitle={route.params?.propertyId ? "Showing property from tenant submission" : "Manage owner listings and amenities"}
       />
+      <TouchableOpacity
+        style={[residentialOwnerStyles.updateButton, { alignSelf: "flex-end", marginHorizontal: 16, marginBottom: 8 }]}
+        onPress={() => { setShowOptionsModal(true); loadOptionLists(); }}
+      >
+        <Text style={residentialOwnerStyles.updateButtonText}>+ Add Area / Amenities</Text>
+      </TouchableOpacity>
       <View style={residentialOwnerStyles.contentContainer}>
         
         {loading ? (
@@ -564,6 +630,126 @@ export default function ResidentialOwnerPage() {
           />
         )}
       </View>
+
+      <Modal
+        visible={showOptionsModal}
+        animationType="slide"
+        transparent
+        onRequestClose={() => setShowOptionsModal(false)}
+      >
+        <View style={residentialOwnerStyles.modalOverlay}>
+          <View style={residentialOwnerStyles.modalContainer}>
+            <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
+              <Text style={[residentialOwnerStyles.modalTitle, { marginBottom: 0, textAlign: "left", flex: 1 }]}>
+                Manage Residential Form Options
+              </Text>
+              <TouchableOpacity
+                onPress={() => setShowOptionsModal(false)}
+                style={{ width: 34, height: 34, alignItems: "center", justifyContent: "center" }}
+              >
+                <Text style={{ fontSize: 28, lineHeight: 30, color: "#64748b" }}>×</Text>
+              </TouchableOpacity>
+            </View>
+
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 16 }}>
+              {[
+                ["area", "Area"],
+                ["busStop", "Bus Stop"],
+                ["school", "School"],
+                ["shoppingMall", "Shopping Mall"],
+                ["bank", "Bank"],
+              ].map(([type, label]) => (
+                <TouchableOpacity
+                  key={type}
+                  style={{
+                    flexBasis: "31%",
+                    flexGrow: 1,
+                    paddingHorizontal: 8,
+                    paddingVertical: 12,
+                    borderRadius: 12,
+                    backgroundColor: activeOptionTab === type ? "#2563eb" : "#64748b",
+                    alignItems: "center",
+                  }}
+                  onPress={() => setActiveOptionTab(type)}
+                >
+                  <Text style={{ color: "#fff", fontWeight: "800", fontSize: 14 }}>{label}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+
+            {(() => {
+              const activeLabel = {
+                area: "Area",
+                busStop: "Bus Stop",
+                school: "School",
+                shoppingMall: "Shopping Mall",
+                bank: "Bank",
+              }[activeOptionTab] || "Option";
+              return (
+                <>
+                  <Text style={{ fontSize: 14, fontWeight: "800", color: "#1f2937", marginBottom: 8 }}>
+                    Add New {activeLabel}
+                  </Text>
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                    <TextInput
+                      style={[residentialOwnerStyles.formInput, { flex: 1 }]}
+                      placeholder={`Enter new ${activeLabel.toLowerCase()}`}
+                      placeholderTextColor="#9ca3af"
+                      value={newOptionName}
+                      onChangeText={setNewOptionName}
+                    />
+                    <TouchableOpacity
+                      style={{ backgroundColor: "#16a34a", height: 48, minWidth: 74, borderRadius: 12, alignItems: "center", justifyContent: "center" }}
+                      onPress={handleAddOption}
+                    >
+                      <Text style={{ color: "#fff", fontWeight: "800", fontSize: 15 }}>Add</Text>
+                    </TouchableOpacity>
+                  </View>
+                  <Text style={{ fontSize: 14, fontWeight: "800", color: "#1f2937", marginTop: 16, marginBottom: 8 }}>
+                    Existing {activeLabel}s:
+                  </Text>
+                </>
+              );
+            })()}
+
+            <View style={{ maxHeight: 260, flexDirection: "row", flexWrap: "wrap" }}>
+              {(optionLists[activeOptionTab] || []).map((item) => (
+                <View
+                  key={item.id}
+                  style={{
+                    flexDirection: "row",
+                    alignSelf: "flex-start",
+                    alignItems: "center",
+                    marginRight: 8,
+                    marginBottom: 8,
+                    borderWidth: 1,
+                    borderColor: "#bfdbfe",
+                    backgroundColor: "#eff6ff",
+                    borderRadius: 999,
+                    paddingVertical: 8,
+                    paddingLeft: 12,
+                    paddingRight: 8,
+                  }}
+                >
+                  <Text style={{ color: "#1d4ed8", fontWeight: "800", marginRight: 6 }}>{item.name}</Text>
+                  <TouchableOpacity
+                    onPress={() => handleDeleteOption(item)}
+                    style={{ width: 22, height: 22, alignItems: "center", justifyContent: "center" }}
+                  >
+                    <Text style={{ color: "#ef4444", fontSize: 17, fontWeight: "800" }}>×</Text>
+                  </TouchableOpacity>
+                </View>
+              ))}
+            </View>
+            <TouchableOpacity
+              style={{ backgroundColor: "#2563eb", height: 48, borderRadius: 12, alignItems: "center", justifyContent: "center", marginTop: 14 }}
+              onPress={() => setShowOptionsModal(false)}
+            >
+              <Text style={{ color: "#fff", fontWeight: "800", fontSize: 16 }}>Done</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
 
       {/* Update Details Modal */}
       <Modal
@@ -600,7 +786,7 @@ export default function ResidentialOwnerPage() {
               <View style={residentialOwnerStyles.formGroup}>
                 <OptionSelectField
                   label="Bus Stop"
-                  options={BUS_STOP_OPTIONS}
+                  options={optionLists.busStop.map((item) => ({ label: item.name, value: item.name }))}
                   selectedValue={updateFormData.nearbyBusStop}
                   onSelect={(value) => handleInputChange('nearbyBusStop', value)}
                   colors={colors}
@@ -625,7 +811,7 @@ export default function ResidentialOwnerPage() {
               <View style={residentialOwnerStyles.formGroup}>
                 <OptionSelectField
                   label="School"
-                  options={SCHOOL_OPTIONS}
+                  options={optionLists.school.map((item) => ({ label: item.name, value: item.name }))}
                   selectedValue={updateFormData.nearbySchool}
                   onSelect={(value) => handleInputChange('nearbySchool', value)}
                   colors={colors}
@@ -650,7 +836,7 @@ export default function ResidentialOwnerPage() {
               <View style={residentialOwnerStyles.formGroup}>
                 <OptionSelectField
                   label="Shopping Mall"
-                  options={SHOPPING_MALL_OPTIONS}
+                  options={optionLists.shoppingMall.map((item) => ({ label: item.name, value: item.name }))}
                   selectedValue={updateFormData.nearbyShoppingMall}
                   onSelect={(value) => handleInputChange('nearbyShoppingMall', value)}
                   colors={colors}
@@ -675,7 +861,7 @@ export default function ResidentialOwnerPage() {
               <View style={residentialOwnerStyles.formGroup}>
                 <OptionSelectField
                   label="Bank"
-                  options={BANK_OPTIONS}
+                  options={optionLists.bank.map((item) => ({ label: item.name, value: item.name }))}
                   selectedValue={updateFormData.nearbyBank}
                   onSelect={(value) => handleInputChange('nearbyBank', value)}
                   colors={colors}

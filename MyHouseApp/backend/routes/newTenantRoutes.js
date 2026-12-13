@@ -20,6 +20,37 @@ const findOwnerContactColumn = async (tableName) => {
   return null;
 };
 
+const getTableColumns = async (tableName) => {
+  const [columns] = await pool.execute(
+    `SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
+     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?`,
+    [tableName]
+  );
+  return columns.map((column) => column.COLUMN_NAME);
+};
+
+const findColumn = (columns, candidates) => {
+  const lowerNames = columns.map((column) => String(column).toLowerCase());
+  for (const candidate of candidates) {
+    const index = lowerNames.findIndex((name) =>
+      name === candidate.toLowerCase() || name.includes(candidate.toLowerCase())
+    );
+    if (index >= 0) return columns[index];
+  }
+  return null;
+};
+
+const getRowById = async (tableName, idColumn, id) => {
+  const columns = await getTableColumns(tableName);
+  const column = findColumn(columns, [idColumn]);
+  if (!column) return null;
+  const [rows] = await pool.execute(
+    `SELECT * FROM \`${tableName}\` WHERE \`${column}\` = ? LIMIT 1`,
+    [id]
+  );
+  return rows[0] || null;
+};
+
 // API endpoint for saving new tenant details to the category-specific tenant tables
 router.post('/residential/new-tenant-details', async (req, res) => {
   const connection = await pool.getConnection();
@@ -97,35 +128,54 @@ router.post('/residential/new-tenant-details', async (req, res) => {
 // API endpoint for admin to get all tenants with their associated property details
 router.get('/admin/residential/tenants-with-properties', async (req, res) => {
   try {
-    const [rows] = await pool.execute(`
-      SELECT 
-        rt.id as tenantId,
-        rt.name as tenantName,
-        rt.job,
-        rt.salary_per_month as salary,
-        rt.native_place as nativePlace,
-        rt.current_address as currentAddress,
-        rt.mobile_number as mobileNumber,
-        rt.alternate_number as alternateNumber,
-        rd.roNo as propertyId,
-        rd.roArea as area,
-        rd.roCity as city,
-        rd.roStreet as street,
-        rd.roDoor as doorNo,
-        rh.number_of_bedrooms as bedrooms,
-        rh.facing_direction as facingDirection,
-        rp.monthly_rent as rent,
-        rp.advance_amount as advance,
-        rd.roName as ownerName,
-        rd.roPhNo as ownerPhone
-      FROM restenant rt
-      LEFT JOIN resowndet rd ON rt.roNo = rd.roNo
-      LEFT JOIN resownho rh ON rd.roNo = rh.roNo
-      LEFT JOIN resownpay rp ON rd.roNo = rp.roNo
-      ORDER BY rt.id DESC
-    `);
+    const [tenants] = await pool.execute('SELECT * FROM restenant ORDER BY id DESC');
+    const ownerColumns = await getTableColumns('resowndet');
+    const houseColumns = await getTableColumns('resownho');
+    const rentColumns = await getTableColumns('resownpay');
 
-    res.status(200).json(rows);
+    const results = [];
+    for (const tenant of tenants) {
+      const propertyId = tenant.roNo;
+      const owner = await getRowById(
+        'resowndet',
+        findColumn(ownerColumns, ['rono', 'id']) || 'roNo',
+        propertyId
+      );
+      const house = await getRowById(
+        'resownho',
+        findColumn(houseColumns, ['rono', 'id']) || 'roNo',
+        propertyId
+      );
+      const rent = await getRowById(
+        'resownpay',
+        findColumn(rentColumns, ['rono', 'id']) || 'roNo',
+        propertyId
+      );
+
+      results.push({
+        tenantId: tenant.id,
+        tenantName: tenant.name,
+        job: tenant.job,
+        salary: tenant.salary_per_month,
+        nativePlace: tenant.native_place,
+        currentAddress: tenant.current_address,
+        mobileNumber: tenant.mobile_number,
+        alternateNumber: tenant.alternate_number,
+        propertyId,
+        area: owner?.roArea || owner?.area || null,
+        city: owner?.roCity || owner?.city || null,
+        street: owner?.roStreet || owner?.street || null,
+        doorNo: owner?.roDoor || owner?.door_no || null,
+        bedrooms: house?.number_of_bedrooms || house?.bedrooms || null,
+        facingDirection: house?.facing_direction || house?.facingDirection || null,
+        rent: rent?.monthly_rent || rent?.rent_amount || null,
+        advance: rent?.advance_amount || rent?.advanceAmount || null,
+        ownerName: owner?.roName || owner?.name_of_person || owner?.name || null,
+        ownerPhone: owner?.roPhNo || owner?.contact_no || owner?.contact || owner?.phone || null,
+      });
+    }
+
+    res.status(200).json(results);
   } catch (error) {
     console.error('Error fetching tenants with properties:', error);
     res.status(500).json({ message: 'Error fetching details', error: error.message });
@@ -135,39 +185,54 @@ router.get('/admin/residential/tenants-with-properties', async (req, res) => {
 // API endpoint for admin to get all business tenants with their associated property details
 router.get('/admin/business/tenants-with-properties', async (req, res) => {
   try {
-    const contactColumn = await findOwnerContactColumn('businessownerdet');
-    const ownerPhoneSelect = contactColumn
-      ? `bd.\`${contactColumn}\` as ownerPhone`
-      : `NULL as ownerPhone`;
-    const [rows] = await pool.execute(`
-      SELECT 
-        bt.id as tenantId,
-        bt.name as tenantName,
-        bt.job,
-        bt.salary_per_month as salary,
-        bt.native_place as nativePlace,
-        bt.current_address as currentAddress,
-        bt.mobile_number as mobileNumber,
-        bt.alternate_number as alternateNumber,
-        bd.id as propertyId,
-        bd.area,
-        bd.city,
-        bd.street,
-        bd.door_no as doorNo,
-        bp.property_type as propertyType,
-        bp.door_facing as facingDirection,
-        br.monthly_rent as rent,
-        br.advance_amount as advance,
-        bd.name_of_person as ownerName,
-        ${ownerPhoneSelect}
-      FROM buitenant bt
-      LEFT JOIN businessownerdet bd ON bt.boNo = bd.id
-      LEFT JOIN businessownerpro bp ON bd.id = bp.businessownerdet_id
-      LEFT JOIN businessownerrent br ON bd.id = br.businessownerdet_id
-      ORDER BY bt.id DESC
-    `);
+    const [tenants] = await pool.execute('SELECT * FROM buitenant ORDER BY id DESC');
+    const ownerColumns = await getTableColumns('businessownerdet');
+    const propertyColumns = await getTableColumns('businessownerpro');
+    const rentColumns = await getTableColumns('businessownerrent');
 
-    res.status(200).json(rows);
+    const results = [];
+    for (const tenant of tenants) {
+      const propertyId = tenant.boNo;
+      const owner = await getRowById(
+        'businessownerdet',
+        findColumn(ownerColumns, ['id']) || 'id',
+        propertyId
+      );
+      const property = await getRowById(
+        'businessownerpro',
+        findColumn(propertyColumns, ['businessownerdet_id', 'owner', 'bono']) || 'businessownerdet_id',
+        propertyId
+      );
+      const rent = await getRowById(
+        'businessownerrent',
+        findColumn(rentColumns, ['businessownerdet_id', 'owner', 'bono']) || 'businessownerdet_id',
+        propertyId
+      );
+
+      results.push({
+        tenantId: tenant.id,
+        tenantName: tenant.name,
+        job: tenant.job,
+        salary: tenant.salary_per_month,
+        nativePlace: tenant.native_place,
+        currentAddress: tenant.current_address,
+        mobileNumber: tenant.mobile_number,
+        alternateNumber: tenant.alternate_number,
+        propertyId,
+        area: owner?.area || null,
+        city: owner?.city || null,
+        street: owner?.street || null,
+        doorNo: owner?.door_no || owner?.doorNo || null,
+        propertyType: property?.property_type || property?.propertyType || null,
+        facingDirection: property?.door_facing || property?.facing_direction || null,
+        rent: rent?.monthly_rent || rent?.rent_amount || null,
+        advance: rent?.advance_amount || rent?.advanceAmount || null,
+        ownerName: owner?.name_of_person || owner?.name || owner?.owner_name || null,
+        ownerPhone: owner?.contact_no || owner?.contact || owner?.phone || owner?.phno || null,
+      });
+    }
+
+    res.status(200).json(results);
   } catch (error) {
     console.error('Error fetching business tenants:', error);
     res.status(500).json({ message: 'Error fetching business details', error: error.message });

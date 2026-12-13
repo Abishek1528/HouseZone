@@ -11,7 +11,15 @@ const validateResidentialForm = (formData) => {
       !formData.noOfBedrooms || !formData.bedroom1Length || !formData.bedroom1Breadth || 
       !formData.kitchenLength || !formData.kitchenBreadth || !formData.noOfBathrooms || 
       !formData.bathroom1Type || !formData.bathroom1Access || !formData.floorNo) {
-    Alert.alert("Validation Error", "Please fill in all required house details in Step 2");
+    const fieldLabels = {
+      facingDirection: "Entrance Facing", hallLength: "Hall Length", hallBreadth: "Hall Breadth",
+      noOfBedrooms: "Number of Bedrooms", bedroom1Length: "Bedroom 1 Length",
+      bedroom1Breadth: "Bedroom 1 Breadth", kitchenLength: "Kitchen Length",
+      kitchenBreadth: "Kitchen Breadth", noOfBathrooms: "Number of Bathrooms",
+      bathroom1Type: "Bathroom 1 Type", bathroom1Access: "Bathroom 1 Access", floorNo: "Floor Number",
+    };
+    const missing = Object.keys(fieldLabels).filter((field) => !formData[field]);
+    Alert.alert("Validation Error", `Please fill: ${missing.map((field) => fieldLabels[field]).join(", ")}`);
     return false;
   }
 

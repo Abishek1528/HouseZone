@@ -202,6 +202,20 @@ const runJobSeekerNotificationsAutoMigration = async () => {
         INDEX idx_jobseeker_notifications_recipient_created (recipient_mobile, created_at)
       )
     `);
+    await pool.execute(
+      `ALTER TABLE jobseeker_notifications
+       ADD COLUMN IF NOT EXISTS is_read TINYINT(1) NOT NULL DEFAULT 0`
+    ).catch(async () => {
+      const [columns] = await pool.execute(
+        `SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'jobseeker_notifications' AND COLUMN_NAME = 'is_read'`
+      );
+      if (columns.length === 0) {
+        await pool.execute(
+          `ALTER TABLE jobseeker_notifications ADD COLUMN is_read TINYINT(1) NOT NULL DEFAULT 0`
+        );
+      }
+    });
     console.log('[auto-migrate] Job seeker notifications table verified.');
   } catch (error) {
     console.error('[auto-migrate] Could not create job seeker notifications table:', error?.message || error?.code);

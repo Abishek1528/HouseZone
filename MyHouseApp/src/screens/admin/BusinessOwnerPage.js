@@ -12,7 +12,14 @@ import {
   adminListScrollToIndexFailed,
 } from "../../shared/admin/useAdminFocusProperty";
 import ListingPaymentStatus from "../../shared/components/ListingPaymentStatus";
-import { getAllBusinessOwners, updateBusinessLocationDetails } from "./api";
+import {
+  getAllBusinessOwners,
+  updateBusinessLocationDetails,
+  getFormOptions,
+  addFormOption,
+  deleteFormOption,
+} from "./api";
+import OptionSelectField from "../../shared/components/OptionSelectField";
 
 const isNotAvailable = (value) => String(value || "").trim().toLowerCase() === "n/a";
 
@@ -45,6 +52,10 @@ export default function BusinessOwnerPage() {
     nearbyBank: "",
     bankDistance: "",
   });
+  const [showOptionsModal, setShowOptionsModal] = useState(false);
+  const [activeOptionTab, setActiveOptionTab] = useState("area");
+  const [newOptionName, setNewOptionName] = useState("");
+  const [optionLists, setOptionLists] = useState({ area: [], busStop: [], bank: [] });
   const listRef = useRef(null);
 
   useAdminFocusProperty(owners, setExpandedOwners, "id", [], listRef);
@@ -71,6 +82,7 @@ export default function BusinessOwnerPage() {
 
   useEffect(() => {
     loadOwners();
+    loadOptionLists();
     
     const unsubscribe = navigation.addListener('focus', () => {
       loadOwners();
@@ -78,6 +90,28 @@ export default function BusinessOwnerPage() {
     
     return unsubscribe;
   }, [navigation]);
+
+  const loadOptionLists = async () => {
+    const entries = await Promise.all(
+      ["area", "busStop", "bank"].map(async (optionType) => [
+        optionType,
+        await getFormOptions("business", optionType),
+      ])
+    );
+    setOptionLists(Object.fromEntries(entries));
+  };
+
+  const handleAddOption = async () => {
+    const name = newOptionName.trim();
+    if (!name) {
+      Alert.alert("Validation Error", "Please enter an option name.");
+      return;
+    }
+    await addFormOption("business", activeOptionTab, name);
+    setNewOptionName("");
+    await loadOptionLists();
+    Alert.alert("Success", "Option added. It will appear in owner and admin forms.");
+  };
 
   const toggleOwnerDetails = (ownerId) => {
     setExpandedOwners(prev => ({
@@ -104,7 +138,12 @@ export default function BusinessOwnerPage() {
   };
 
   const handleInputChange = (field, value) => {
-    setUpdateFormData((previous) => ({ ...previous, [field]: value }));
+    setUpdateFormData((previous) => ({
+      ...previous,
+      [field]: value,
+      ...(isNotAvailable(value) && field === "nearbyBusStop" ? { busStopDistance: "" } : {}),
+      ...(isNotAvailable(value) && field === "nearbyBank" ? { bankDistance: "" } : {}),
+    }));
   };
 
   const handleSubmitUpdate = async () => {
@@ -320,6 +359,12 @@ export default function BusinessOwnerPage() {
         title="Business Owners"
         subtitle={route.params?.propertyId ? "Showing property from tenant submission" : "Manage commercial owner listings"}
       />
+      <TouchableOpacity
+        style={[residentialOwnerStyles.updateButton, { alignSelf: "flex-end", marginHorizontal: 16, marginBottom: 8 }]}
+        onPress={() => { setShowOptionsModal(true); loadOptionLists(); }}
+      >
+        <Text style={residentialOwnerStyles.updateButtonText}>+ Add Area / Amenities</Text>
+      </TouchableOpacity>
       <View style={residentialOwnerStyles.contentContainer}>
         
         {loading ? (
@@ -341,6 +386,45 @@ export default function BusinessOwnerPage() {
           />
         )}
       </View>
+
+      <Modal visible={showOptionsModal} animationType="slide" transparent onRequestClose={() => setShowOptionsModal(false)}>
+        <View style={residentialOwnerStyles.modalOverlay}>
+          <View style={residentialOwnerStyles.modalContainer}>
+            <Text style={residentialOwnerStyles.modalTitle}>Manage Business Form Options</Text>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
+              {[["area", "Area"], ["busStop", "Bus Stop"], ["bank", "Bank"]].map(([type, label]) => (
+                <TouchableOpacity
+                  key={type}
+                  style={[residentialOwnerStyles.modalCancelButton, activeOptionTab === type && { backgroundColor: "#2563eb" }]}
+                  onPress={() => setActiveOptionTab(type)}
+                >
+                  <Text style={[residentialOwnerStyles.modalCancelButtonText, activeOptionTab === type && { color: "#fff" }]}>{label}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+            <TextInput style={residentialOwnerStyles.formInput} placeholder={`Enter new ${activeOptionTab} name`} value={newOptionName} onChangeText={setNewOptionName} />
+            <TouchableOpacity style={[residentialOwnerStyles.modalSubmitButton, { marginTop: 10 }]} onPress={handleAddOption}>
+              <Text style={residentialOwnerStyles.modalSubmitButtonText}>Add Option</Text>
+            </TouchableOpacity>
+            <ScrollView style={{ maxHeight: 280, marginTop: 12 }}>
+              {(optionLists[activeOptionTab] || []).map((item) => (
+                <View key={item.id} style={{ flexDirection: "row", justifyContent: "space-between", paddingVertical: 8 }}>
+                  <Text style={residentialOwnerStyles.detailValue}>{item.name}</Text>
+                  <TouchableOpacity onPress={() => Alert.alert("Delete Option", `Remove "${item.name}"?`, [
+                    { text: "Cancel", style: "cancel" },
+                    { text: "Delete", style: "destructive", onPress: async () => { await deleteFormOption("business", activeOptionTab, item.id); await loadOptionLists(); } },
+                  ])}>
+                    <Text style={{ color: "#dc2626", fontWeight: "700" }}>Delete</Text>
+                  </TouchableOpacity>
+                </View>
+              ))}
+            </ScrollView>
+            <TouchableOpacity style={[residentialOwnerStyles.modalCancelButton, { marginTop: 12 }]} onPress={() => setShowOptionsModal(false)}>
+              <Text style={residentialOwnerStyles.modalCancelButtonText}>Close</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
 
       <Modal
         visible={showUpdateModal}
@@ -370,39 +454,35 @@ export default function BusinessOwnerPage() {
               </View>
 
               <View style={residentialOwnerStyles.formGroup}>
-                <Text style={residentialOwnerStyles.formLabel}>Bus Stop Name</Text>
-                <TextInput
-                  style={residentialOwnerStyles.formInput}
-                  placeholder="Enter bus stop name or N/A"
-                  value={updateFormData.nearbyBusStop}
-                  onChangeText={(value) => handleInputChange("nearbyBusStop", value)}
+                <OptionSelectField
+                  label="Bus Stop"
+                  options={optionLists.busStop.map((item) => ({ label: item.name, value: item.name }))}
+                  selectedValue={updateFormData.nearbyBusStop}
+                  onSelect={(value) => handleInputChange("nearbyBusStop", value)}
+                  colors={{}}
                 />
-                <Text style={[residentialOwnerStyles.formLabel, { marginTop: 10 }]}>Bus Stop Distance (km)</Text>
-                <TextInput
-                  style={residentialOwnerStyles.formInput}
-                  placeholder="Enter distance in km"
-                  keyboardType="numeric"
-                  value={updateFormData.busStopDistance}
-                  onChangeText={(value) => handleInputChange("busStopDistance", value)}
-                />
+                {!isNotAvailable(updateFormData.nearbyBusStop) && updateFormData.nearbyBusStop ? (
+                  <>
+                    <Text style={[residentialOwnerStyles.formLabel, { marginTop: 10 }]}>Bus Stop Distance (km)</Text>
+                    <TextInput style={residentialOwnerStyles.formInput} placeholder="Enter distance in km" keyboardType="numeric" value={updateFormData.busStopDistance} onChangeText={(value) => handleInputChange("busStopDistance", value)} />
+                  </>
+                ) : null}
               </View>
 
               <View style={residentialOwnerStyles.formGroup}>
-                <Text style={residentialOwnerStyles.formLabel}>Bank Name</Text>
-                <TextInput
-                  style={residentialOwnerStyles.formInput}
-                  placeholder="Enter bank name or N/A"
-                  value={updateFormData.nearbyBank}
-                  onChangeText={(value) => handleInputChange("nearbyBank", value)}
+                <OptionSelectField
+                  label="Bank"
+                  options={optionLists.bank.map((item) => ({ label: item.name, value: item.name }))}
+                  selectedValue={updateFormData.nearbyBank}
+                  onSelect={(value) => handleInputChange("nearbyBank", value)}
+                  colors={{}}
                 />
-                <Text style={[residentialOwnerStyles.formLabel, { marginTop: 10 }]}>Bank Distance (km)</Text>
-                <TextInput
-                  style={residentialOwnerStyles.formInput}
-                  placeholder="Enter distance in km"
-                  keyboardType="numeric"
-                  value={updateFormData.bankDistance}
-                  onChangeText={(value) => handleInputChange("bankDistance", value)}
-                />
+                {!isNotAvailable(updateFormData.nearbyBank) && updateFormData.nearbyBank ? (
+                  <>
+                    <Text style={[residentialOwnerStyles.formLabel, { marginTop: 10 }]}>Bank Distance (km)</Text>
+                    <TextInput style={residentialOwnerStyles.formInput} placeholder="Enter distance in km" keyboardType="numeric" value={updateFormData.bankDistance} onChangeText={(value) => handleInputChange("bankDistance", value)} />
+                  </>
+                ) : null}
               </View>
 
               <View style={residentialOwnerStyles.modalButtonContainer}>

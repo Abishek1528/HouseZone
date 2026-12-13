@@ -465,8 +465,8 @@ HouseZone combines residential, commercial, vehicle, and machinery rentals in on
 
 | Activity | Estimated Time |
 |---|---:|
-| Using separate apps (setup, forms, and searching) | 30 minutes |
-| Using HouseZone (shared setup and searching) | 9 minutes |
+| Using separate apps (setup, forms, and searching) | 61 minutes |
+| Using HouseZone (shared setup and searching) | 40 minutes |
 | Estimated time saved | 21 minutes |
 
 **Target Time Reduction:**

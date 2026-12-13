@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import OwnerFormField from "../../shared/components/OwnerFormField";
 import OwnerFormCard from "../../shared/components/OwnerFormCard";
 import OptionSelectField from "../../shared/components/OptionSelectField";
@@ -13,6 +13,13 @@ const genderOptions = [
 
 const Step1PersonalDetails = ({ formData, handleInputChange, errors, onBlur, colors, dark }) => {
   const ofs = getOwnerFormStyles(colors, dark);
+  const [areaOptions, setAreaOptions] = useState([]);
+  useEffect(() => {
+    fetch(`${process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000/api'}/form-options/job/area`)
+      .then((response) => response.ok ? response.json() : [])
+      .then((data) => setAreaOptions(Array.isArray(data) ? data.map((item) => ({ label: item.name, value: item.name })) : []))
+      .catch(() => setAreaOptions([]));
+  }, []);
 
   return (
     <OwnerFormCard
@@ -65,13 +72,14 @@ const Step1PersonalDetails = ({ formData, handleInputChange, errors, onBlur, col
         colors={colors}
         dark={dark}
       />
-      <OwnerFormField
+      <OptionSelectField
         label="Area/Village *"
-        value={formData.area}
-        onChangeText={(value) => handleInputChange("area", value)}
-        placeholder="Enter your area / village"
+        options={areaOptions}
+        selectedValue={formData.area || ""}
+        onSelect={(value) => handleInputChange("area", value)}
         colors={colors}
         dark={dark}
+        collapsible
       />
       <OwnerFormField
         label="Town/City *"

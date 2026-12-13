@@ -125,9 +125,18 @@ const BaseForm = ({
   // VALIDATIONS
   const validateStep1 = () => {
     const requiredFields = ["name", "doorNo", "street", "pincode", "area", "city", "contactNo"];
+    const fieldLabels = {
+      name: "Name of the owner/person",
+      doorNo: "Door Number",
+      street: "Street",
+      pincode: "Pincode",
+      area: "Area",
+      city: "City",
+      contactNo: "Contact Number",
+    };
     for (const field of requiredFields) {
       if (!formData[field]) {
-        Alert.alert("Validation Error", `Please fill in ${field} in Step 1`);
+        Alert.alert("Validation Error", `Please fill: ${fieldLabels[field]}`);
         return false;
       }
     }

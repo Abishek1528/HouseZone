@@ -2,7 +2,6 @@ import React from "react";
 import OwnerFormCard from "../../shared/components/OwnerFormCard";
 import OptionSelectField from "../../shared/components/OptionSelectField";
 import DimensionOutlinedField from "../../shared/components/DimensionOutlinedField";
-
 const Step2BusinessDetails = ({ formData, handleInputChange, colors, dark }) => {
   const doorFacingOptions = [
     { label: "North", value: "north" },
@@ -109,6 +108,7 @@ const Step2BusinessDetails = ({ formData, handleInputChange, colors, dark }) => 
           dark={dark}
           collapsible
         />
+
       </OwnerFormCard>
   );
 };

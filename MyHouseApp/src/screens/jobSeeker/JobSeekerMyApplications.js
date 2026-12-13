@@ -5,7 +5,12 @@ import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { getTenantPageStyles } from '../../styles/tenantPageStyles';
 import TenantPageHeader from '../../shared/components/TenantPageHeader';
 import { useTheme } from '../../context/ThemeContext';
-import { getJobSeekerApplications, getJobSeekerNotifications, deleteJobSeekerApplication } from './logic/api';
+import {
+  getJobSeekerApplications,
+  getJobSeekerNotifications,
+  markJobSeekerNotificationsRead,
+  deleteJobSeekerApplication,
+} from './logic/api';
 
 const formatSalaryForDisplay = (raw) => {
   if (raw == null) return '';
@@ -189,6 +194,7 @@ export default function JobSeekerMyApplications() {
 
       const apps = await getJobSeekerApplications(storedMobile);
       setApplications(apps);
+      await markJobSeekerNotificationsRead(storedMobile);
     } catch (error) {
       console.error('Error fetching applications:', error);
       Alert.alert('Error', error.message || 'Could not load your applications.');
