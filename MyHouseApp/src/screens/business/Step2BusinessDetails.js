@@ -20,9 +20,9 @@ const Step2BusinessDetails = ({ formData, handleInputChange, colors, dark }) => 
 
   const floorOptions = [
     { label: "Ground", value: "ground" },
-    { label: "1", value: "1" },
-    { label: "2", value: "2" },
-    { label: "3", value: "3" },
+    { label: "1st", value: "1" },
+    { label: "2nd", value: "2" },
+    { label: "3rd", value: "3" },
   ];
 
   const yesNoOptions = [

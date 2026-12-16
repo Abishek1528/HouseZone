@@ -38,9 +38,12 @@ export default function JobGiverJobSeekerDetails({ route }) {
   const handleAccept = async () => {
     try {
       await acceptJobSeeker(jobSeekerId);
-      // Refresh the data after accepting
-      await fetchJobSeekerDetails();
-      Alert.alert("Success", "Application accepted!", [{ text: "OK" }]);
+      Alert.alert("Success", "Application accepted!", [
+        {
+          text: "OK",
+          onPress: () => navigation.navigate("JobGiverJobSeekers"),
+        },
+      ]);
     } catch (error) {
       console.error("Error accepting job seeker:", error);
       Alert.alert("Error", "Failed to accept application.");
@@ -137,10 +140,6 @@ export default function JobGiverJobSeekerDetails({ route }) {
                 <Text style={tps.value}>{jobSeeker.city}</Text>
               </View>
             )}
-            <View style={tps.detailRow}>
-              <Text style={tps.label}>Contact No</Text>
-              <Text style={tps.value}>{jobSeeker.contactNo || jobSeeker.mobileNumber || 'N/A'}</Text>
-            </View>
             {jobSeeker.aadharNumber && (
               <View style={tps.detailRow}>
                 <Text style={tps.label}>Aadhar Number</Text>

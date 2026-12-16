@@ -16,6 +16,20 @@ router.post('/residential/step1', async (req, res) => {
       contactNo
     } = req.body;
 
+    const requiredColumns = [
+      `ALTER TABLE resowndet ADD COLUMN approval_status VARCHAR(20) NOT NULL DEFAULT 'approved'`,
+      `ALTER TABLE resowndet ADD COLUMN payment_method VARCHAR(20) NULL`,
+      `ALTER TABLE resowndet ADD COLUMN payment_status VARCHAR(20) NULL`,
+      `ALTER TABLE resowndet ADD COLUMN rental_type VARCHAR(20) NULL`
+    ];
+    for (const sql of requiredColumns) {
+      try {
+        await pool.execute(sql);
+      } catch (migrationError) {
+        if (migrationError?.code !== 'ER_DUP_FIELDNAME') throw migrationError;
+      }
+    }
+
     // Insert residential step 1 details into existing resowndet table
     const [result] = await pool.execute(
       `INSERT INTO resowndet (

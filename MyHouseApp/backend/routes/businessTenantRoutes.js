@@ -74,7 +74,11 @@ router.get('/business/properties', async (req, res) => {
     const params = [];
 
     if (rent) {
-      if (rent.includes('-')) {
+      if (rent.endsWith('-plus')) {
+        const minRent = Number(rent.replace('-plus', ''));
+        conditions.push(`(br.monthly_rent >= ? OR br.lease_amount >= ?)`);
+        params.push(minRent, minRent);
+      } else if (rent.includes('-')) {
         const [minRent, maxRent] = rent.split('-').map(Number);
         conditions.push(`(br.monthly_rent BETWEEN ? AND ? OR br.lease_amount BETWEEN ? AND ?)`);
         params.push(minRent, maxRent, minRent, maxRent);

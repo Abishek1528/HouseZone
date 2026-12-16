@@ -16,9 +16,10 @@ const homeContentStyles = StyleSheet.create({
   headerSection: {
     backgroundColor: '#1e3a5f',
     paddingTop: verticalScale(isTablet() ? 28 : 20),
-    paddingBottom: verticalScale(isTablet() ? 36 : 24),
+    paddingBottom: verticalScale(isTablet() ? 28 : 20),
     paddingHorizontal: scale(20),
-    alignItems: 'flex-start',
+    alignItems: 'center',
+    justifyContent: 'center',
     borderBottomLeftRadius: scale(35),
     borderBottomRightRadius: scale(35),
   },
@@ -51,6 +52,7 @@ const homeContentStyles = StyleSheet.create({
     color: '#1e3a5f',
     marginBottom: verticalScale(12),
     marginTop: verticalScale(6),
+    textAlign: 'center',
   },
   pageTitle: {
     fontSize: responsiveFontSize(isTablet() ? 32 : 26),

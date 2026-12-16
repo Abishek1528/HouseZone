@@ -77,8 +77,11 @@ router.get('/residential/properties', async (req, res) => {
     const params = [];
 
     if (rent) {
-      // Handle rent range like '2000-4000'
-      if (rent.includes('-')) {
+      if (rent.endsWith('-plus')) {
+        const minRent = Number(rent.replace('-plus', ''));
+        conditions.push('(rp.monthly_rent >= ? OR rp.lease_amount >= ?)');
+        params.push(minRent, minRent);
+      } else if (rent.includes('-')) {
         const [minRent, maxRent] = rent.split('-').map(Number);
         conditions.push('(rp.monthly_rent BETWEEN ? AND ? OR rp.lease_amount BETWEEN ? AND ?)');
         params.push(minRent, maxRent, minRent, maxRent);

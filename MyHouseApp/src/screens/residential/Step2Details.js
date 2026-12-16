@@ -29,10 +29,10 @@ const BATHROOM_TYPE_OPTIONS = [
 ];
 
 const FLOOR_OPTIONS = [
-  { label: "Ground Floor", value: "Ground Floor" },
-  { label: "1st Floor", value: "1st Floor" },
-  { label: "2nd Floor", value: "2nd Floor" },
-  { label: "3rd Floor", value: "3rd Floor" },
+  { label: "Ground", value: "Ground" },
+  { label: "1st", value: "1st" },
+  { label: "2nd", value: "2nd" },
+  { label: "3rd", value: "3rd" },
 ];
 
 const PARKING_OPTIONS = [

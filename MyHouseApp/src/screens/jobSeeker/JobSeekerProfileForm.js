@@ -25,6 +25,7 @@ import { saveJobSeekerProfile, getJobSeekerProfile } from "./logic/api";
 import PaymentOptionsModal from "../../shared/components/PaymentOptionsModal";
 
 const MAX_STEPS = 2;
+const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000/api';
 
 const genderOptions = [
   { label: "Male", value: "male" },
@@ -117,21 +118,18 @@ const validateStep1 = (data, errors, setErrors) => {
     delete newErrors.gender;
   }
 
+  if (!String(data.area || "").trim()) {
+    newErrors.area = "Area/Village is required";
+    ok = false;
+  } else {
+    delete newErrors.area;
+  }
+
   if (!String(data.city || "").trim()) {
     newErrors.city = "City/Town is required";
     ok = false;
   } else {
     delete newErrors.city;
-  }
-
-  if (data.aadhar && String(data.aadhar).length > 0 && String(data.aadhar).length !== 12) {
-    newErrors.aadhar = "Aadhar number must be exactly 12 digits";
-    ok = false;
-  } else if (data.aadhar && !/^\d{12}$/.test(String(data.aadhar))) {
-    newErrors.aadhar = "Aadhar number must be exactly 12 digits";
-    ok = false;
-  } else {
-    delete newErrors.aadhar;
   }
 
   if (data.phoneNumber && !/^\d{10}$/.test(String(data.phoneNumber))) {
@@ -208,6 +206,27 @@ export default function JobSeekerProfileForm() {
   const [paymentModalVisible, setPaymentModalVisible] = useState(false);
   const [errors, setErrors] = useState({});
   const [experienceFieldOptions, setExperienceFieldOptions] = useState(DEFAULT_EXPERIENCE_FIELD_OPTIONS);
+  const [areaOptions, setAreaOptions] = useState([]);
+
+  useEffect(() => {
+    const fetchAreas = async () => {
+      try {
+        const res = await fetch(`${API_BASE_URL}/job-options/areas`);
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data)) {
+            setAreaOptions(data.map((item) => ({
+              label: item.name || item.label || item.value,
+              value: item.name || item.label || item.value,
+            })).filter((item) => item.value));
+          }
+        }
+      } catch (error) {
+        console.warn("[JobSeekerProfileForm] Could not load area options:", error);
+      }
+    };
+    fetchAreas();
+  }, []);
 
   useEffect(() => {
     const fetchTitles = async () => {
@@ -360,11 +379,11 @@ export default function JobSeekerProfileForm() {
       if (saved) {
         Alert.alert(
           "Success",
-          "Your profile has been saved to the database!",
+          "Your details have been updated successfully",
           [
             {
               text: "OK",
-              onPress: () => navigation.goBack(),
+              onPress: () => navigation.navigate("JobSeeker"),
             },
           ],
           { cancelable: false }
@@ -430,12 +449,14 @@ export default function JobSeekerProfileForm() {
         colors={ofs.themeColors}
         dark={dark}
       />
-      <OwnerFormField
+      <OptionSelectField
         label="Area/Village *"
-        value={formData.area}
-        onChangeText={(value) => handleInputChange("area", value)}
+        options={areaOptions}
+        selectedValue={formData.area || ""}
+        onSelect={(value) => handleInputChange("area", value)}
         colors={ofs.themeColors}
         dark={dark}
+        collapsible
       />
       <OwnerFormField
         label="Town/City *"
@@ -444,19 +465,6 @@ export default function JobSeekerProfileForm() {
         colors={ofs.themeColors}
         dark={dark}
         error={errors.city}
-      />
-      <OwnerFormField
-        label="Aadhar Number"
-        value={formData.aadhar}
-        onChangeText={(value) => {
-          const digits = value.replace(/\D/g, "").slice(0, 12);
-          handleInputChange("aadhar", digits);
-        }}
-        keyboardType="numeric"
-        placeholder="12-digit Aadhar number"
-        colors={ofs.themeColors}
-        dark={dark}
-        error={errors.aadhar}
       />
       <OwnerFormField
         label="Phone Number *"

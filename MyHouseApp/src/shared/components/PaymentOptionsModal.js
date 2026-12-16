@@ -42,6 +42,9 @@ export default function PaymentOptionsModal({
             <Text style={{ color: mutedColor, fontSize: 14, textAlign: "center", marginTop: 8, marginBottom: 18 }}>
               Choose how you would like to pay.
             </Text>
+            <Text style={{ color: primaryColor, fontSize: 17, fontWeight: "900", textAlign: "center", marginBottom: 18 }}>
+              Registration fees only: Rs 500 /-
+            </Text>
 
             {[
               { value: "cash", label: "Pay by cash" },

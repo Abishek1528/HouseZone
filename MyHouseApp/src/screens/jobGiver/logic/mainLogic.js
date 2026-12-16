@@ -7,6 +7,7 @@ export const initialFormData = {
   city: "Chidambaram",
   landmark: "",
   contact: "",
+  alternateNumber: "",
 
   // Page 2 — Job Details
   jobTitle: "",

@@ -327,6 +327,7 @@ CREATE TABLE IF NOT EXISTS jobgiverdet (
     city VARCHAR(100) NOT NULL,
     landmark VARCHAR(255),
     contact VARCHAR(20) NOT NULL,
+    alternate_number VARCHAR(20),
     approval_status VARCHAR(20) NOT NULL DEFAULT 'approved',
     payment_method VARCHAR(20) NULL,
     payment_status VARCHAR(20) NULL,
