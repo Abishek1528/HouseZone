@@ -206,6 +206,11 @@ export default function JobGiverAdminPage() {
             <Text style={residentialOwnerStyles.summaryText}>
               <Text style={{ fontWeight: "600" }}>Contact:</Text> {item.contact || "N/A"}
             </Text>
+            {!!item.alternateNumber && (
+              <Text style={residentialOwnerStyles.summaryText}>
+                <Text style={{ fontWeight: "600" }}>Alternate Number:</Text> {item.alternateNumber}
+              </Text>
+            )}
             <ListingPaymentStatus
               paymentMethod={item.paymentMethod}
               paymentStatus={item.paymentStatus}
@@ -268,6 +273,10 @@ export default function JobGiverAdminPage() {
               <Text style={residentialOwnerStyles.detailText}>
                 <Text style={residentialOwnerStyles.detailLabel}>Contact Number:</Text>{" "}
                 <Text style={residentialOwnerStyles.detailValue}>{item.contact || "N/A"}</Text>
+              </Text>
+              <Text style={residentialOwnerStyles.detailText}>
+                <Text style={residentialOwnerStyles.detailLabel}>Alternate Number:</Text>{" "}
+                <Text style={residentialOwnerStyles.detailValue}>{item.alternateNumber || "N/A"}</Text>
               </Text>
             </View>
 

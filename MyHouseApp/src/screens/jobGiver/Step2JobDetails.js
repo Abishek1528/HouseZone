@@ -131,7 +131,7 @@ const Step2JobDetails = ({ formData, handleInputChange, colors, dark }) => {
         collapsible
       />
       <OptionSelectField
-        label="Age *"
+        label="Age Group *"
         options={ageOptions}
         selectedValue={formData.age || ""}
         onSelect={(value) => handleInputChange("age", value)}

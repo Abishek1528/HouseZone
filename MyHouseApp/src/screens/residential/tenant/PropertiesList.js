@@ -76,11 +76,11 @@ const SelectedFilterBox = ({ label, value, onRemove, tps }) => {
 
 const RENT_FILTER_OPTIONS = [
   { label: "Any", value: "" },
-  { label: "2k-4k", value: "2000-4000" },
-  { label: "4k-6k", value: "4000-6000" },
-  { label: "6k-8k", value: "6000-8000" },
-  { label: "8k-10k", value: "8000-10000" },
-  { label: "10k-12k", value: "10000-12000" },
+  { label: "0-3K", value: "0-3000" },
+  { label: "3K-6K", value: "3000-6000" },
+  { label: "6K-10K", value: "6000-10000" },
+  { label: "10K-15K", value: "10000-15000" },
+  { label: "15K+", value: "15000-plus" },
 ];
 
 const BEDROOM_FILTER_OPTIONS = [
@@ -104,11 +104,11 @@ const getBedroomLabel = (value) => {
 // Get label for rent filter value
 const getRentLabel = (value) => {
   switch(value) {
-    case '2000-4000': return '₹2k-4k';
-    case '4000-6000': return '₹4k-6k';
-    case '6000-8000': return '₹6k-8k';
-    case '8000-10000': return '₹8k-10k';
-    case '10000-12000': return '₹10k-12k';
+    case '0-3000': return '₹0-3K';
+    case '3000-6000': return '₹3K-6K';
+    case '6000-10000': return '₹6K-10K';
+    case '10000-15000': return '₹10K-15K';
+    case '15000-plus': return '₹15K+';
     default: return '';
   }
 };

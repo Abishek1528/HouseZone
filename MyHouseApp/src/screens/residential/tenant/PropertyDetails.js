@@ -392,17 +392,16 @@ export default function PropertyDetails() {
             <Text style={tps.sectionTitle}>✅ Property Conditions</Text>
             {renderConditions(property?.conditionNumbers)}
           </View>
+          <View style={[tps.bottomBar, { marginBottom: 8 }]}>
+            <TouchableOpacity style={tps.btnOutline} onPress={() => navigation.goBack()}>
+              <Text style={tps.btnOutlineText}>Back</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={tps.btnPrimary} onPress={handleProceed}>
+              <Text style={tps.btnText}>Click OK to Proceed</Text>
+            </TouchableOpacity>
+          </View>
 
         </ScrollView>
-        
-        <View style={tps.bottomBar}>
-          <TouchableOpacity style={tps.btnOutline} onPress={() => navigation.goBack()}>
-            <Text style={tps.btnOutlineText}>Back to Properties</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={tps.btnPrimary} onPress={handleProceed}>
-            <Text style={tps.btnText}>Click OK to Proceed</Text>
-          </TouchableOpacity>
-        </View>
       </View>
       
 

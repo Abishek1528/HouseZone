@@ -77,6 +77,11 @@ export default function PropertyDetails({ route }) {
       : null);
   const hasDimensions = length != null && String(length).trim() !== '' &&
     breadth != null && String(breadth).trim() !== '';
+  const formatWholeNumber = (value) => {
+    if (value == null || String(value).trim() === '') return 'N/A';
+    const number = Number(value);
+    return Number.isFinite(number) ? String(Math.round(number)) : String(value);
+  };
   const availabilityLabel = (value) => {
     if (value === true || String(value) === '1' || String(value).toLowerCase() === 'yes') return 'Yes';
     if (value === false || String(value) === '0' || String(value).toLowerCase() === 'no') return 'No';
@@ -191,7 +196,7 @@ export default function PropertyDetails({ route }) {
             <Text style={tps.label}>Size (LXB)</Text>
             <Text style={tps.value}>
               {hasDimensions
-                ? `${length} x ${breadth} ft = ${totalArea ?? 'N/A'} sq ft`
+                ? `${formatWholeNumber(length)} x ${formatWholeNumber(breadth)} ft = ${formatWholeNumber(totalArea)} sq ft`
                 : 'N/A'}
             </Text>
           </View>
@@ -291,6 +296,15 @@ export default function PropertyDetails({ route }) {
           </View>
         </View>
 
+        <View style={[tps.bottomBar, { marginBottom: 8 }]}>
+          <TouchableOpacity style={tps.btnOutline} onPress={() => navigation.goBack()}>
+            <Text style={tps.btnOutlineText}>Back</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={tps.btnPrimary} onPress={handleProceed}>
+            <Text style={tps.btnText}>Click OK to Proceed</Text>
+          </TouchableOpacity>
+        </View>
+
       </ScrollView>
       </View>
 
@@ -349,15 +363,6 @@ export default function PropertyDetails({ route }) {
           backgroundColor="#000000"
         />
       ) : null}
-
-      <View style={[tps.bottomBar, { paddingHorizontal: 16, paddingBottom: 12 }]}>
-        <TouchableOpacity style={tps.btnOutline} onPress={() => navigation.goBack()}>
-          <Text style={tps.btnOutlineText}>Back</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={tps.btnPrimary} onPress={handleProceed}>
-          <Text style={tps.btnText}>Click OK to Proceed</Text>
-        </TouchableOpacity>
-      </View>
 
     </View>
   );

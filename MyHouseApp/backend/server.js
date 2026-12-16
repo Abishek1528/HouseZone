@@ -95,6 +95,7 @@ const runListingApprovalAutoMigrations = async () => {
     `ALTER TABLE jobgiverdet ADD COLUMN approval_status VARCHAR(20) NOT NULL DEFAULT 'approved'`,
     `ALTER TABLE jobgiverdet ADD COLUMN payment_method VARCHAR(20) NULL`,
     `ALTER TABLE jobgiverdet ADD COLUMN payment_status VARCHAR(20) NULL`,
+    `ALTER TABLE jobgiverdet ADD COLUMN alternate_number VARCHAR(20) NULL`,
   ];
   for (const sql of alters) {
     try {

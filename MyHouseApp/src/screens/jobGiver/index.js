@@ -46,6 +46,10 @@ const validateStep1 = (formData) => {
     Alert.alert("Validation Error", "Please enter a valid 10-digit contact number.");
     return false;
   }
+  if (formData.alternateNumber && !/^\d{10}$/.test(formData.alternateNumber)) {
+    Alert.alert("Validation Error", "Please enter a valid 10-digit alternate number.");
+    return false;
+  }
   return true;
 };
 
@@ -56,7 +60,7 @@ const validateStep2 = (formData) => {
       const labels = {
         jobTitle: "Job Title",
         employmentType: "Employment Type",
-        age: "Age Requirement",
+        age: "Age Group",
         gender: "Gender Requirement",
         education: "Education Requirement",
         experienceYear: "Experience",
@@ -180,6 +184,7 @@ export default function AddJobGiver() {
         city: formData.city,
         landmark: formData.landmark,
         contact: formData.contact,
+        alternateNumber: formData.alternateNumber,
       };
       const step1Response = await saveJobGiverStep1(step1Data);
       const jobGiverId = step1Response.jobGiverId;

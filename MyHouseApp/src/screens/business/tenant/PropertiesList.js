@@ -84,11 +84,11 @@ const TYPE_FILTER_OPTIONS = [
 
 const RENT_FILTER_OPTIONS = [
   { label: "Any", value: "" },
-  { label: "2k-4k", value: "2000-4000" },
-  { label: "4k-6k", value: "4000-6000" },
-  { label: "6k-8k", value: "6000-8000" },
-  { label: "8k-10k", value: "8000-10000" },
-  { label: "10k-12k", value: "10000-12000" },
+  { label: "0-3K", value: "0-3000" },
+  { label: "3K-6K", value: "3000-6000" },
+  { label: "6K-10K", value: "6000-10000" },
+  { label: "10K-15K", value: "10000-15000" },
+  { label: "15K+", value: "15000-plus" },
 ];
 
 const getRentLabel = (value) => RENT_FILTER_OPTIONS.find((option) => option.value === value)?.label || value;

@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, Alert } from 'react-native';
+import { View, Text, TouchableOpacity, Alert, Keyboard } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { getOwnerFormStyles } from '../../styles/ownerFormStyles';
 import ZoomableImage from './ZoomableImage';
@@ -68,6 +68,7 @@ export const MultiImagePickerSection = ({
   const safeImages = Array.isArray(images) ? images : [];
 
   const handlePick = async (source) => {
+    Keyboard.dismiss();
     const remainingSlots = maxImages - safeImages.length;
     if (remainingSlots <= 0) return;
     const picked = await launchPicker(source, {

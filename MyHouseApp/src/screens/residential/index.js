@@ -81,7 +81,7 @@ export default function AddHouse() {
       step2Component={Step2DetailsComponent}
       initialFormData={initialFormData}
       validationFunction={validateResidentialForm}
-      successMessage="House details added successfully!"
+      successMessage="Details added successfully! Contact you within 24 hours and your details will be displayed."
       navigationTarget="Residential"
       category="residential" // Added category prop
     />

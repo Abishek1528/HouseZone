@@ -8,9 +8,9 @@ import { SingleImagePickerSlot } from "../../shared/components/MultiImagePickerS
 
 const salaryOptions = [
   { label: "Work based", value: "work_based" },
-  { label: "≤10k", value: "upto_10k" },
-  { label: "10k-20k", value: "10k_to_20k" },
-  { label: ">20k", value: "above_20k" },
+  { label: "≤10K", value: "upto_10k" },
+  { label: "10K-20K", value: "10k_to_20k" },
+  { label: ">20K", value: "above_20k" },
 ];
 
 const Step3ShopPhotos = ({ formData, handleInputChange, colors, dark }) => {

@@ -43,7 +43,7 @@ export default function AddBusiness() {
       step2Component={Step2BusinessDetailsComponent}
       initialFormData={initialFormData}
       validationFunction={validateBusinessForm}
-      successMessage="Business details added successfully!"
+      successMessage="Details added successfully! We will contact you within 24 hours from cdmlifehub and your details will be displayed."
       navigationTarget="Business"
       category="business"
     />

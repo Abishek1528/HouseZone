@@ -133,12 +133,8 @@ export default function Home() {
       <StatusBar barStyle="light-content" backgroundColor="#1e3a5f" />
       
       <View style={homeContentStyles.headerSection}>
-        <Animated.View style={{ opacity: fadeAnim1, transform: [{ translateY: slideAnim1 }] }}>
-          <Text style={homeContentStyles.headerTitle}>HouseZone</Text>
-          <Text style={homeContentStyles.headerSubtitle}>Choose a category to get started</Text>
-        </Animated.View>
         <Animated.View style={{ opacity: fadeAnim2, transform: [{ translateY: slideAnim2 }], marginTop: 10 }}>
-          <Text style={{ fontSize: 20, fontFamily: homeContentStyles.headerTitle.fontFamily, color: '#fff' }}>Explore Categories</Text>
+          <Text style={{ fontSize: 20, fontFamily: homeContentStyles.headerTitle.fontFamily, color: '#fff', textAlign: 'center' }}>Explore Categories</Text>
         </Animated.View>
       </View>
 
@@ -193,6 +189,7 @@ export default function Home() {
             </TouchableOpacity>
           </View>
 
+          <View style={{ height: 1, backgroundColor: '#cbd5e1', marginVertical: 12 }} />
           <Text style={homeContentStyles.sectionTitle}>Job</Text>
 
           <View style={homeContentStyles.row}>
@@ -253,8 +250,13 @@ export default function Home() {
           <View style={homeContentStyles.modalContainer}>
             <TouchableWithoutFeedback>
               <View style={homeContentStyles.modalView}>
-                <Text style={homeContentStyles.modalTitle}>Are You</Text>
-                <Text style={homeContentStyles.modalText}>Category: {selectedCategory}</Text>
+                <Text style={homeContentStyles.modalTitle}>
+                  {selectedCategory === "Residential"
+                    ? "Are you Residential?"
+                    : selectedCategory === "Business"
+                      ? "Are you Commercial?"
+                      : "Are You"}
+                </Text>
 
                 <View style={homeContentStyles.roleRow}>
                   {roles.map((role, index) => (

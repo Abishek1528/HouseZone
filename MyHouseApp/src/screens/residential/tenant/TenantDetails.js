@@ -73,8 +73,8 @@ const TenantDetails = () => {
         alternate_number: tenantData.alternateNumber?.trim() || null
       });
 
-      Alert.alert('Success', 'Tenant details submitted successfully!', [
-        { text: 'OK', onPress: () => navigation.goBack() }
+      Alert.alert('Success', 'Details submitted successfully! We will contact you within 24 hours from cdmlifehub and your details will be displayed.', [
+        { text: 'OK', onPress: () => navigation.navigate(category === 'business' ? 'BusinessPropertiesList' : 'PropertiesList') }
       ]);
     } catch (error) {
       console.error('Error saving tenant details:', error);
@@ -128,21 +128,20 @@ const TenantDetails = () => {
               maxLength: 10,
               onChangeText: (value) => handleInputChange('alternateNumber', sanitizePhoneInput(value)),
             })}
+            <View style={[tps.bottomBar, { paddingHorizontal: 0, paddingBottom: 12 }]}>
+              <TouchableOpacity style={tps.btnOutline} onPress={() => navigation.goBack()} disabled={isSubmitting}>
+                <Text style={tps.btnOutlineText}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[tps.btnPrimary, isSubmitting && { opacity: 0.7 }]}
+                onPress={handleSubmit}
+                disabled={isSubmitting}
+              >
+                <Text style={tps.btnText}>{isSubmitting ? 'Submitting...' : 'Submit'}</Text>
+              </TouchableOpacity>
+            </View>
           </TenantFormCard>
         </ScrollView>
-
-        <View style={[tps.bottomBar, { paddingHorizontal: 16, paddingBottom: 12 }]}>
-          <TouchableOpacity style={tps.btnOutline} onPress={() => navigation.goBack()} disabled={isSubmitting}>
-            <Text style={tps.btnOutlineText}>Cancel</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[tps.btnPrimary, isSubmitting && { opacity: 0.7 }]}
-            onPress={handleSubmit}
-            disabled={isSubmitting}
-          >
-            <Text style={tps.btnText}>{isSubmitting ? 'Submitting...' : 'Submit'}</Text>
-          </TouchableOpacity>
-        </View>
       </KeyboardAvoidingView>
 
     </View>

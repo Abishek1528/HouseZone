@@ -58,7 +58,7 @@ router.post('/jobgiver/jobseeker-profiles/:id/interview', async (req, res) => {
 router.post('/jobgiver/step1', async (req, res) => {
   try {
     console.log('Step 1 req.body:', req.body);
-    const { name, ownerName, shopName, shopType, area, city, landmark, contact } = req.body;
+    const { name, ownerName, shopName, shopType, area, city, landmark, contact, alternateNumber, alternate_number } = req.body;
 
     // Accept either ownerName (new) or name (old) field, prefer ownerName
     const finalName = ownerName || name;
@@ -71,11 +71,20 @@ router.post('/jobgiver/step1', async (req, res) => {
       area,
       city,
       landmark !== undefined ? landmark : null,
-      contact
+      contact,
+      alternateNumber !== undefined ? alternateNumber : (alternate_number || null)
     ];
 
     console.log('Inserting into jobgiverdet with values:', values);
-    const sql = `INSERT INTO jobgiverdet (name, shop_name, shop_type, area, city, landmark, contact, approval_status) VALUES (?, ?, ?, ?, ?, ?, ?, 'draft')`;
+    const ensureAlternateNumberColumn = async () => {
+      await pool.execute(
+        "ALTER TABLE jobgiverdet ADD COLUMN alternate_number VARCHAR(20) NULL"
+      ).catch((error) => {
+        if (error?.code !== 'ER_DUP_FIELDNAME') throw error;
+      });
+    };
+    await ensureAlternateNumberColumn();
+    const sql = `INSERT INTO jobgiverdet (name, shop_name, shop_type, area, city, landmark, contact, alternate_number, approval_status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'draft')`;
     const [result] = await pool.execute(sql, values);
     console.log('Insert result:', result);
 
@@ -368,6 +377,7 @@ const handleGetAllJobGivers = async (req, res) => {
         jd.city,
         jd.landmark,
         jd.contact,
+        jd.alternate_number AS alternateNumber,
         jd.created_at AS createdAt,
         jd.approval_status AS approvalStatus,
         jd.payment_method AS paymentMethod,

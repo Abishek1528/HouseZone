@@ -114,6 +114,15 @@ const Step1ShopDetails = ({ formData, handleInputChange, colors, dark }) => {
       colors={colors}
       dark={dark}
     />
+    <OwnerFormField
+      label="Alternate Number"
+      value={formData.alternateNumber}
+      onChangeText={(value) => handleInputChange("alternateNumber", sanitizePhoneInput(value))}
+      keyboardType="phone-pad"
+      maxLength={10}
+      colors={colors}
+      dark={dark}
+    />
   </OwnerFormCard>
 );
 };
