@@ -1,7 +1,8 @@
 import React from "react";
-import { View, Text } from "react-native";
+import { View } from "react-native";
 import { getOwnerFormStyles } from "../../styles/ownerFormStyles";
 import PageBackButton from "./PageBackButton";
+import { LocalizedText as Text } from '../../localization/components.js';
 
 const OwnerFormHeader = ({ title, step, maxSteps, dark, onBack }) => {
   const ofs = getOwnerFormStyles({}, dark);

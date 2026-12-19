@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from "react";
-import { View, Text, ScrollView, TextInput, TouchableOpacity, Alert } from "react-native";
+import { View, ScrollView, TouchableOpacity } from "react-native";
 import { useNavigation, useRoute } from '@react-navigation/native';
 import categoryContentStyles from "../../styles/categoryContentStyles";
 import adminStyles, { ADMIN_COLORS } from "../../styles/admin/adminStyles";
 import AdminPageHeader from "../../shared/components/AdminPageHeader";
+import { LocalizedText as Text, LocalizedTextInput as TextInput, LocalizedAlert as Alert } from '../../localization/components.js';
 
 export default function ConditionsPage() {
   const navigation = useNavigation();

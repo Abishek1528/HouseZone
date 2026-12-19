@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Alert, View, Text, TouchableOpacity, ScrollView } from "react-native";
+import { View, TouchableOpacity, ScrollView } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 import adminStyles from "../../styles/admin/adminStyles";
 import AdminPageHeader from "../../shared/components/AdminPageHeader";
 import { getPendingListingCounts, getTenantApplicationCounts } from "./api";
+import { LocalizedText as Text, LocalizedAlert as Alert } from '../../localization/components.js';
 
 export default function AdminDashboard() {
   const navigation = useNavigation();

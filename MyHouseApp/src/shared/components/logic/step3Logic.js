@@ -1,4 +1,5 @@
-import { Alert } from "react-native";
+import { LocalizedAlert as Alert } from '../../../localization/components.js';
+
 
 // Step 3 Initial Data
 export const step3InitialData = {

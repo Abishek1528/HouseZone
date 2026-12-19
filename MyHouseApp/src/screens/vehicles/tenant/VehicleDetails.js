@@ -1,12 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import {
-    View,
-    Text,
-    ScrollView,
-    ActivityIndicator,
-    Image,
-    TouchableOpacity
-} from 'react-native';
+import { View, ScrollView, ActivityIndicator, Image, TouchableOpacity } from 'react-native';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import ImageView from "react-native-image-viewing";
 import { getVehicleDetails } from './api';
@@ -16,6 +9,7 @@ import {
 } from '../../../styles/tenantPageStyles';
 import TenantPageHeader from '../../../shared/components/TenantPageHeader';
 import { useTheme } from '../../../context/ThemeContext';
+import { LocalizedText as Text } from '../../../localization/components.js';
 
 const VehicleDetails = () => {
     const { dark } = useTheme();

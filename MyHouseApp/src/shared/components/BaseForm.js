@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { View, Text, TouchableOpacity, Alert, Keyboard, KeyboardAvoidingView, Platform, ScrollView, StatusBar, ActivityIndicator } from "react-native";
+import { View, TouchableOpacity, Keyboard, KeyboardAvoidingView, Platform, ScrollView, StatusBar, ActivityIndicator } from "react-native";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import categoryContentStyles from "../../styles/categoryContentStyles";
 import { getOwnerFormStyles } from "../../styles/ownerFormStyles";
@@ -12,6 +12,7 @@ import { handleStep1InputChange } from "./logic/step1Logic";
 import { handleImageSelect, handleRemoveImage } from "./logic/step3Logic";
 import { handleNext } from "./logic/navigationLogic";
 import { useTheme } from "../../context/ThemeContext";
+import { LocalizedText as Text, LocalizedAlert as Alert } from '../../localization/components.js';
 
 const BaseForm = ({
   title,

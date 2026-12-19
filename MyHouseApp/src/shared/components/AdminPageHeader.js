@@ -1,7 +1,8 @@
 import React from "react";
-import { View, Text } from "react-native";
+import { View } from "react-native";
 import adminStyles from "../../styles/admin/adminStyles";
 import PageBackButton from "./PageBackButton";
+import { LocalizedText as Text } from '../../localization/components.js';
 
 const AdminPageHeader = ({ title, subtitle }) => (
   <View style={adminStyles.pageHeader}>

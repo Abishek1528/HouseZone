@@ -1,16 +1,6 @@
 import React, { useState, useEffect } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  StatusBar,
-  ActivityIndicator,
-} from "react-native";
+import { View, TouchableOpacity, KeyboardAvoidingView, Platform, ScrollView, StatusBar, ActivityIndicator } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { getOwnerFormStyles } from "../../styles/ownerFormStyles";
 import OwnerFormHeader from "../../shared/components/OwnerFormHeader";
@@ -20,6 +10,7 @@ import { initialFormData } from "./logic/mainLogic";
 import { saveJobSeeker } from "./logic/api";
 import Step1PersonalDetails from "./Step1PersonalDetails";
 import Step2JobRelatedDetails from "./Step2JobRelatedDetails";
+import { LocalizedText as Text, LocalizedAlert as Alert } from '../../localization/components.js';
 
 const MAX_STEPS = 2;
 

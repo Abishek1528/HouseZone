@@ -1,24 +1,32 @@
-import React, { createContext, useState, useEffect, useContext } from 'react';
+import React, { createContext, useState, useEffect, useContext, useCallback, useRef } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { setActiveLanguage } from '../localization/translations';
 
 export const ThemeContext = createContext();
 
 export const ThemeProvider = ({ children }) => {
   const [isDarkMode, setIsDarkMode] = useState(false);
+  const [language, setLanguageState] = useState('English');
+  const ignoreSavedLanguageRef = useRef(false);
 
   useEffect(() => {
-    // Load the saved theme from AsyncStorage on mount
-    const loadTheme = async () => {
+    const loadPreferences = async () => {
       try {
-        const savedTheme = await AsyncStorage.getItem('appTheme');
-        if (savedTheme !== null) {
-          setIsDarkMode(savedTheme === 'dark');
+        const [savedTheme, savedLanguage] = await Promise.all([
+          AsyncStorage.getItem('appTheme'),
+          AsyncStorage.getItem('appLanguage'),
+        ]);
+        if (savedTheme !== null) setIsDarkMode(savedTheme === 'dark');
+        if (savedLanguage !== null && !ignoreSavedLanguageRef.current) {
+          const language = savedLanguage === 'Tamil' ? 'Tamil' : 'English';
+          setActiveLanguage(language);
+          setLanguageState(language);
         }
       } catch (error) {
-        console.error('Error loading theme:', error);
+        console.error('Error loading app preferences:', error);
       }
     };
-    loadTheme();
+    loadPreferences();
   }, []);
 
   const toggleTheme = async () => {
@@ -31,8 +39,30 @@ export const ThemeProvider = ({ children }) => {
     }
   };
 
+  const changeLanguage = async (newLanguage) => {
+    const selectedLanguage = newLanguage === 'Tamil' ? 'Tamil' : 'English';
+    ignoreSavedLanguageRef.current = true;
+    try {
+      await AsyncStorage.setItem('appLanguage', selectedLanguage);
+    } catch (error) {
+      console.error('Error saving app language:', error);
+      throw error;
+    }
+    setActiveLanguage(selectedLanguage);
+    setLanguageState(selectedLanguage);
+  };
+
+  const resetLanguageToEnglish = useCallback(() => {
+    ignoreSavedLanguageRef.current = true;
+    setActiveLanguage('English');
+    setLanguageState('English');
+  }, []);
+
   const theme = {
     dark: isDarkMode,
+    language,
+    changeLanguage,
+    resetLanguageToEnglish,
     colors: {
       background: isDarkMode ? '#121212' : '#ffffff',
       text: isDarkMode ? '#ffffff' : '#333333',

@@ -1,10 +1,11 @@
 import React from "react";
-import { Text } from "react-native";
+
 import { getOwnerFormStyles } from "../../styles/ownerFormStyles";
 import OwnerFormCard from "../../shared/components/OwnerFormCard";
 import OwnerFormField from "../../shared/components/OwnerFormField";
 import OptionSelectField from "../../shared/components/OptionSelectField";
 import { SingleImagePickerSlot } from "../../shared/components/MultiImagePickerSection";
+import { LocalizedText as Text } from '../../localization/components.js';
 
 const salaryOptions = [
   { label: "Work based", value: "work_based" },

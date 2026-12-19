@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { View, Text, TextInput, ScrollView, TouchableOpacity, Alert, KeyboardAvoidingView, Platform, ActivityIndicator } from 'react-native';
+import { View, ScrollView, TouchableOpacity, KeyboardAvoidingView, Platform, ActivityIndicator } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { saveNewTenantDetails } from './api';
 import { useTheme } from '../../../context/ThemeContext';
@@ -9,6 +9,7 @@ import { getOwnerFormThemeColors } from '../../../styles/ownerFormStyles';
 import TenantPageHeader from '../../../shared/components/TenantPageHeader';
 import TenantFormCard from '../../../shared/components/TenantFormCard';
 import { sanitizePhoneInput } from '../../../shared/utils/phoneInput';
+import { LocalizedText as Text, LocalizedTextInput as TextInput, LocalizedAlert as Alert } from '../../../localization/components.js';
 
 const NewTenantForm = () => {
   const navigation = useNavigation();

@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
+import { View, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
 import { useTheme } from '../../context/ThemeContext';
 import { getTenantPageStyles } from '../../styles/tenantPageStyles';
+import { LocalizedText as Text, LocalizedTextInput as TextInput } from '../../localization/components.js';
 
 const SearchableDropdown = ({ 
   label, 

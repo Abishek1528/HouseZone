@@ -1,4 +1,5 @@
-import { Alert } from "react-native";
+import { LocalizedAlert as Alert } from '../../localization/components.js';
+
 
 export const ADMIN_OWNER_SCREENS = {
   residential: "ResidentialOwnerPage",

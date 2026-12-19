@@ -1,15 +1,11 @@
 import React from "react";
-import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity
-} from "react-native";
+import { View, TouchableOpacity } from "react-native";
 import { getOwnerFormStyles } from '../../styles/ownerFormStyles';
 import OwnerFormCard from '../../shared/components/OwnerFormCard';
 import OptionSelectField from '../../shared/components/OptionSelectField';
 import MultiImagePickerSection from '../../shared/components/MultiImagePickerSection';
 import { RentalTypeFields } from '../../shared/components/Step3PaymentImages';
+import { LocalizedText as Text, LocalizedTextInput as TextInput } from '../../localization/components.js';
 
 
 

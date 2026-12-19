@@ -1,13 +1,6 @@
 import React, { useEffect, useState } from "react";
-import {
-  ActivityIndicator,
-  Image,
-  Modal,
-  ScrollView,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { ActivityIndicator, Image, Modal, ScrollView, TouchableOpacity, View } from "react-native";
+import { LocalizedText as Text } from '../../localization/components.js';
 
 export default function PaymentOptionsModal({
   visible,

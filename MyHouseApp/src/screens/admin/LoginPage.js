@@ -1,7 +1,8 @@
 import React from "react";
-import { View, Text } from "react-native";
+import { View } from "react-native";
 import adminStyles from "../../styles/admin/adminStyles";
 import AdminPageHeader from "../../shared/components/AdminPageHeader";
+import { LocalizedText as Text } from '../../localization/components.js';
 
 export default function LoginPage() {
   return (

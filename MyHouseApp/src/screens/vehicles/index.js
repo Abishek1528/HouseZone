@@ -1,8 +1,9 @@
 import React from "react";
-import { Alert } from "react-native";
+
 import BaseForm from '../../shared/components/BaseForm';
 import Step2VehiclesDetailsComponent from './Step2VehiclesDetails';
 import { initialFormData } from './logic/mainLogic';
+import { LocalizedAlert as Alert } from '../../localization/components.js';
 
 // Custom validation for vehicles form - modified to work with combined step2
 const validateVehiclesForm = (formData) => {

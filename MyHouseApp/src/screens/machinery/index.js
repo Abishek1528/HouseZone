@@ -1,8 +1,9 @@
 import React from "react";
-import { Alert } from "react-native";
+
 import BaseForm from '../../shared/components/BaseForm';
 import Step2MachineryDetailsComponent from './Step2MachineryDetails';
 import { initialFormData } from './logic/mainLogic';
+import { LocalizedAlert as Alert } from '../../localization/components.js';
 
 // Custom validation for machinery form
 const validateMachineryForm = (formData) => {

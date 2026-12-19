@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, TouchableOpacity, Alert, KeyboardAvoidingView, Platform, FlatList, ActivityIndicator } from 'react-native';
+import { View, TouchableOpacity, KeyboardAvoidingView, Platform, FlatList, ActivityIndicator } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { getTenantPageStyles } from '../styles/tenantPageStyles';
@@ -11,6 +11,7 @@ import { getOwnerFormThemeColors } from '../styles/ownerFormStyles';
 import { getJobListings, getJobSeekerApplications, getJobSeekerNotifications } from './jobSeeker/logic/api';
 import { getTimeAgo } from '../shared/utils/timeUtils.js';
 import ZoomableImage from '../shared/components/ZoomableImage';
+import { LocalizedText as Text, LocalizedAlert as Alert } from '../localization/components.js';
 
 const JobCard = ({ job, onViewDetails, tps, dark }) => {
   const { colors } = tps;

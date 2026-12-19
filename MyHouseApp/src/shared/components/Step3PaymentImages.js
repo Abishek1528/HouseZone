@@ -1,10 +1,11 @@
 import React from "react";
-import { View, Text } from "react-native";
+import { View } from "react-native";
 import { getOwnerFormStyles } from "../../styles/ownerFormStyles";
 import OwnerFormCard from "./OwnerFormCard";
 import OwnerFormField from "./OwnerFormField";
 import OptionSelectField from "./OptionSelectField";
 import MultiImagePickerSection from "./MultiImagePickerSection";
+import { LocalizedText as Text } from '../../localization/components.js';
 
 const RENTAL_TYPES = [
   { label: "Rental", value: "rental" },

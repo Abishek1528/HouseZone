@@ -1,27 +1,35 @@
 import React, { useState } from 'react';
-import { View, Text, ScrollView, StyleSheet, Switch, TouchableOpacity, Alert, StatusBar } from 'react-native';
+import { View, ScrollView, StyleSheet, Switch, TouchableOpacity, StatusBar } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { useTheme } from '../context/ThemeContext';
 import PageBackButton from '../shared/components/PageBackButton';
+import { LocalizedText as Text, LocalizedAlert as Alert } from '../localization/components.js';
 
 export default function Settings() {
   const navigation = useNavigation();
-  const { dark, colors, toggleTheme } = useTheme();
+  const { dark, colors, toggleTheme, language, changeLanguage } = useTheme();
   const [isNotificationsEnabled, setIsNotificationsEnabled] = useState(true);
-  const [currentLanguage, setCurrentLanguage] = useState('English');
 
   const handleLanguageChange = () => {
     Alert.alert(
       'Select Language',
       'Choose your preferred language',
       [
-        { text: 'English', onPress: () => setCurrentLanguage('English') },
-        { text: 'Tamil', onPress: () => setCurrentLanguage('Tamil') },
-        { text: 'Hindi', onPress: () => setCurrentLanguage('Hindi') },
+        { text: 'English', onPress: () => saveLanguage('English') },
+        { text: 'Tamil', onPress: () => saveLanguage('Tamil') },
         { text: 'Cancel', style: 'cancel' }
       ]
     );
+  };
+
+  const saveLanguage = async (selectedLanguage) => {
+    try {
+      await changeLanguage(selectedLanguage);
+    } catch (error) {
+      console.error('Unable to change app language:', error);
+      Alert.alert('Unable to save language', 'Please try again.');
+    }
   };
 
   const handlePrivacy = () => {
@@ -87,7 +95,7 @@ export default function Settings() {
               <Ionicons name="language-outline" size={22} color="#2563eb" />
             </View>
             <View style={styles.cardText}>
-              <Text style={styles.cardTitle}>Translate to ({currentLanguage})</Text>
+              <Text style={styles.cardTitle}>Translate to ({language})</Text>
               <Text style={styles.cardSubtitle}>Change the app language</Text>
             </View>
             <Ionicons name="chevron-forward-outline" size={20} color="#94a3b8" />

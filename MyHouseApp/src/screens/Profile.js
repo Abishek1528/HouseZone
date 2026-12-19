@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { View, Text, TouchableOpacity, ScrollView, Alert, Image, TextInput, StatusBar, KeyboardAvoidingView, Platform } from "react-native";
+import { View, TouchableOpacity, ScrollView, Image, StatusBar, KeyboardAvoidingView, Platform } from "react-native";
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
@@ -9,6 +9,7 @@ import profileStyles from '../styles/profileStyles';
 import PageBackButton from '../shared/components/PageBackButton';
 import { sanitizePhoneInput } from '../shared/utils/phoneInput';
 import { clearUserSession } from '../shared/utils/session';
+import { LocalizedText as Text, LocalizedTextInput as TextInput, LocalizedAlert as Alert } from '../localization/components.js';
 
 export default function Profile() {
   const navigation = useNavigation();

@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef } from "react";
-import { View, Text, TouchableOpacity, TouchableWithoutFeedback, Modal, Animated, Easing, StatusBar, ScrollView } from "react-native";
+import { View, TouchableOpacity, TouchableWithoutFeedback, Modal, Animated, Easing, StatusBar, ScrollView } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import homeContentStyles from '../styles/homeContentStyles';
+import { LocalizedText as Text } from '../localization/components.js';
 
 export default function Home() {
   const navigation = useNavigation();
@@ -269,7 +270,14 @@ export default function Home() {
                       onPress={() => handleRolePress(role.value)}
                       activeOpacity={0.85}
                     >
-                      <Text style={homeContentStyles.roleBtnText}>{role.label}</Text>
+                      <Text
+                        style={homeContentStyles.roleBtnText}
+                        numberOfLines={1}
+                        adjustsFontSizeToFit
+                        minimumFontScale={0.65}
+                      >
+                        {role.label}
+                      </Text>
                     </TouchableOpacity>
                   ))}
                 </View>

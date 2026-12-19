@@ -1,15 +1,7 @@
 import React, { useState } from 'react';
-import {
-  Dimensions,
-  Image,
-  Modal,
-  Platform,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { Dimensions, Image, Modal, Platform, StyleSheet, TouchableOpacity, View } from 'react-native';
 import ImageView from 'react-native-image-viewing';
+import { LocalizedText as Text } from '../../localization/components.js';
 
 export default function ZoomableImage({ source, style, resizeMode, ...imageProps }) {
   const [visible, setVisible] = useState(false);

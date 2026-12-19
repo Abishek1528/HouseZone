@@ -146,6 +146,8 @@ const homeContentStyles = StyleSheet.create({
     fontSize: responsiveFontSize(isTablet() ? 22 : 18),
     fontFamily: typography.fonts.bold,
     letterSpacing: 0.4,
+    textAlign: 'center',
+    includeFontPadding: false,
   },
   dropdown: {
     flexDirection: 'row',
