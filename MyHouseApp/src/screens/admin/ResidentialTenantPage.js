@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from "react";
-import { View, Text, ScrollView, Alert, ActivityIndicator } from "react-native";
+import { View, ScrollView, ActivityIndicator } from "react-native";
 import adminStyles, { ADMIN_COLORS } from "../../styles/admin/adminStyles";
 import AdminPageHeader from "../../shared/components/AdminPageHeader";
 import AdminTenantSubmissionCard from "../../shared/components/AdminTenantSubmissionCard";
 import { getResidentialTenantsWithProperties } from "./api";
+import { LocalizedText as Text, LocalizedAlert as Alert } from '../../localization/components.js';
 
 export default function ResidentialTenantPage() {
   const [data, setData] = useState([]);

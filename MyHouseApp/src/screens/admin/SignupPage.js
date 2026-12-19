@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from "react";
-import { View, Text, ScrollView, ActivityIndicator, Alert } from "react-native";
+import { View, ScrollView, ActivityIndicator } from "react-native";
 import adminStyles, { ADMIN_COLORS } from "../../styles/admin/adminStyles";
 import AdminPageHeader from "../../shared/components/AdminPageHeader";
+import { LocalizedText as Text, LocalizedAlert as Alert } from '../../localization/components.js';
 
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || "http://localhost:3000/api";
 

@@ -1,7 +1,8 @@
 import React, { useEffect } from "react";
-import { View, Text, StyleSheet, StatusBar } from "react-native";
+import { View, StyleSheet, StatusBar } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { getValidUserSession } from "../shared/utils/session";
+import { LocalizedText as Text } from '../localization/components.js';
 
 export default function Dummy() {
   const navigation = useNavigation();

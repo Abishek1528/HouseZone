@@ -1,10 +1,11 @@
 import React from "react";
-import { View, Text, TouchableOpacity, Alert } from "react-native";
+import { View, TouchableOpacity } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
 import { Ionicons } from '@expo/vector-icons';
 import footerStyles from './styles/footerStyles';
 import { useTheme } from '../context/ThemeContext';
+import { LocalizedText as Text, LocalizedAlert as Alert } from '../localization/components.js';
 
 export default function Footer() {
   const navigation = useNavigation();

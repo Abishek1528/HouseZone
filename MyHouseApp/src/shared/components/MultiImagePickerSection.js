@@ -1,8 +1,9 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, Alert, Keyboard } from 'react-native';
+import { View, TouchableOpacity, Keyboard } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { getOwnerFormStyles } from '../../styles/ownerFormStyles';
 import ZoomableImage from './ZoomableImage';
+import { LocalizedText as Text, LocalizedAlert as Alert } from '../../localization/components.js';
 
 const requestPickerPermission = async (source) => {
   const result =

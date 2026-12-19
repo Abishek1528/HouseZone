@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Alert } from 'react-native';
+import { View, ScrollView, TouchableOpacity } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { getTenantPageStyles } from '../../styles/tenantPageStyles';
 import TenantPageHeader from '../../shared/components/TenantPageHeader';
 import { useTheme } from '../../context/ThemeContext';
+import { LocalizedText as Text, LocalizedAlert as Alert } from '../../localization/components.js';
 import {
   getJobSeekerApplications,
   getJobSeekerNotifications,

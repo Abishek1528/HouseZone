@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { View, Text, ScrollView, Image, Alert, TouchableOpacity } from "react-native";
+import { View, ScrollView, Image, TouchableOpacity } from "react-native";
 import { useRoute, useNavigation } from '@react-navigation/native';
 import ImageView from "react-native-image-viewing";
 import { getMachineryDetails } from "./api";
@@ -9,6 +9,7 @@ import {
 } from "../../../styles/tenantPageStyles";
 import TenantPageHeader from "../../../shared/components/TenantPageHeader";
 import { useTheme } from "../../../context/ThemeContext";
+import { LocalizedText as Text, LocalizedAlert as Alert } from '../../../localization/components.js';
 
 export default function MachineryDetailsPage() {
   const route = useRoute();

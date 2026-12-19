@@ -1,18 +1,11 @@
 import React, { useState, useEffect } from "react";
-import {
-  View,
-  Text,
-  ScrollView,
-  Alert,
-  ActivityIndicator,
-  StyleSheet,
-  TouchableOpacity
-} from "react-native";
+import { View, ScrollView, ActivityIndicator, StyleSheet, TouchableOpacity } from "react-native";
 import adminStyles, { ADMIN_COLORS } from "../../styles/admin/adminStyles";
 import AdminPageHeader from "../../shared/components/AdminPageHeader";
 import { getAllJobSeekersAdmin } from "./api";
 import { getTimeAgo } from "../../shared/utils/timeUtils.js";
 import ZoomableImage from "../../shared/components/ZoomableImage";
+import { LocalizedText as Text, LocalizedAlert as Alert } from '../../localization/components.js';
 
 export default function JobSeekerAdminPage() {
   const [data, setData] = useState([]);

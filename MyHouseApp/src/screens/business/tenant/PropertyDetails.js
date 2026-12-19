@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { View, Text, ScrollView, Alert, TouchableOpacity, Image, Modal, Platform, Dimensions, StyleSheet } from 'react-native';
+import { View, ScrollView, TouchableOpacity, Image, Modal, Platform, Dimensions, StyleSheet } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import ImageView from "react-native-image-viewing";
 import propertyDetailsStyles from '../../residential/tenant/propertyDetailsStyles';
@@ -7,6 +7,7 @@ import { getPropertyDetails } from './api';
 import { getTenantPageStyles } from '../../../styles/tenantPageStyles';
 import TenantPageHeader from '../../../shared/components/TenantPageHeader';
 import { useTheme } from '../../../context/ThemeContext';
+import { LocalizedText as Text, LocalizedAlert as Alert } from '../../../localization/components.js';
 
 export default function PropertyDetails({ route }) {
   const navigation = useNavigation();

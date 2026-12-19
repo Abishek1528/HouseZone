@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from "react";
-import { View, Text, TouchableOpacity, Platform } from "react-native";
+import { View, TouchableOpacity, Platform } from "react-native";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import CollapsibleFieldShell from "./CollapsibleFieldShell";
 import { getOwnerFormStyles } from "../../styles/ownerFormStyles";
+import { useTheme } from "../../context/ThemeContext";
+import { LocalizedText as Text } from '../../localization/components.js';
 
 const defaultMorning = () => {
   const d = new Date();
@@ -30,6 +32,7 @@ export const parseTimeString = (str) => {
 
 const TimeSelectField = ({ label, value, onChange, colors, dark }) => {
   const ofs = getOwnerFormStyles(colors, dark);
+  const { language } = useTheme();
   const [showPicker, setShowPicker] = useState(Platform.OS === "ios");
   const [pickerDate, setPickerDate] = useState(() => parseTimeString(value));
 
@@ -77,6 +80,7 @@ const TimeSelectField = ({ label, value, onChange, colors, dark }) => {
           {(showPicker || Platform.OS === "ios") && (
             <DateTimePicker
               value={pickerDate}
+              locale={language === "Tamil" ? "ta-IN" : "en-IN"}
               mode="time"
               is24Hour={false}
               display={Platform.OS === "ios" ? "spinner" : "clock"}

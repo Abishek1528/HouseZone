@@ -1,8 +1,9 @@
 import React from "react";
-import { View, Text } from "react-native";
+import { View } from "react-native";
 import OptionButtonGroup from "./OptionButtonGroup";
 import SearchableDropdown from "./SearchableDropdown";
 import { tenantListStyles } from "../../styles/tenantPageStyles";
+import { LocalizedText as Text } from '../../localization/components.js';
 
 /**
  * Full-width filter card for tenant listing screens.

@@ -1,10 +1,13 @@
 import React, { useState, useEffect, useRef } from "react";
-import { View, Text, TextInput, TouchableOpacity, Alert, StatusBar, Animated, Easing, ScrollView, KeyboardAvoidingView, Platform, ActivityIndicator } from "react-native";
+import { View, TouchableOpacity, StatusBar, Animated, Easing, ScrollView, KeyboardAvoidingView, Platform, ActivityIndicator } from "react-native";
 import { useNavigation } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import loginStyles from '../styles/loginStyles';
 import { sanitizePhoneInput } from '../shared/utils/phoneInput';
 import { saveUserSession } from '../shared/utils/session';
+import LanguageSelectionModal from '../shared/components/LanguageSelectionModal';
+import { useTheme } from '../context/ThemeContext';
+import { LocalizedText as Text, LocalizedTextInput as TextInput, LocalizedAlert as Alert } from '../localization/components.js';
 
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL;
 
@@ -14,12 +17,18 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [showLanguageSelection, setShowLanguageSelection] = useState(false);
   const navigation = useNavigation();
+  const { resetLanguageToEnglish } = useTheme();
 
   const fadeAnim1 = useRef(new Animated.Value(0)).current;
   const fadeAnim2 = useRef(new Animated.Value(0)).current;
   const slideAnim1 = useRef(new Animated.Value(30)).current;
   const slideAnim2 = useRef(new Animated.Value(30)).current;
+
+  useEffect(() => {
+    resetLanguageToEnglish();
+  }, [resetLanguageToEnglish]);
 
   useEffect(() => {
     Animated.parallel([
@@ -103,7 +112,7 @@ export default function Login() {
         Alert.alert("Success", "Login successful!", [
           {
             text: "OK",
-            onPress: () => navigation.reset({ index: 0, routes: [{ name: "Home" }] })
+            onPress: () => setShowLanguageSelection(true)
           }
         ]);
       } else {
@@ -132,6 +141,7 @@ export default function Login() {
   };
 
   return (
+    <>
     <KeyboardAvoidingView 
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'} 
       style={loginStyles.container}
@@ -243,6 +253,10 @@ export default function Login() {
         </Animated.View>
       </ScrollView>
     </KeyboardAvoidingView>
-
+    <LanguageSelectionModal
+      visible={showLanguageSelection}
+      onComplete={() => navigation.reset({ index: 0, routes: [{ name: "Home" }] })}
+    />
+    </>
   );
 }

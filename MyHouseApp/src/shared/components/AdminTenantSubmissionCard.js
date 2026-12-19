@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { View, Text, TouchableOpacity } from "react-native";
+import { View, TouchableOpacity } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import adminStyles from "../../styles/admin/adminStyles";
+import { LocalizedText as Text } from '../../localization/components.js';
 
 const DetailRow = ({ label, value }) => (
   <View style={adminStyles.detailRow}>

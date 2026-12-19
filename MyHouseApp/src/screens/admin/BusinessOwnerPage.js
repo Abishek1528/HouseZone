@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from "react";
-import { View, Text, FlatList, Alert, TouchableOpacity, Modal, TextInput, ScrollView } from "react-native";
+import { View, FlatList, TouchableOpacity, Modal, ScrollView } from "react-native";
 import AdminImageGallery from "../../shared/components/AdminImageGallery";
 import { useNavigation, useRoute } from '@react-navigation/native';
 import AdminPageHeader from "../../shared/components/AdminPageHeader";
@@ -20,6 +20,7 @@ import {
   deleteFormOption,
 } from "./api";
 import OptionSelectField from "../../shared/components/OptionSelectField";
+import { LocalizedText as Text, LocalizedTextInput as TextInput, LocalizedAlert as Alert } from '../../localization/components.js';
 
 const isNotAvailable = (value) => String(value || "").trim().toLowerCase() === "n/a";
 

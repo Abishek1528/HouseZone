@@ -1,16 +1,5 @@
 import React, { useEffect, useState, useRef } from "react";
-import {
-  View,
-  Text,
-  FlatList,
-  Alert,
-  TouchableOpacity,
-  Modal,
-  TextInput,
-  ScrollView,
-  ActivityIndicator,
-  StyleSheet
-} from "react-native";
+import { View, FlatList, TouchableOpacity, Modal, ScrollView, ActivityIndicator, StyleSheet } from "react-native";
 import AdminImageGallery from "../../shared/components/AdminImageGallery";
 import AdminApprovalControl from "../../shared/components/AdminApprovalControl";
 import ListingPaymentStatus from "../../shared/components/ListingPaymentStatus";
@@ -18,6 +7,7 @@ import { useNavigation, useRoute } from "@react-navigation/native";
 import AdminPageHeader from "../../shared/components/AdminPageHeader";
 import adminStyles, { ADMIN_COLORS } from "../../styles/admin/adminStyles";
 import residentialOwnerStyles from "../../styles/admin/residentialOwnerStyles";
+import { LocalizedText as Text, LocalizedTextInput as TextInput, LocalizedAlert as Alert } from '../../localization/components.js';
 import {
   getAllJobGivers,
   getJobTitles,

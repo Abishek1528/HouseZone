@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { View, Text, ScrollView, TouchableOpacity, Alert } from "react-native";
+import { View, ScrollView, TouchableOpacity } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import propertyDetailsStyles from '../residential/tenant/propertyDetailsStyles';
 import { getTenantPageStyles } from '../../styles/tenantPageStyles';
@@ -7,6 +7,7 @@ import TenantPageHeader from '../../shared/components/TenantPageHeader';
 import { useTheme } from '../../context/ThemeContext';
 import ZoomableImage from '../../shared/components/ZoomableImage';
 import { getJobSeekerDetails, acceptJobSeeker, declineJobSeeker } from './logic/api';
+import { LocalizedText as Text, LocalizedAlert as Alert } from '../../localization/components.js';
 
 export default function JobGiverJobSeekerDetails({ route }) {
   const navigation = useNavigation();

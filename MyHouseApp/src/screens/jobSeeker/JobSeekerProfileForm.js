@@ -1,17 +1,6 @@
 import React, { useState, useEffect } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  Alert,
-  Keyboard,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  StatusBar,
-  ActivityIndicator,
-} from "react-native";
+import { View, TouchableOpacity, Keyboard, KeyboardAvoidingView, Platform, ScrollView, StatusBar, ActivityIndicator } from "react-native";
 import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import { getOwnerFormStyles } from "../../styles/ownerFormStyles";
 import OwnerFormHeader from "../../shared/components/OwnerFormHeader";
@@ -23,6 +12,7 @@ import { SingleImagePickerSlot } from "../../shared/components/MultiImagePickerS
 import { sanitizePhoneInput } from "../../shared/utils/phoneInput";
 import { saveJobSeekerProfile, getJobSeekerProfile } from "./logic/api";
 import PaymentOptionsModal from "../../shared/components/PaymentOptionsModal";
+import { LocalizedText as Text, LocalizedAlert as Alert } from '../../localization/components.js';
 
 const MAX_STEPS = 2;
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000/api';

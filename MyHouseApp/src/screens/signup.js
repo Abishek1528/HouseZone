@@ -1,10 +1,13 @@
-import React, { useState } from "react";
-import { View, Text, TextInput, TouchableOpacity, Alert, StatusBar, ScrollView, KeyboardAvoidingView, Platform, ActivityIndicator } from "react-native";
+import React, { useEffect, useState } from "react";
+import { View, TouchableOpacity, StatusBar, ScrollView, KeyboardAvoidingView, Platform, ActivityIndicator } from "react-native";
 import { useNavigation } from '@react-navigation/native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import signupStyles from '../styles/signupStyles';
 import { sanitizePhoneInput } from '../shared/utils/phoneInput';
 import { saveUserSession } from '../shared/utils/session';
+import LanguageSelectionModal from '../shared/components/LanguageSelectionModal';
+import { useTheme } from '../context/ThemeContext';
+import { LocalizedText as Text, LocalizedTextInput as TextInput, LocalizedAlert as Alert } from '../localization/components.js';
 
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL;
 
@@ -16,7 +19,13 @@ export default function Signup() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [showLanguageSelection, setShowLanguageSelection] = useState(false);
   const navigation = useNavigation();
+  const { resetLanguageToEnglish } = useTheme();
+
+  useEffect(() => {
+    resetLanguageToEnglish();
+  }, [resetLanguageToEnglish]);
 
   const handleSignup = async () => {
     if (!name || !age || !contact || !email || !password) {
@@ -63,7 +72,7 @@ export default function Signup() {
           email
         };
         await saveUserSession(userDetails);
-        navigation.reset({ index: 0, routes: [{ name: "Home" }] });
+        setShowLanguageSelection(true);
       } else {
         Alert.alert("Error", result.message || `Signup failed with status ${response.status}`);
       }
@@ -90,6 +99,7 @@ export default function Signup() {
   };
 
   return (
+    <>
     <KeyboardAvoidingView 
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'} 
       style={signupStyles.container}
@@ -206,5 +216,10 @@ export default function Signup() {
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
+    <LanguageSelectionModal
+      visible={showLanguageSelection}
+      onComplete={() => navigation.reset({ index: 0, routes: [{ name: "Home" }] })}
+    />
+    </>
   );
 }

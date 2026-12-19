@@ -1,9 +1,10 @@
 import React, { useState } from "react";
-import { Modal, Text, TouchableOpacity, TouchableWithoutFeedback, View } from "react-native";
+import { Modal, TouchableOpacity, TouchableWithoutFeedback, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { SafeAreaView } from "react-native-safe-area-context";
 import headerStyles from "./styles/headerStyles";
 import { useTheme } from "../context/ThemeContext";
+import { LocalizedText as Text } from '../localization/components.js';
 
 const menuItems = [
   { label: "Home", screen: "Home", icon: "home-outline" },

@@ -1,17 +1,6 @@
 import React, { useState, useEffect } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  StatusBar,
-  ActivityIndicator,
-  Keyboard,
-} from "react-native";
+import { View, TouchableOpacity, KeyboardAvoidingView, Platform, ScrollView, StatusBar, ActivityIndicator, Keyboard } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { getOwnerFormStyles } from "../../styles/ownerFormStyles";
 import OwnerFormHeader from "../../shared/components/OwnerFormHeader";
@@ -23,6 +12,7 @@ import Step1ShopDetails from "./Step1ShopDetails";
 import Step2JobDetails from "./Step2JobDetails";
 import Step3ShopPhotos from "./Step3ShopPhotos";
 import PaymentOptionsModal from "../../shared/components/PaymentOptionsModal";
+import { LocalizedText as Text, LocalizedAlert as Alert } from '../../localization/components.js';
 
 const MAX_STEPS = 3;
 

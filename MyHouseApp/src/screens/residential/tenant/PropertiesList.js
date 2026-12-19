@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { View, Text, TouchableOpacity, FlatList, StyleSheet, Alert, KeyboardAvoidingView, Platform, ScrollView } from "react-native";
+import { View, TouchableOpacity, FlatList, StyleSheet, KeyboardAvoidingView, Platform, ScrollView } from "react-native";
 import TenantFilterPanel from '../../../shared/components/TenantFilterPanel';
 import { useNavigation } from "@react-navigation/native";
 import categoryContentStyles from '../../../styles/categoryContentStyles';
@@ -11,6 +11,7 @@ import TenantPageHeader from '../../../shared/components/TenantPageHeader';
 import { useTheme } from '../../../context/ThemeContext';
 import { getTimeAgo } from '../../../shared/utils/timeUtils.js';
 import ZoomableImage from '../../../shared/components/ZoomableImage';
+import { LocalizedText as Text, LocalizedAlert as Alert } from '../../../localization/components.js';
 
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000/api';
 const API_HOST = API_BASE_URL.replace(/\/api$/, '');

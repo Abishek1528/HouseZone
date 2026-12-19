@@ -1,7 +1,8 @@
 import React, { useState } from "react";
-import { TextInput, View, Text } from "react-native";
+import { View } from "react-native";
 import { getOwnerFormStyles } from "../../styles/ownerFormStyles";
 import OutlinedFieldShell from "./OutlinedFieldShell";
+import { LocalizedText as Text, LocalizedTextInput as TextInput } from '../../localization/components.js';
 
 const OwnerFormField = ({
   label,

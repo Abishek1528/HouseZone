@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { View, Text, FlatList, Alert, TouchableOpacity, ScrollView, KeyboardAvoidingView, Platform } from "react-native";
+import { View, FlatList, TouchableOpacity, ScrollView, KeyboardAvoidingView, Platform } from "react-native";
 import TenantFilterPanel from "../../../shared/components/TenantFilterPanel";
 import { useNavigation } from '@react-navigation/native';
 import propertyListStyles from "../../residential/tenant/propertyListStyles";
@@ -11,6 +11,7 @@ import { getMachineryProperties } from "./api";
 import { useTheme } from "../../../context/ThemeContext";
 import { getTimeAgo } from "../../../shared/utils/timeUtils.js";
 import ZoomableImage from "../../../shared/components/ZoomableImage";
+import { LocalizedText as Text, LocalizedAlert as Alert } from '../../../localization/components.js';
 
 // Component to display selected filters as horizontal boxes with remove option
 const SelectedFilterBox = ({ label, value, onRemove }) => {

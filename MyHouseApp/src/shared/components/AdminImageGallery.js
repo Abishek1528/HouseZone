@@ -1,16 +1,7 @@
 import React, { useMemo, useState } from 'react';
-import {
-  View,
-  Text,
-  ScrollView,
-  TouchableOpacity,
-  Image,
-  Modal,
-  Platform,
-  Dimensions,
-  StyleSheet,
-} from 'react-native';
+import { View, ScrollView, TouchableOpacity, Image, Modal, Platform, Dimensions, StyleSheet } from 'react-native';
 import ImageView from 'react-native-image-viewing';
+import { LocalizedText as Text } from '../../localization/components.js';
 
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000/api';
 const API_HOST = API_BASE_URL.replace(/\/api$/, '');

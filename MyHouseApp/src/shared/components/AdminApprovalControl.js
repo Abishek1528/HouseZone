@@ -1,6 +1,7 @@
 import React, { useState } from "react";
-import { Alert, Text, TouchableOpacity, View } from "react-native";
+import { TouchableOpacity, View } from "react-native";
 import { approveListing } from "../../screens/admin/api";
+import { LocalizedText as Text, LocalizedAlert as Alert } from '../../localization/components.js';
 
 export default function AdminApprovalControl({ category, id, status, onApproved, compact = false }) {
   const [approving, setApproving] = useState(false);

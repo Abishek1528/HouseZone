@@ -1,20 +1,12 @@
 import React, { useState, useCallback, useMemo } from 'react';
-import {
-  View,
-  Text,
-  FlatList,
-  TouchableOpacity,
-  ActivityIndicator,
-  RefreshControl,
-  Alert,
-  StatusBar,
-} from 'react-native';
+import { View, FlatList, TouchableOpacity, ActivityIndicator, RefreshControl, StatusBar } from 'react-native';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import myHistoryStyles, { HISTORY_COLORS } from '../styles/myHistoryStyles';
 import PageBackButton from '../shared/components/PageBackButton';
 import { getMyBookingHistory } from './MyHistory/api';
+import { LocalizedText as Text, LocalizedAlert as Alert } from '../localization/components.js';
 
 const CATEGORY_META = {
   residential: { label: 'House', icon: 'home-outline', color: HISTORY_COLORS.primary },

@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from "react";
-import { View, Text, FlatList, Alert, TouchableOpacity } from "react-native";
+import { View, FlatList, TouchableOpacity } from "react-native";
 import AdminImageGallery from "../../shared/components/AdminImageGallery";
 import { useNavigation, useRoute } from '@react-navigation/native';
 import AdminPageHeader from "../../shared/components/AdminPageHeader";
@@ -13,6 +13,7 @@ import {
 } from "../../shared/admin/useAdminFocusProperty";
 import ListingPaymentStatus from "../../shared/components/ListingPaymentStatus";
 import { getAllVehiclesOwners } from "./api";
+import { LocalizedText as Text, LocalizedAlert as Alert } from '../../localization/components.js';
 
 export default function VehiclesOwnerPage() {
   const navigation = useNavigation();

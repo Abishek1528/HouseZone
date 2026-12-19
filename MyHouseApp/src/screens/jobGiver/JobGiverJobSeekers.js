@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { View, Text, TouchableOpacity, FlatList, Alert, ActivityIndicator, StyleSheet } from "react-native";
+import { View, TouchableOpacity, FlatList, ActivityIndicator, StyleSheet } from "react-native";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation, useFocusEffect } from "@react-navigation/native";
 import { getTenantPageStyles } from '../../styles/tenantPageStyles';
@@ -9,6 +9,7 @@ import { useTheme } from '../../context/ThemeContext';
 import ZoomableImage from '../../shared/components/ZoomableImage';
 import { getJobSeekers } from './logic/api';
 import { getTimeAgo } from '../../shared/utils/timeUtils.js';
+import { LocalizedText as Text, LocalizedAlert as Alert } from '../../localization/components.js';
 
 const capitalize = (str) => {
   if (!str) return "";

@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
-import { TouchableOpacity, Text, StyleSheet, View } from "react-native";
+import { TouchableOpacity, StyleSheet, View } from "react-native";
 import OutlinedFieldShell from "./OutlinedFieldShell";
 import { OWNER_COLORS } from "../../styles/ownerFormStyles";
+import { LocalizedText as Text } from '../../localization/components.js';
 
 const renderChildContent = (children, collapse) => {
   if (typeof children === "function") {

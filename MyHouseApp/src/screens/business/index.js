@@ -1,8 +1,9 @@
 import React from "react";
-import { Alert } from "react-native";
+
 import BaseForm from '../../shared/components/BaseForm';
 import Step2BusinessDetailsComponent from './Step2BusinessDetails';
 import { initialFormData } from './logic/mainLogic';
+import { LocalizedAlert as Alert } from '../../localization/components.js';
 
 // Custom validation for business form
 const validateBusinessForm = (formData) => {

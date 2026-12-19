@@ -1,6 +1,7 @@
 import React from "react";
-import { View, Text } from "react-native";
+import { View } from "react-native";
 import { getOwnerFormStyles } from "../../styles/ownerFormStyles";
+import { LocalizedText as Text } from '../../localization/components.js';
 
 const OwnerFormCard = ({ title, subtitle, children, colors, dark }) => {
   const ofs = getOwnerFormStyles(colors, dark);

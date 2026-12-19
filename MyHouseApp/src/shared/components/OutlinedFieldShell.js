@@ -1,6 +1,8 @@
 import React, { useEffect, useRef } from "react";
 import { View, Animated, StyleSheet } from "react-native";
 import { OWNER_COLORS } from "../../styles/ownerFormStyles";
+import { useTheme } from "../../context/ThemeContext";
+import { translate } from "../../localization/translations";
 
 const REST_FONT = 15;
 const FLOAT_FONT = 12;
@@ -17,7 +19,9 @@ const OutlinedFieldShell = ({
   compact = false,
   error = false,
 }) => {
+  const { language } = useTheme();
   const progress = useRef(new Animated.Value(floated ? 1 : 0)).current;
+  const fontScale = language === "Tamil" ? 0.9 : 1;
   const labelBg = dark ? "#1f2937" : OWNER_COLORS.white;
   const boxBg = filled && !dark ? OWNER_COLORS.filledBg : dark ? "#1f2937" : "#f5f7fa";
   const borderColor = error
@@ -65,7 +69,7 @@ const OutlinedFieldShell = ({
 
   const labelFontSize = progress.interpolate({
     inputRange: [0, 1],
-    outputRange: [REST_FONT, FLOAT_FONT],
+    outputRange: [REST_FONT * fontScale, FLOAT_FONT * fontScale],
   });
 
   const labelColor = progress.interpolate({
@@ -121,7 +125,7 @@ const OutlinedFieldShell = ({
               { fontSize: labelFontSize, color: labelColor },
             ]}
           >
-            {label}
+            {translate(label)}
           </Animated.Text>
         </Animated.View>
 

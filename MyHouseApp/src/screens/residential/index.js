@@ -1,8 +1,9 @@
 import React from "react";
-import { Alert } from "react-native"; // Import Alert from react-native
+ // Import Alert from react-native
 import BaseForm from '../../shared/components/BaseForm';
 import Step2DetailsComponent from './Step2Details';
 import { initialFormData } from './logic/mainLogic';
+import { LocalizedAlert as Alert } from '../../localization/components.js';
 
 // Custom validation for residential form - step 2 validation only
 const validateResidentialForm = (formData) => {
